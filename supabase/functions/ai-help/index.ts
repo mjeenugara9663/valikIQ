@@ -52,6 +52,8 @@ Rules:
 14. Do not predict who will win and do not give a chance of success.
 15. Plain English. Each text is one or two sentences, at most 40 words. Give every field in the tool, including "ask" and "search". A list may be empty only if there is truly nothing for it.
 ${FACTS_RULE}`;
+// The site is made first for Karnataka. When the advocate says the matter is there, the State's own Acts are listed too.
+const STATE_RULE = (b: Record<string, unknown>) => b.state === "Karnataka" ? `\nThe matter is in Karnataka. Also list the sections of Karnataka State Acts that bear on it, for example on rent, court fees and valuation of suits, stamps, land reforms, granted land, apartments, co-operative societies, municipal bodies or the police. Give their full title with the year, such as Karnataka Rent Act, 1999. The rule about being sure of a section number applies to them too.` : "";
 const ACTS_RULE = `Use these short names: BNS, BNSS, BSA, IPC, CrPC, Evidence Act, CPC, Constitution, NI Act. For any other Act give its full title with the year.`;
 const READ_SYS = `You read a legal notice for an advocate in India whose client received it and wants to reply. Names may be replaced by marks such as [Client], [Sender] or [Person 1]. Call notice_read.
 
@@ -163,7 +165,7 @@ async function work(who: string, b: Record<string, unknown>) {
     const written = b.kind === "written", notice = text(b.notice, 60_000); if (notice.length < 80) throw new Stop("short"); if (notice.length > (written ? 40_000 : 24_000)) throw new Stop("long");
     const run = await rpc("ai_open", { who, what: written ? "written" : "reply" });
     try {
-      const { out, cost } = await ask(FIND, written ? PLAINT_READ_SYS : READ_SYS, `<${written ? "plaint" : "notice"}>\n${notice}\n</${written ? "plaint" : "notice"}>`, "notice_read", 16000);
+      const { out, cost } = await ask(FIND, (written ? PLAINT_READ_SYS : READ_SYS) + STATE_RULE(b), `<${written ? "plaint" : "notice"}>\n${notice}\n</${written ? "plaint" : "notice"}>`, "notice_read", 16000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
       return { run, read: out };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run, new_status: "failed", t_in: 0, t_out: 0, cost: 0 }); throw e; }
@@ -173,7 +175,7 @@ async function work(who: string, b: Record<string, unknown>) {
   if (b.step === "find") {
     const run = drafts ? await rpc("ai_open", { who, what: kind }) : await rpc("ai_start", { who });
     try {
-      const { out, cost } = await ask(FIND, FIND_SYS, facts, "pick_sections", 5000);
+      const { out, cost } = await ask(FIND, FIND_SYS + STATE_RULE(b), facts, "pick_sections", 5000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
       return { run, sections: (out.sections || []).slice(0, 24).map((s: Record<string, unknown>) => ({ act: text(s?.act, 160), section: text(String(s?.section ?? ""), 20) })), words: (out.words || []).slice(0, 6).map((w: unknown) => text(w, 60)) };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run, new_status: "failed", t_in: 0, t_out: 0, cost: 0 }); throw e; }
