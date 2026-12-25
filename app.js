@@ -1,6 +1,6 @@
 /* Built by tools/build.py. Edit the files in src/ instead. */
 const N = {"a": 861, "s": 36895, "w": 1204, "m": 107, "ok": 52};
-const SITE = {"supabaseUrl": "", "supabaseKey": "", "lock": false};
+const SITE = {"supabaseUrl": "https://sjuazxcytzeyhkmbwcjd.supabase.co", "supabaseKey": "sb_publishable_ANO5TXUu7rK2g4TT1crQNw_p98j_-d2", "lock": false};
 /* ===== SETTINGS YOU CAN CHANGE ===== */
 /* Put your email address between the quotes to switch on the early-access form, e.g. 'hello@yourdomain.in' */
 const CONTACT_EMAIL = '';
