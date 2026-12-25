@@ -47,19 +47,19 @@ if not OFF:
         global b
         assert a in b,a; b=b.replace(a,z)
     if acc:
-        one('AI, sign-up, payments and court connections are off.','AI case studies are on trial. Payments and court connections are off.')
-        one('<a href="#demo">Desk</a>','<a href="#/case-study">Case study</a><a href="#demo">Desk</a>')
-        one('<a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>','<a class="lnk" href="#/case-study">Prepare a case study</a> <a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>')
+        one('AI, sign-up, payments and court connections are off.','AI drafting is on trial. Payments and court connections are off.')
+        one('<a href="#demo">Desk</a>','<a href="#/case-study">Case study</a><a href="#/reply-notice">Reply notice</a><a href="#demo">Desk</a>')
+        one('<a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>','<a class="lnk" href="#/case-study">Prepare a case study</a> <a class="lnk" href="#/reply-notice">Reply to a notice</a> <a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>')
         one('<button class="btn early" data-early="Advocate">Get early access</button>','<a class="btn early" id="acct" href="#/signin">Sign in</a>')
         one('Anything you add stays in this browser. There are no made-up','Anything you add is saved to your account. There are no made-up')
         one('<button class="btn" data-early="Advocate">Get early access</button>','<button class="btn" data-early="Advocate">Create an account</button>')
     import hashlib,hmac; dver=hashlib.sha256(''.join(data(k) for k in ('idx','acts','supp','state','sub','reg','official')).encode()+(key() if LOCK else b'')).hexdigest()[:10]
     w=lambda f,t:open(S+'/'+f,'w',encoding='utf8').write(t)
     w('style.css',fonts+open('src/style.css',encoding='utf8').read()+open('src/account.css',encoding='utf8').read())
-    app='/* Built by tools/build.py. Edit the files in src/ instead. */\n'+Njs+'\nconst SITE = '+js({'supabaseUrl':st['supabaseUrl'],'supabaseKey':st['supabaseKey'],'lock':LOCK,'v':dver})+';\n'+c+'\nconst OCR='+js(ocr)+';\nconst IMG='+js({k:f'proof/{k}.webp' for k in ks})+';\n'+open('src/account.js',encoding='utf8').read()+'\nconst AISAMPLE = '+(js(json.load(open('src/case-example.json',encoding='utf8'))) if os.path.exists('src/case-example.json') else 'null')+';\n'+open('src/ai.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()
+    app='/* Built by tools/build.py. Edit the files in src/ instead. */\n'+Njs+'\nconst SITE = '+js({'supabaseUrl':st['supabaseUrl'],'supabaseKey':st['supabaseKey'],'lock':LOCK,'v':dver})+';\n'+c+'\nconst OCR='+js(ocr)+';\nconst IMG='+js({k:f'proof/{k}.webp' for k in ks})+';\n'+open('src/account.js',encoding='utf8').read()+'\nconst AISAMPLE = '+(js(json.load(open('src/case-example.json',encoding='utf8'))) if os.path.exists('src/case-example.json') else 'null')+';\n'+open('src/ai.js',encoding='utf8').read()+'\nconst REPSAMPLE = '+(js(json.load(open('src/reply-example.json',encoding='utf8'))) if os.path.exists('src/reply-example.json') else 'null')+';\n'+open('src/reply.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()
     w('app.js',app); shutil.copy('vendor/supabase.js',S+'/supabase.js')
     import hashlib; ver=hashlib.sha256(app.encode()+open(S+'/style.css','rb').read()).hexdigest()[:10]
-    csp="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' "+st['supabaseUrl']+"; object-src 'none'; base-uri 'self'; form-action 'self'"
+    csp="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' "+st['supabaseUrl']+"; object-src 'none'; base-uri 'self'; form-action 'self'"
     w('index.html',f'''<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="{csp}">{meta}<link rel="canonical" href="{st['siteUrl']}/"><link rel="stylesheet" href="style.css?v={ver}"></head><body{' class="out"' if LOCK else ''}>
 {b}
 <script src="supabase.js?v={ver}"></script><script src="app.js?v={ver}"></script></body></html>''')
