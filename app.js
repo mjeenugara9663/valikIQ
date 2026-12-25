@@ -387,8 +387,10 @@ const aiClean = t => t.replace(/\d{1,3}\s?\[/g, '').replace(/[\[\]]/g, '').repla
 async function aiSources(found, date, first = []) {
   const refs = [], add = r => { if (r && !refs.includes(r)) refs.push(r); }, crim = new Set(OLDS.concat(NEWS)); let old = 0;
   const pick = r => { const [id] = R(r); if (!crim.has(id)) return add(r); const m = mapFor(r); if (OLDS.includes(id)) { old = 1; if (!date || date < CUT) add(r); m.forEach(x => add(x.nr)); if (date >= CUT && !m.some(x => x.nr)) add(r); } else { add(r); if (date && date < CUT) m.forEach(x => add(x.or)); } };
-  first.filter(r => r.includes(':')).forEach(add);
-  found.sections.forEach(s => { const id = aiAct(s.act), e = id && aiSec(id, s.section); if (e) pick(id + ':' + e.slug); });
+  first = first.slice(); first.filter(r => r.includes(':')).forEach(add);
+  /* an article of the Limitation Act's Schedule is not a section of that Act */
+  const art = s => { const m = /limitation/i.test(s.act) && /(art|sch)[^\d]*(\d{1,3})/i.exec(s.section); return m && limr('L' + +m[2]) ? 'L' + +m[2] : ''; };
+  found.sections.forEach(s => { const lk = art(s); if (lk) { if (!first.includes(lk)) first.push(lk); return; } const id = aiAct(s.act), e = id && aiSec(id, s.section); if (e) pick(id + ':' + e.slug); });
   const cr = refs.some(r => crim.has(R(r)[0])); if (cr && (!date || date < CUT)) ['A2023-45:358', 'A2023-46:531'].forEach(add);
   const acts = new Set(refs.map(r => R(r)[0])), top = refs.length;
   found.words.forEach(w => { let n = 0; for (const e of search(w, 12).secs) { if (n >= 2 || refs.length >= top + 8) break; if (e.w || ACT[e.id].rep || !(acts.has(e.id) || (acts.size < 3 && KEY_ACTS.includes(e.id)))) continue; const r = e.id + ':' + e.slug; if (!refs.includes(r)) { refs.push(r); n++; } } });
@@ -437,12 +439,12 @@ function aiVerdicts(o, v) {
 const aiHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 /* where the words can be read outside VakilIQ */
 function aiSite(s) {
-  if (s.r) { const r = cpcr(s.r); return ext(cpcPage(r), 'Government of Maharashtra reprint of the Code, page ' + r.p); }
+  if (s.r) { const r = cpcr(s.r); return ext(cpcPage(r), (r.lim ? 'Limitation Act on the High Court of Tripura’s site, page ' : 'Government of Maharashtra reprint of the Code, page ') + r.p); }
   if (s.j) { const j = JUDGMENTS.find(x => x.id === s.j); return ext(j.url, 'Official judgment, ' + aiHost(j.url)); }
   const [id] = R(s.ref), a = ACT[id], P = SEC_PROOF[s.ref]; if (GAZETTE[id]) return ext(GAZETTE[id] + (P ? '#page=' + proofParts(P[0])[1] : ''), 'Gazette of India, egazette.gov.in' + (P ? ', page ' + proofParts(P[0])[1] : ''));
   if (a.w) return ext(a.pdf || a.url, 'Source PDF, ' + aiHost(a.pdf || a.url)); return (INDIACODE[id] ? ext(INDIACODE[id], 'India Code, ' + aiHost(INDIACODE[id])) + ' ' : '') + '<a class="lnk" href="#/record/' + s.ref.replace(/\//g, '~') + '">VakilIQ library record ' + recNo(s.ref) + '</a>, ' + (recStatus(s.ref).ok ? 'compared with an official print' : 'not yet compared with an official print');
 }
-const aiRef = s => '<a class="lnk" href="' + (s.j ? '#/judgment/' + s.j : s.r ? '#/cpc-rules/' + s.r : href(s.ref)) + '">' + esc(s.name) + '</a>';
+const aiRef = s => '<a class="lnk" href="' + (s.j ? '#/judgment/' + s.j : s.r ? (s.r[0] === 'L' ? '#/limitation/' + s.r.slice(1) : '#/cpc-rules/' + s.r) : href(s.ref)) + '">' + esc(s.name) + '</a>';
 const aiNote = 'This is a study aid, not legal advice.';
 let CASE = null, AIBUSY = false;
 const SAMPLE = typeof AISAMPLE === 'object' ? AISAMPLE : null;
@@ -569,7 +571,8 @@ const CPCR = [
   ['A-36', 'Appendix A, plaint form No. 36, injunction restraining nuisance', 431, 'A.B., the above-named plaintiff, states as follows:—\n1. Plaintiff is, and at all the times hereinafter mentioned was, the absolute owner of [the house No. … Street, Calcutta].\n2. The defendant is, and at all the said times was, the absolute owner of [a plot of ground in the same street …].\n3. On the … day of … the defendant erected upon his said plot a slaughter-house, and still maintains the same; and from that day until the present time has continually caused cattle to be brought and killed there [and has caused the blood and offal to be thrown into the street opposite the said house of the plaintiff].\n[4. In consequence the plaintiff has been compelled to abandon the said house, and has been unable to rent the same.]\n[As in paras 4 and 5 of Form No. 1.]\n7. The plaintiff claims that the defendant be restrained by injunction from committing or permitting any further nuisance.'],
   ['A-ws', 'Appendix A, written statements, general defences', 440, 'Denial. The defendant denies that (set out facts).\nThe defendant does not admit that (set out facts).\nThe defendant admits that … but says that …\nJurisdiction. The Court has no jurisdiction to hear the suit on the ground that (set forth the grounds).\nRes judicata. The plaintiff’s claim is barred by the decree in suit (give the reference).']
 ].map(([k, h, p, t, fix]) => { const [o, r] = k.split('-'), rom = { 6: 'VI', 7: 'VII', 8: 'VIII', 39: 'XXXIX' }[o]; return { k, h, p, t, fix, name: rom ? 'CPC, Order ' + rom + ' rule ' + r : 'CPC, ' + h, short: rom ? 'Order ' + rom + ', rule ' + r : h, o: rom || 'Appendix A' }; });
-const cpcr = k => CPCR.find(x => x.k === k), cpcPage = r => CPCPDF + '#page=' + (r.p + 15);
+/* L19 and the like are articles of the Limitation Act's Schedule, in limitation.js */
+const cpcr = k => k[0] === 'L' ? limr(k) : CPCR.find(x => x.k === k), cpcPage = r => r.lim ? limPage(r) : CPCPDF + '#page=' + (r.p + 15);
 
 const WSSAMPLE = null;
 const PLSAMPLE = null;
@@ -623,7 +626,7 @@ const RK = {
     side: 'the person who received the notice, called [Client] or “my client”', demand: 'The notice demands: ', demandH: 'What it demands', quoted: 'Your notice says: ', say: { yes: 'My client accepts that this is correct.', no: 'My client denies this.', part: 'This is only partly correct.', nk: 'My client does not know about this and does not admit it.' }, made: 'Use a made-up notice', file: 'Reply to notice', rules: [], fixed: 'The opening, the last two numbered paragraphs and the closing are fixed wording, not written by AI.', use: 'send', again: 'Start another reply', noun: 'letter' },
   written: { route: 'written-statement', title: 'Written statement', doc: 'plaint', Doc: 'Plaint', out: 'written statement', marks: ['[Defendant]', '[Plaintiff]', '[Plaintiff’s advocate]'], me: 'the defendant', Me: 'The defendant', max: 40000, facts: 30000, steps: ['The plaint', 'The defendant’s answers', 'The written statement'],
     lead: 'Upload the plaint served on your client. VakilIQ lists every allegation in it, you give the defendant’s answer to each, and it drafts the written statement paragraph by paragraph. Nothing is admitted or denied unless your client said so.', mine: 'Your client, the defendant', from: 'The plaintiff', got: 'When was the summons served on your client?', gotTag: 'Date of service', gotSay: 'The summons was served on the defendant on ',
-    side: 'the defendant, called [Defendant] or “the defendant”', demand: 'The plaint claims this relief: ', demandH: 'Reliefs claimed', quoted: 'The plaint says: ', say: { yes: 'The defendant admits this.', no: 'The defendant denies this.', part: 'The defendant admits this only in part.', nk: 'The defendant does not know about this and does not admit it.' }, made: 'Use a made-up plaint', file: 'Written statement', rules: ['8-1', '8-1A', '8-2', '8-3', '8-4', '8-5', '8-6A', '6-2', '6-15', '7-11'], fixed: 'The title, the last numbered paragraph, the closing request, the list of documents and the verification are fixed wording, not written by AI.', use: 'file', again: 'Start another written statement', noun: 'draft' }
+    side: 'the defendant, called [Defendant] or “the defendant”', demand: 'The plaint claims this relief: ', demandH: 'Reliefs claimed', quoted: 'The plaint says: ', say: { yes: 'The defendant admits this.', no: 'The defendant denies this.', part: 'The defendant admits this only in part.', nk: 'The defendant does not know about this and does not admit it.' }, made: 'Use a made-up plaint', file: 'Written statement', rules: ['8-1', '8-1A', '8-2', '8-3', '8-4', '8-5', '8-6A', '6-2', '6-15', '7-11', 'A1963-36:3'], fixed: 'The title, the last numbered paragraph, the closing request, the list of documents and the verification are fixed wording, not written by AI.', use: 'file', again: 'Start another written statement', noun: 'draft' }
 };
 const rk = R => RK[R.kind || 'reply'];
 const repMarks = r => [[rk(r).marks[0], r.client], [rk(r).marks[1], r.sender], [rk(r).marks[2], r.adv], ...r.others.split(',').map((x, i) => ['[Person ' + (i + 1) + ']', x])].map(([m, n]) => [m, (n || '').trim()]).filter(x => x[1].length > 1);
@@ -656,7 +659,7 @@ function repCheck(o, src, facts, tag) {
 }
 async function repDraft(R, tell) {
   const W = rk(R), { f, tag } = repFacts(R), base = { kind: R.kind, side: W.side, date: '', facts: f }; if (f.join(' ').length > W.facts) throw { say: 'That is too long. Shorten the client’s answers and try again.' };
-  tell(1, 'Finding the sections in the library'); await loadLib(); const src = await aiSources({ sections: R.read.sections, words: R.read.words }, '', W.rules); if (!src.length) throw { say: 'No section in this library matched this ' + W.doc + ', so nothing was written.' };
+  tell(1, 'Finding the sections in the library'); await loadLib(); const src = await aiSources({ sections: R.read.sections, words: R.read.words }, '', R.kind === 'written' ? W.rules.concat(limPick(f.join(' '))) : W.rules); if (!src.length) throw { say: 'No section in this library matched this ' + W.doc + ', so nothing was written.' };
   tell(2, 'Drafting the ' + W.out + ' from your answers and ' + src.length + ' sources. This is the longest step'); const send = s => ({ id: s.id, name: s.name, words: s.words }), w = await aiCall({ step: 'write', run: R.run, ...base, sources: src.map(send) });
   const { out, asked, cut, lost } = repCheck(w.notes, src, f, tag); let gone = cut, second = false; const items = ['paras', 'caution'].flatMap(k => out[k].map((x, i) => ({ id: k + i, claim: (k === 'paras' ? 'Paragraph of the ' + W.out + ': ' : 'Note for the advocate: ') + x.point, why: x.why, facts: x.facts.map(n => 'F' + n).join(', '), source: x.source, quote: x.quote })));
   if (items.length) { tell(3, 'Checking every paragraph against your answers and the law'); const need = new Set(items.map(x => x.source).filter(Boolean)), s2 = src.filter(s => need.has(s.id)); try { const v = await aiCall({ step: 'check', run: R.run, ...base, sources: (s2.length ? s2 : src.slice(0, 1)).map(send), items }), said2 = Object.fromEntries(v.verdicts.map(x => [String(x.item).replace(/^item\s*/i, '').trim(), x])); ['paras', 'caution'].forEach(k => { out[k] = out[k].filter((x, i) => { const z = said2[k + i]; if (z && z.ok === true) return true; gone++; if (k === 'paras') lost.push({ point: x.point, facts: x.facts, at: x.at, reason: (z && z.reason) || 'The second check gave no answer on it.' }); return false; }); }); second = true; } catch (e) { console.error(e); } }
@@ -790,10 +793,21 @@ const DR = { plaint: NEWDR('plaint'), application: NEWDR('application') };
 Object.assign(RK, DK);
 const drType = R => DTYPE[R.kind].find(x => x[0] === R.type), dLong = d => new Date(d + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 /* ---------- the facts, numbered, each with a plain label ---------- */
+/* A PDF or scan breaks a sentence at the end of every line. Join those lines again, and keep the address block together, so each fact is a whole sentence. No word is added or dropped. */
+function unwrap(t) {
+  const L = t.split(/\n/).map(x => x.trim()), wide = Math.max(...L.map(x => x.length)) * .7, out = []; let on = 0;
+  L.forEach((x, i) => {
+    if (!x) { on = 0; return; }
+    const long = x.length >= wide && wide > 35, end = /[.?!:;]["”)]?$/.test(x);
+    if (on === 1) out[out.length - 1] += ' ' + x; else if (on === 2 && !long && !end) out[out.length - 1] += (/,$/.test(out[out.length - 1]) ? ' ' : ', ') + x; else out.push(x);
+    on = end ? 0 : long ? 1 : on === 1 ? 0 : wide > 35 ? 2 : 0;
+  });
+  return out.join('\n');
+}
 function drFacts(R) {
   const f = [], tag = [], h = t => hideNames(t, R), add = (t, l) => { f.push(t.replace(/\s+/g, ' ').trim()); tag.push(l); }, each = (t, l, pre) => aiFacts(h(t)).forEach((x, i, a) => add(pre + x, l + (a.length > 1 ? ' ' + (i + 1) : '')));
   add((R.kind === 'plaint' ? 'The kind of suit: ' : 'What is asked of the court: ') + drType(R)[1] + '.', 'Kind of ' + (R.kind === 'plaint' ? 'suit' : 'application'));
-  if (R.kind === 'application') { each(R.police, 'Police complaint', 'The complaint given to the police says: '); if (R.date) add('It happened on ' + dLong(R.date) + '.', 'Date of the event'); if (R.polOn) add('The complaint was given at the police station on ' + dLong(R.polOn) + '.', 'Given to the police'); if (R.spOn) add('The complaint was sent to the Superintendent of Police on ' + dLong(R.spOn) + '.', 'Sent to the Superintendent'); }
+  if (R.kind === 'application') { each(unwrap(R.police), 'Police complaint', 'The complaint given to the police says: '); if (R.date) add('It happened on ' + dLong(R.date) + '.', 'Date of the event'); if (R.polOn) add('The complaint was given at the police station on ' + dLong(R.polOn) + '.', 'Given to the police'); if (R.spOn) add('The complaint was sent to the Superintendent of Police on ' + dLong(R.spOn) + '.', 'Sent to the Superintendent'); }
   each(R.text, 'Fact', ''); each(R.prop, 'Property', 'The property: '); each(R.cause, 'Cause of action', 'When and how the right to sue arose: '); each(R.limit, 'Time limit', 'On the time limit: '); each(R.juris, 'Why this court', 'Why this court: '); if (R.value.trim()) add('The value of the suit, as the client gives it: ' + h(R.value.trim()), 'Value');
   each(R.want, 'What the client wants', 'The client asks the court for this: '); each(R.urgent, 'Why it is urgent', 'The client wants an order until the case is decided, because: '); each(R.docs, 'Document', 'The client has this document: '); return { f, tag };
 }
@@ -809,7 +823,7 @@ function drCheck(o, src, facts, tag) {
 }
 async function drDraft(R, tell) {
   const W = DK[R.kind], T = drType(R), { f, tag } = drFacts(R), base = { kind: R.kind, side: W.side, date: R.date || '', facts: f }; if (f.join(' ').length > 16000) throw { say: 'That is too long. Shorten the facts and try again.' };
-  tell(1, 'Finding the law for these facts'); const found = await aiCall({ step: 'find', ...base, state: R.state }); await loadLib(); const rules = W.rules.concat(T[2], R.kind === 'plaint' && inKA(R) ? [KFEE + ':' + KFEES[R.type], KFEE + ':50', 'ka/1964/21:16'] : []), src = await aiSources(found, R.kind === 'application' ? R.date : CUT, rules.filter((x, i) => rules.indexOf(x) === i));
+  tell(1, 'Finding the law for these facts'); const found = await aiCall({ step: 'find', ...base, state: R.state }); await loadLib(); const rules = W.rules.concat(T[2], R.kind === 'plaint' && inKA(R) ? [KFEE + ':' + KFEES[R.type], KFEE + ':50', 'ka/1964/21:16'] : [], R.kind === 'plaint' ? limPick([R.text, R.cause, R.want].join(' '), R.type) : []), src = await aiSources(found, R.kind === 'application' ? R.date : CUT, rules.filter((x, i) => rules.indexOf(x) === i));
   tell(2, 'Drafting from your facts and ' + src.length + ' sources. This is the longest step'); const send = s => ({ id: s.id, name: s.name, words: s.words }), w = await aiCall({ step: 'write', run: found.run, ...base, sources: src.map(send) });
   const { out, asked, cut, lost } = drCheck(w.notes, src, f, tag); let gone = cut, second = false;
   const items = DRSEC.flatMap(([k, l]) => out[k].map((x, i) => ({ id: k + i, claim: l + ': ' + x.point, why: x.why, facts: x.facts.map(n => 'F' + n).join(', '), source: x.source, quote: x.quote })));
@@ -856,7 +870,7 @@ async function drPage(kind, show) {
   box.innerHTML = '<form id="df" class="csf"><fieldset class="ty"><legend>' + (pl ? 'What kind of suit is it?' : 'What do you want the court to do?') + '</legend>' + DTYPE[kind].map(x => '<label><input type="radio" name="type" value="' + x[0] + '" required' + (R.type === x[0] ? ' checked' : '') + '><span>' + x[1] + '</span></label>').join('') + '</fieldset><div class="actions"><button type="button" class="lnk" id="dd">Use made-up facts</button>' + (SM ? '<a class="lnk" href="' + here + '/example">See a finished example</a>' : '') + '</div>' +
     (pl ? '' : '<div class="drop" id="dz"><p><b>Upload the copy of the police complaint</b><br>PDF, photo or Word file. Scanned pages are fine.</p><label class="btn small">Choose a file<input type="file" id="rf" class="vh" accept=".pdf,.docx,.txt,image/jpeg,image/png,image/webp"></label><label class="lg">Language of a scan<select id="rl"><option value="eng">English</option><option value="hin">Hindi and English</option><option value="kan">Kannada and English</option></select></label><p class="muted">The file is read on this device. It is not uploaded.</p><div class="fmsg" id="rm" role="status" aria-live="polite"></div></div>' + area('police', 'Words of the police complaint', 'Or paste them here. Check every date, amount and name against the paper.', 9, 9000) + '<div class="two">' + inp('date', 'When did it happen?', '', 'date') + inp('polOn', 'When was the complaint given to the police?', '', 'date') + inp('spOn', 'When was it sent to the Superintendent of Police?', 'Leave empty if it was not sent.', 'date') + '</div>') +
     area('text', pl ? 'What happened' : 'What has happened since', pl ? 'Put each fact on its own line, with its date. <span id="hint"></span>' : 'Put each fact on its own line. Say what the police did, or why your client needs bail.', pl ? 9 : 5, 9000, 1) +
-    (pl ? area('prop', 'The property, if the suit is about one', 'Address, survey or khata number, and what lies on each side. This is printed as the schedule.', 3, 1500) + area('cause', 'When and how did the right to sue arise?', '', 2, 900) + area('juris', 'Why this court?', 'For example, the property is here, or the defendant lives here.', 2, 900) + area('limit', 'Is the suit in time?', 'Say what you know about the time limit. Leave it empty if you have not checked.', 2, 600) + '<div class="two">' + inp('value', 'Value of the suit', 'If you know it.') + '</div>' : area('juris', 'Why this court?', 'For example, it happened within its area.', 2, 900)) +
+    (pl ? area('prop', 'The property, if the suit is about one', 'Address, survey or khata number, and what lies on each side. This is printed as the schedule.', 3, 1500) + area('cause', 'When and how did the right to sue arise?', '', 2, 900) + area('juris', 'Why this court?', 'For example, the property is here, or the defendant lives here.', 2, 900) + area('limit', 'Is the suit in time?', 'Say what you know about the time limit. <a class="lnk" href="#/limitation" target="_blank">Look it up</a>. Leave it empty if you have not checked.', 2, 600) + '<div class="two">' + inp('value', 'Value of the suit', 'If you know it.') + '</div>' : area('juris', 'Why this court?', 'For example, it happened within its area.', 2, 900)) +
     area('want', pl ? 'What does your client want the court to order?' : 'What exactly should the court order?', 'One thing to a line.', 3, 1500, 1) + area('urgent', 'Is an order needed until the case is decided?', 'Say what is in danger and why it cannot wait. Leave it empty if not.', 2, 900) + area('docs', 'Documents your client has', 'One to a line.', 3, 1500) +
     '<fieldset class="nm"><legend>Names</legend><p>These are swapped for marks such as [Client] before anything is sent, and put back in the draft on this device.</p><div class="two">' + inp('client', pl ? 'The plaintiff, your client' : 'Your client', '', '', 1) + inp('sender', pl ? 'The defendant' : 'The person complained of, or the other side', '', '', pl) + inp('others', 'Other names in the facts', 'Separate them with commas.') + inp('court', 'Name and place of the court', 'Printed at the top. It is not sent.') + stateField(R) + '</div><details><summary>See exactly what will be sent</summary><pre id="rs"></pre></details></fieldset>' +
     '<div class="note warn">The words go to AI Credits and Anthropic, who process them outside India. The names above, phone numbers, emails, PAN, Aadhaar and account numbers are removed first. <strong>Addresses and names you did not list are not removed.</strong> <a href="#/privacy">Privacy</a></div><label class="tick"><input type="checkbox" name="ok" required> <span>I have checked the facts and listed the names to hide.</span></label><button class="btn">Draft the ' + W.out + '</button><p class="muted" id="csu"></p><div class="fmsg" id="dm" role="status" aria-live="polite"></div></form>';
@@ -917,7 +931,7 @@ AV.record = async ref => {
 };
 async function recordList() {
   const need = [...new Set(Object.values(DTYPE).flat().flatMap(x => x[2]).concat(DK.plaint.rules, ['A1963-47:42', 'A1872-9:73', 'A1881-26:138', 'A1881-26:142']).filter(r => r.includes(':') && !GAZETTE[R(r)[0]]))], done = Object.keys(CHECKS).filter(r => ACT[R(r)[0]]), row = r => '<a class="res" href="#/record/' + r.replace(/\//g, '~') + '"><span class="rh"><b>' + esc(refHead(r).label) + '</b> ' + esc(refHead(r).h) + '</span><small>' + (CHECKS[r] ? 'Compared with ' + esc(CHECKS[r].source) + (CHECKS[r].by_name ? ', by ' + esc(CHECKS[r].by_name) : '') + ', ' + dt(CHECKS[r].at.slice(0, 10)) : 'Not yet compared with an official print') + '</small></a>';
-  page('Library checks', '<div class="wrap body prose"><h1 tabindex="-1">Library checks</h1><p class="lead">What in VakilIQ’s law library has been compared with an official print, and what has not.</p><ul><li><b>Compared:</b> the BNS, BNSS and BSA, word for word with reference copies, and corrected from the Gazette.</li><li><b>Typed from an official print:</b> ' + CPCR.length + ' <a class="lnk" href="#/cpc-rules">civil procedure rules and forms</a>.</li><li><b>Compared by VakilIQ’s own people:</b> ' + num(done.length) + (done.length === 1 ? ' section.' : ' sections.') + '</li><li><b>Everything else:</b> not yet. Each section says so.</li></ul>' + (done.length ? '<h2>Checked by our people</h2>' + done.map(row).join('') : '') + '<h2>Check these first</h2><p>The court drafts rest on these sections most often.</p>' + need.filter(r => !CHECKS[r]).map(row).join('') + '</div>');
+  page('Library checks', '<div class="wrap body prose"><h1 tabindex="-1">Library checks</h1><p class="lead">What in VakilIQ’s law library has been compared with an official print, and what has not.</p><ul><li><b>Compared:</b> the BNS, BNSS and BSA, word for word with reference copies, and corrected from the Gazette.</li><li><b>Typed from an official print:</b> ' + CPCR.length + ' <a class="lnk" href="#/cpc-rules">civil procedure rules and forms</a>, and the ' + LIMS.length + ' <a class="lnk" href="#/limitation">time limits</a> of the Limitation Act.</li><li><b>Compared by VakilIQ’s own people:</b> ' + num(done.length) + (done.length === 1 ? ' section.' : ' sections.') + '</li><li><b>Everything else:</b> not yet. Each section says so.</li></ul>' + (done.length ? '<h2>Checked by our people</h2>' + done.map(row).join('') : '') + '<h2>Check these first</h2><p>The court drafts rest on these sections most often.</p>' + need.filter(r => !CHECKS[r]).map(row).join('') + '</div>');
 }
 
 /* Karnataka: the State's own Acts, its changes to central Acts, and how its courts want papers. Website version only. */
@@ -928,6 +942,9 @@ const KACT = [
   ['Cities, towns and villages', ['1977/14', '1964/22', '1993/14']],
   ['Work, business and societies', ['1962/8', '1959/11', '1960/17', '1966/27', '1976/35']],
   ['Family', ['1984/2']]];
+/* The official text is on the Department of Parliamentary Affairs and Legislation's site. That site asks for written permission before its text is published elsewhere, so VakilIQ links to it. */
+const KDPAL = 'https://dpal.karnataka.gov.in/146/acts-and-rules-department-wise/en';
+const kaLand = q => { if (!/land revenue|\bklr\b/i.test(q)) return ''; const l = Object.values(ACT).filter(a => a.id.startsWith('ka/') && /land revenue/i.test(a.title)).sort((a, b) => b.year - a.year); return '<section class="grp"><h2>Karnataka Land Revenue Act, 1964</h2><p>The main Act is not in this library yet. ' + ext(KDPAL, 'Read it on the Karnataka department’s site') + ', under Revenue Department.</p>' + (l.length ? '<p>These ' + l.length + ' amending Acts are here:</p>' + l.map(actItem).join('') : '') + '</section>'; };
 const KRULEPDF = 'https://karnatakajudiciary.kar.nic.in/hcklibrary/PDF/kar-crp-civil.pdf', KFEE = 'ka/1958/16';
 /* [rule, page printed on the PDF, what it asks for in our words, kinds of paper it matters to] */
 const KRULE = [
@@ -957,15 +974,242 @@ const kaRules = k => '<ul class="kr">' + KRULE.filter(r => !k || r[3].includes(k
 AV.karnataka = async () => {
   await loadLib(); const all = Object.values(ACT).filter(a => a.id.startsWith('ka/')), am = a => /amendment|repeal|validation|appropriation/i.test(a.title), main = all.filter(a => !am(a)), nS = all.reduce((s, a) => s + a.list.filter(e => e.n).length, 0), ks = Object.entries(DB.KS || {}); let f = '', set = 0, n = 40;
   page('Karnataka', libTop('#/karnataka', 'Karnataka', num(main.length) + ' Karnataka Acts and ' + num(all.length - main.length) + ' amending Acts, section by section, with the rules for filing papers in Karnataka’s courts.', null) + '<div class="wrap body"><form class="ilf" id="kqf"><label for="kq">Search the Karnataka Acts</label><div><input id="kq" type="search" placeholder="e.g. eviction, court fee, granted land"><button class="btn">Search</button></div></form><div id="ko" aria-live="polite"></div>' +
-    KACT.map(([h, l]) => '<h2>' + h + '</h2><div class="keygrid">' + l.map(x => ACT['ka/' + x]).filter(Boolean).map(a => '<a href="' + href(a.id) + '"><b>' + esc(a.title.replace(/^The (Karnataka )?/, '').replace(/, \d{4}$/, '')) + '</b><small>' + actNo(a) + '</small></a>').join('') + '</div>').join('') +
+    KACT.map(([h, l]) => '<h2>' + h + '</h2><div class="keygrid">' + l.map(x => ACT['ka/' + x]).filter(Boolean).map(a => '<a href="' + href(a.id) + '"><b>' + esc(a.title.replace(/^The (Karnataka )?/, '').replace(/, \d{4}$/, '')) + '</b><small>' + actNo(a) + '</small></a>').join('') + (h[0] === 'L' ? '<a href="' + KDPAL + '" target="_blank" rel="noopener"><b>Land Revenue Act ↗</b><small>Karnataka Act 12 of 1964, on the department’s site</small></a>' : '') + '</div>').join('') +
     '<h2>Filing a paper in court</h2><p>From the ' + ext(KRULEPDF, 'Karnataka Civil Rules of Practice, 1967') + ' on the High Court’s site. These are our short notes. Read the rule before you rely on one.</p>' + kaRules() + '<p><b>Value of the suit.</b> ' + kval() + '</p>' +
     '<h2>Judgments and ILR</h2><ul><li>' + ext('https://hck.gov.in/ilr', 'e-ILR, Karnataka Series') + '. Free after you register. <a class="lnk" href="#/ilr">Find a case by its ILR reference</a></li><li>' + ext('https://karnatakajudiciary.kar.nic.in/newwebsite/index.php', 'High Court of Karnataka') + ' for judgments, cause lists and notices.</li><li>' + ext('https://karnatakajudiciary.kar.nic.in/hcklibrary/PDF/The_High_Court_of_Karnataka_Rules_1959.pdf', 'High Court of Karnataka Rules, 1959') + '</li><li>' + ext('https://Karnatakajudiciary.kar.nic.in/govtNotifications/eFiling-Rules-2021.pdf', 'Karnataka Electronic Filing Rules, 2021') + '</li></ul>' +
     '<h2>Karnataka’s changes to central Acts</h2><p>' + num(ks.reduce((s, [, v]) => s + v.length, 0)) + ' changes to ' + num(new Set(ks.map(([k]) => R(k)[0])).size) + ' central Acts. Each is also shown on the section it changes.</p><details><summary>See the list</summary><div id="kc">' + ks.filter(([k]) => ACT[R(k)[0]]).map(([k, v]) => { const e = ACT[R(k)[0]].list.find(x => x.slug === R(k)[1]); return '<div class="entry"><a class="lnk" href="' + href(e ? k : R(k)[0]) + '">' + esc((SHORT[R(k)[0]] || ACT[R(k)[0]].title.replace(/^The /, '')) + ', section ' + R(k)[1].toUpperCase()) + '</a><span>' + esc(v.map(x => x[0]).join('; ')) + '</span></div>'; }).join('') + '</div></details>' +
     '<h2>All Karnataka Acts</h2><div class="filters"><div class="seg" role="group" aria-label="Which Acts"><button data-kset="0" aria-pressed="true">Acts (' + main.length + ')</button><button data-kset="1" aria-pressed="false">Amending Acts (' + (all.length - main.length) + ')</button></div><label>Filter by name or year <input id="kf" type="search" placeholder="e.g. municipal or 1999"></label></div><p id="kn" class="muted" aria-live="polite"></p><div id="kl" class="actlist"></div>' +
-    '<div class="note"><strong>Limits.</strong> ' + num(nS) + ' sections were read by software from India Code PDFs saved up to mid-2024, and from Karnataka Gazette scans from 2020 to 2026. They are not proofread. Where a later amending Act in this library changes a section, the section says so. Some later changes will be missing, so check the Gazette. Not here: the Karnataka Land Revenue Act, 1964 (' + ext('https://prsindia.org/files/bills_acts/acts_states/karnataka/1964/1964KR12.pdf', 'copy at PRS') + '), and Acts we have only in Kannada.</div></div>');
+    '<div class="note"><strong>Limits.</strong> ' + num(nS) + ' sections were read by software from India Code PDFs saved up to mid-2024, and from Karnataka Gazette scans from 2020 to 2026. They are not proofread. Where a later amending Act in this library changes a section, the section says so. Some later changes will be missing, so check the Gazette. Not here: the main text of the Karnataka Land Revenue Act, 1964 (' + ext(KDPAL, 'read it on the department’s site') + '), and Acts we have only in Kannada.</div></div>');
   const draw = () => { const l = (set ? all.filter(am) : main).filter(a => !f || (a.title + ' ' + a.year).toLowerCase().includes(f)).sort((a, b) => a.title.replace(/^The /, '').localeCompare(b.title.replace(/^The /, ''))); $('#kn').textContent = num(l.length) + ' Acts'; $('#kl').innerHTML = l.slice(0, n).map(actItem).join('') + (l.length > n ? '<button class="btn outline" id="kmore">Show all</button>' : '') || '<p>No Act has that name.</p>'; if ($('#kmore')) $('#kmore').onclick = () => { n = 1e4; draw(); }; };
   $('#kf').oninput = e => { f = e.target.value.trim().toLowerCase(); draw(); }; $$('[data-kset]').forEach(b => b.onclick = () => { set = +b.dataset.kset; $$('[data-kset]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }); draw();
   $('#kqf').onsubmit = e => { e.preventDefault(); const w = $('#kq').value.toLowerCase().match(/[a-z0-9]+/g) || [], hit = !w.length ? [] : all.flatMap(a => a.list.filter(x => x.n && w.every(y => x.l.includes(y) || a.title.toLowerCase().includes(y))).map(x => [a, x])).sort((p, q) => am(p[0]) - am(q[0])); $('#ko').innerHTML = w.length ? '<p class="muted">' + num(hit.length) + (hit.length === 1 ? ' section' : ' sections') + '</p>' + (hit.slice(0, 40).map(([a, x]) => '<a class="res" href="' + href(a.id + ':' + x.slug) + '"><span class="rh"><b>' + esc(x.n) + '</b> ' + esc(x.h) + '</span><small>' + esc(a.title) + '</small></a>').join('') || '<p>No section heading has those words. Try one word.</p>') : ''; };
+};
+
+/* The Schedule to the Limitation Act, 1963: how long the law gives to file a suit, an appeal or an application. Website version only.
+   Typed from the copy of the Act on the site of the High Court of Tripura. The page printed there is also the page of the PDF.
+   One line per entry: article | description | period | when time starts. A line starting with * is a heading, # a page, + a further part of the same article. */
+const LIMPDF = 'https://thc.nic.in/Central%20Governmental%20Acts/Limitation%20Act,%202019.pdf';
+const LIMTXT = `
+#12
+*Suits: accounts
+1|For the balance due on a mutual, open and current account, where there have been reciprocal demands between the parties.|Three years.|The close of the year in which the last item admitted or proved is entered in the account; such year to be computed as in the account.
+2|Against a factor for an account.|Three years.|When the account is, during the continuance of the agency, demanded and refused or, where no such demand is made, when the agency terminates.
+3|By a principal against his agent for movable property received by the latter and not accounted for.|Three years.|When the account is, during the continuance of the agency, demanded and refused or, where no such demand is made, when the agency terminates.
+4|Other suits by principals against agents for neglect or misconduct.|Three years.|When the neglect or misconduct becomes known to the plaintiff.
+5|For an account and a share of the profits of a dissolved partnership.|Three years.|The date of the dissolution.
+*Suits: contracts
+6|For a seaman’s wages.|Three years.|The end of the voyage during which the wages are earned.
+7|For wages in the case of any other person.|Three years.|When the wages accrue due.
+8|For the price of food or drink sold by the keeper of a hotel, tavern or lodging-house.|Three years.|When the food or drink is delivered.
+9|For the price of lodging.|Three years.|When the price becomes payable.
+10|Against a carrier for compensation for losing or injuring goods.|Three years.|When the loss or injury occurs.
+11|Against a carrier for compensation for non-delivery of, or delay in delivering, goods.|Three years.|When the goods ought to be delivered.
+12|For the hire of animals, vehicles, boats or household furniture.|Three years.|When the hire becomes payable.
+13|For the balance of money advanced in payment of goods to be delivered.|Three years.|When the goods ought to be delivered.
+14|For the price of goods sold and delivered where no fixed period of credit is agreed upon.|Three years.|The date of the delivery of the goods.
+15|For the price of goods sold and delivered to be paid for after the expiry of a fixed period of credit.|Three years.|When the period of credit expires.
+#13
+16|For the price of goods sold and delivered to be paid for by a bill of exchange, no such bill being given.|Three years.|When the period of the proposed bill elapses.
+17|For the price of trees or growing crops sold by the plaintiff to the defendant where no fixed period of credit is agreed upon.|Three years.|The date of the sale.
+18|For the price of work done by the plaintiff for the defendant at his request, where no time has been fixed for payment.|Three years.|When the work is done.
+19|For money payable for money lent.|Three years.|When the loan is made.
+20|Like suit when the lender has given a cheque for the money.|Three years.|When the cheque is paid.
+21|For money lent under an agreement that it shall be payable on demand.|Three years.|When the loan is made.
+22|For money deposited under an agreement that it shall be payable on demand, including money of a customer in the hands of his banker so payable.|Three years.|When the demand is made.
+23|For money payable to the plaintiff for money paid for the defendant.|Three years.|When the money is paid.
+24|For money payable by the defendant to the plaintiff for money received by the defendant, for the plaintiff’s use.|Three years.|When the money is received.
+25|For money payable for interest upon money due from the defendant to the plaintiff.|Three years.|When the interest becomes due.
+26|For money payable to the plaintiff for money found to be due from the defendant to the plaintiff on accounts stated between them.|Three years.|When the accounts are stated in writing signed by the defendant or his agent duly authorised in this behalf, unless where the debt is, by a simultaneous agreement in writing signed as aforesaid, made payable at a future time, and then when that time arrives.
+27|For compensation for breach of a promise to do anything at a specified time, or upon the happening of a specified contingency.|Three years.|When the time specified arrives or the contingency happens.
+28|On a single bond, where a day is specified for payment.|Three years.|The day so specified.
+29|On a single bond, where no such day is specified.|Three years.|The date of executing the bond.
+30|On a bond subject to a condition.|Three years.|When the condition is broken.
+#14
+31|On a bill of exchange or promissory note payable at a fixed time after date.|Three years.|When the bill or note falls due.
+32|On a bill of exchange payable at sight, or after sight, but not at a fixed time.|Three years.|When the bill is presented.
+33|On a bill of exchange accepted payable at a particular place.|Three years.|When the bill is presented at that place.
+34|On a bill of exchange or promissory note payable at a fixed time after sight or after demand.|Three years.|When the fixed time expires.
+35|On a bill of exchange or promissory note payable on demand and not accompanied by any writing restraining or postponing the right to sue.|Three years.|The date of the bill or note.
+36|On a promissory note or bond payable by instalments.|Three years.|The expiration of the first term of payment as to the part then payable; and for the other parts, the expiration of the respective terms of payment.
+37|On a promissory note or bond payable by instalments, which provides that, if default be made in payment of one or more instalments, the whole shall be due.|Three years.|When the default is made, unless where the payee or obligee waives the benefit of the provision and then when fresh default is made in respect of which there is no such waiver.
+38|On a promissory note given by the maker to a third person to be delivered to the payee after a certain event should happen.|Three years.|The date of the delivery to the payee.
+39|On a dishonoured foreign bill where protest has been made and notice given.|Three years.|When the notice is given.
+40|By the payee against the drawer of a bill of exchange, which has been dishonoured by non-acceptance.|Three years.|The date of the refusal to accept.
+41|By the acceptor of an accommodation-bill against the drawer.|Three years.|When the acceptor pays the amount of the bill.
+42|By a surety against the principal debtor.|Three years.|When the surety pays the creditor.
+43|By a surety against a co-surety.|Three years.|When the surety pays anything in excess of his own share.
+44|(a) On a policy of insurance when the sum insured is payable after proof of the death has been given to or received by the insurers.|Three years.|The date of the death of the deceased, or where the claim on the policy is denied, either partly or wholly, the date of such denial.
++|(b) On a policy of insurance when the sum insured is payable after proof of the loss has been given to or received by the insurers.|Three years.|The date of the occurrence causing the loss, or where the claim on the policy is denied, either partly or wholly, the date of such denial.
+#15
+45|By the assured to recover premia paid under a policy voidable at the election of the insurers.|Three years.|When the insurers elect to avoid the policy.
+46|Under the Indian Succession Act, 1925 (39 of 1925), section 360 or section 361, to compel a refund by a person to whom an executor or administrator has paid a legacy or distributed assets.|Three years.|The date of the payment or distribution.
+47|For money paid upon an existing consideration which afterwards fails.|Three years.|The date of the failure.
+48|For contribution by a party who has paid the whole or more than his share of the amount due under a joint decree, or by a sharer in a joint estate who has paid the whole or more than his share of the amount of revenue due from himself and his co-sharers.|Three years.|The date of the payment in excess of the plaintiff’s own share.
+49|By a co-trustee to enforce against the estate of a deceased trustee a claim for contribution.|Three years.|When the right to contribution accrues.
+50|By the manager of a joint estate of an undivided family for contribution, in respect of a payment made by him on account of the estate.|Three years.|The date of the payment.
+51|For the profits of immovable property belonging to the plaintiff which have been wrongfully received by the defendant.|Three years.|When the profits are received.
+52|For arrears of rent.|Three years.|When the arrears become due.
+53|By a vendor of immovable property for personal payment of unpaid purchase-money.|Three years.|The time fixed for completing the sale, or (where the title is accepted after the time fixed for completion) the date of the acceptance.
+54|For specific performance of a contract.|Three years.|The date fixed for the performance, or, if no such date is fixed, when the plaintiff has notice that performance is refused.
+55|For compensation for the breach of any contract, express or implied not herein specially provided for.|Three years.|When the contract is broken or (where there are successive breaches) when the breach in respect of which the suit is instituted occurs or (where the breach is continuing) when it ceases.
+#16
+*Suits: declarations
+56|To declare the forgery of an instrument issued or registered.|Three years.|When the issue or registration becomes known to the plaintiff.
+57|To obtain a declaration that an alleged adoption is invalid, or never, in fact, took place.|Three years.|When the alleged adoption becomes known to the plaintiff.
+58|To obtain any other declaration.|Three years.|When the right to sue first accrues.
+*Suits: decrees and instruments
+59|To cancel or set aside an instrument or decree or for the rescission of a contract.|Three years.|When the facts entitling the plaintiff to have the instrument or decree cancelled or set aside or the contract rescinded first become known to him.
+60|To set aside a transfer of property made by the guardian of a ward—||
++|(a) by the ward who has attained majority;|Three years.|When the ward attains majority.
++|(b) by the ward’s legal representative—||
++|(i) when the ward dies within three years from the date of attaining majority.|Three years.|When the ward attains majority.
++|(ii) when the ward dies before attaining majority.|Three years.|When the ward dies.
+*Suits: immovable property
+61|By a mortgagor—||
++|(a) to redeem or recover possession of immovable property mortgaged;|Thirty years.|When the right to redeem or to recover possession accrues.
++|(b) to recover possession of immovable property mortgaged and afterwards transferred by the mortgagee for a valuable consideration;|Twelve years.|When the transfer becomes known to the plaintiff.
++|(c) to recover surplus collections received by the mortgagee after the mortgage has been satisfied.|Three years.|When the mortgagor re-enters on the mortgaged property.
+62|To enforce payment of money secured by a mortgage or otherwise charged upon immovable property.|Twelve years.|When the money sued for becomes due.
+63|By a mortgagee—||
++|(a) for foreclosure;|Thirty years.|When the money secured by the mortgage becomes due.
++|(b) for possession of immovable property mortgaged.|Twelve years.|When the mortgagee becomes entitled to possession.
+#17
+64|For possession of immovable property based on previous possession and not on title, when the plaintiff while in possession of the property has been dispossessed.|Twelve years.|The date of dispossession.
+65|For possession of immovable property or any interest therein based on title.~Explanation.—For the purposes of this article—~(a) where the suit is by a remainderman, a reversioner (other than a landlord) or a devisee, the possession of the defendant shall be deemed to become adverse only when the estate of the remainderman, reversioner or devisee, as the case may be, falls into possession;~(b) where the suit is by a Hindu or Muslim entitled to the possession of immovable property on the death of a Hindu or Muslim female, the possession of the defendant shall be deemed to become adverse only when the female dies;~(c) where the suit is by a purchaser at a sale in execution of a decree when the judgment-debtor was out of possession at the date of the sale, the purchaser shall be deemed to be a representative of the judgment-debtor who was out of possession.|Twelve years.|When the possession of the defendant becomes adverse to the plaintiff.
+66|For possession of immovable property when the plaintiff has become entitled to possession by reason of any forfeiture or breach of condition.|Twelve years.|When the forfeiture is incurred or the condition is broken.
+67|By a landlord to recover possession from a tenant.|Twelve years.|When the tenancy is determined.
+*Suits: movable property
+68|For specific movable property lost, or acquired by theft, or dishonest misappropriation or conversion.|Three years.|When the person having the right to the possession of the property first learns in whose possession it is.
+69|For other specific movable property.|Three years.|When the property is wrongfully taken.
+70|To recover movable property deposited or pawned from a depositary or pawnee.|Three years.|The date of refusal after demand.
+#18
+71|To recover movable property deposited or pawned, and afterwards bought from the depository or pawnee for a valuable consideration.|Three years.|When the sale becomes known to the plaintiff.
+*Suits: tort
+72|For compensation for doing or for omitting to do an act alleged to be in pursuance of any enactment in force for the time being in the territories to which this Act extends.|One year.|When the act or omission takes place.
+73|For compensation for false imprisonment.|One year.|When the imprisonment ends.
+74|For compensation for a malicious prosecution.|One year.|When the plaintiff is acquitted or the prosecution is otherwise terminated.
+75|For compensation for libel.|One year.|When the libel is published.
+76|For compensation for slander.|One year.|When the words are spoken, or, if the words are not actionable in themselves, when the special damage complained of results.
+77|For compensation for loss of service occasioned by the seduction of the plaintiff’s servant or daughter.|One year.|When the loss occurs.
+78|For compensation for inducing a person to break a contract with the plaintiff.|One year.|The date of the breach.
+79|For compensation for an illegal, irregular or excessive distress.|One year.|The date of the distress.
+80|For compensation for wrongful seizure of movable property under legal process.|One year.|The date of the seizure.
+81|By executors, administrators or representatives under the Legal Representatives’ Suits Act, 1855 (12 of 1855).|One year.|The date of the death of the person wronged.
+82|By executors, administrators or representatives under the Indian Fatal Accidents Act, 1855 (13 of 1855).|Two years.|The date of the death of the person killed.
+83|Under the Legal Representatives’ Suits Act, 1855 (12 of 1855), against an executor, an administrator or any other representative.|Two years.|When the wrong complained of is done.
+84|Against one who, having a right to use property for specific purposes, perverts it to other purposes.|Two years.|When the perversion first becomes known to the person injured thereby.
+#19
+85|For compensation for obstructing a way or a water-course.|Three years.|The date of the obstruction.
+86|For compensation for diverting a water-course.|Three years.|The date of the diversion.
+87|For compensation for trespass upon immovable property.|Three years.|The date of the trespass.
+88|For compensation for infringing copyright or any other exclusive privilege.|Three years.|The date of the infringement.
+89|To restrain waste.|Three years.|When the waste begins.
+90|For compensation for injury caused by an injunction wrongfully obtained.|Three years.|When the injunction ceases.
+91|For compensation,—||
++|(a) for wrongfully taking or detaining any specific movable property lost, or acquired by theft, or dishonest misappropriation, or conversion;|Three years.|When the person having the right to the possession of the property first learns in whose possession it is.
++|(b) for wrongfully taking or injuring or wrongfully detaining any other specific movable property.|Three years.|When the property is wrongfully taken or injured, or when the detainer’s possession becomes unlawful.
+*Suits: trusts and trust property
+92|To recover possession of immovable property conveyed or bequeathed in trust and afterwards transferred by the trustee for a valuable consideration.|Twelve years.|When the transfer becomes known to the plaintiff.
+93|To recover possession of movable property conveyed or bequeathed in trust and afterwards transferred by the trustee for a valuable consideration.|Three years.|When the transfer becomes known to the plaintiff.
+94|To set aside a transfer of immovable property comprised in a Hindu, Muslim or Buddhist religious or charitable endowment, made by a manager thereof for a valuable consideration.|Twelve years.|When the transfer becomes known to the plaintiff.
+95|To set aside a transfer of movable property comprised in a Hindu, Muslim or Buddhist religious or charitable endowment, made by a manager thereof for a valuable consideration.|Three years.|When the transfer becomes known to the plaintiff.
+96|By the manager of Hindu, Muslim or Buddhist religious or charitable endowment to recover possession of movable or immovable property comprised in the endowment which has been transferred by a previous manager for a valuable consideration.|Twelve years.|The date of death, resignation or removal of the transferor or the date of appointment of the plaintiff as manager of the endowment, whichever is later.|The copy prints “properly comprised”.
+#20
+*Suits: miscellaneous matters
+97|To enforce a right of pre-emption whether the right is founded on law or general usage or on special contract.|One year.|When the purchaser takes under the sale sought to be impeached, physical possession of the whole or part of the property sold, or, where the subject matter of the sale does not admit of physical possession of the whole or part of the property, when the instrument of sale is registered.|The copy prints “purchaser take”.
+98|By a person against whom [an order referred to in rule 63 or in rule 103] of Order XXI of the Code of Civil Procedure, 1908 (5 of 1908), or an order under section 28 of the Presidency Small Cause Courts Act, 1882 (15 of 1882), has been made, to establish the right which he claims to the property comprised in the order.|One year.|The date of the final order.|Words in brackets: Act 52 of 1964, from 29 December 1964.
+99|To set aside a sale by a civil or revenue court or a sale for arrears of Government revenue or for any demand recoverable as such arrears.|One year.|When the sale is confirmed or would otherwise have become final and conclusive had no such suit been brought.
+100|To alter or set aside any decision or order of a civil court in any proceeding other than a suit or any act or order of an officer of Government in his official capacity.|One year.|The date of the final decision or order by the court or the date of the act or order of the officer, as the case may be.
+101|Upon a judgment, including a foreign judgment, or a recognisance.|Three years.|The date of the judgment or recognisance.
+102|For property which the plaintiff has conveyed while insane.|Three years.|When the plaintiff is restored to sanity and has knowledge of the conveyance.
+103|To make good out of the general estate of a deceased trustee the loss occasioned by a breach of trust.|Three years.|The date of the trustee’s death or if the loss has not then resulted, the date of the loss.
+104|To establish a periodically recurring right.|Three years.|When the plaintiff is first refused the enjoyment of the right.
+105|By a Hindu for arrears of maintenance.|Three years.|When the arrears are payable.
+106|For a legacy or for a share of a residue bequeathed by a testator or for a distributive share of the property of an intestate against an executor or an administrator or some other person legally charged with the duty of distributing the estate.|Twelve years.|When the legacy or share becomes payable or deliverable.|The copy prints “residur”.
+#21
+107|For possession of a hereditary office.~Explanation.—A hereditary office is possessed when the properties thereof are usually received, or (if there are no properties) when the duties thereof are usually performed.|Twelve years.|When the defendant takes possession of the office adversely to the plaintiff.
+108|Suit during the life of a Hindu or Muslim female by a Hindu or Muslim who, if the female died at the date of instituting the suit, would be entitled to the possession of land, to have an alienation of such land made by the female declared to be void except for her life or until her re-marriage.|Twelve years.|The date of the alienation.
+109|By a Hindu governed by Mitakshara law to set aside his father’s alienation of ancestral property.|Twelve years.|When the alienee takes possession of the property.
+110|By a person excluded from a joint family property to enforce a right to share therein.|Twelve years.|When the exclusion becomes known to the plaintiff.
+111|By or on behalf of any local authority for possession of any public street or road or any part thereof from which it has been dispossessed or of which it has discontinued the possession.|Thirty years.|The date of the dispossession or discontinuance.
+112|Any suit (except a suit before the Supreme Court in the exercise of its original jurisdiction) by or on behalf of the Central Government or any State Government, including the Government of the State of Jammu and Kashmir.|Thirty years.|When the period of limitation would begin to run under this Act against a like suit by a private person.
+*Suits with no other time limit
+113|Any suit for which no period of limitation is provided elsewhere in this Schedule.|Three years.|When the right to sue accrues.
+*Appeals
+114|Appeal from an order of acquittal,—||
++|(a) under sub-section (1) or sub-section (2) of section 417 of the Code of Criminal Procedure, 1898 (5 of 1898);|Ninety days.|The date of the order appealed from.
++|(b) under sub-section (3) of section 417 of that Code.|Thirty days.|The date of the grant of special leave.
+#22
+115|Under the Code of Criminal Procedure, 1898 (5 of 1898)—||
++|(a) from a sentence of death passed by a court of session or by a High Court in the exercise of its original criminal jurisdiction;|Thirty days.|The date of the sentence.
++|(b) from any other sentence or any order not being an order of acquittal—||
++|(i) to the High Court|Sixty days.|The date of the sentence or order.
++|(ii) to any other court|Thirty days.|The date of the sentence or order.
+116|Under the Code of Civil Procedure, 1908 (5 of 1908)—||
++|(a) to a High Court from any decree or order.|Ninety days.|The date of the decree or order.
++|(b) to any other court from any decree or order.|Thirty days.|The date of the decree or order.
+117|From a decree or order of any High Court to the same Court.|Thirty days.|The date of the decree or order.
+*Applications in specified cases
+118|For leave to appear and defend a suit under summary procedure.|Ten days.|When the summons is served.
+119|Under the Arbitration Act, 1940 (10 of 1940),—||
++|(a) for the filing in court of an award;|Thirty days.|The date of service of the notice of the making of the award;
++|(b) for setting aside an award or getting an award remitted for reconsideration.|Thirty days.|The date of service of the notice of the filing of the award.
+120|Under the Code of Civil Procedure, 1908 (5 of 1908), to have the legal representative of a deceased plaintiff or appellant or of a deceased defendant or respondent, made a party.|Ninety days.|The date of death of the plaintiff, appellant, defendant or respondent, as the case may be.
+121|Under the same Code for an order to set aside an abatement.|Sixty days.|The date of abatement.
+122|To restore a suit or appeal or application for review or revision dismissed for default of appearance or for want of prosecution or for failure to pay costs of service of process or to furnish security for costs.|Thirty days.|The date of dismissal.
+#23
+123|To set aside a decree passed ex parte or to rehear an appeal decreed or heard ex parte.~Explanation.—For the purpose of this article, substituted service under rule 20 of Order V of the Code of Civil Procedure, 1908 (5 of 1908) shall not be deemed to be due service.|Thirty days.|The date of the decree or where the summons or notice was not duly served, when the applicant had knowledge of the decree.
+124|For a review of judgment by a court other than the Supreme Court.|Thirty days.|The date of the decree or order.
+125|To record an adjustment or satisfaction of a decree.|Thirty days.|When the payment or adjustment is made.
+126|For the payment of the amount of a decree by instalments.|Thirty days.|The date of the decree.
+127|To set aside a sale in execution of a decree, including any such application by a judgment-debtor.|[Sixty days].|The date of the sale.|Words in brackets: Act 104 of 1976, in place of “Thirty days”, from 9 September 1976.
+128|For possession by one dispossessed of immovable property and disputing the right of the decree-holder or purchaser at a sale in execution of a decree.|Thirty days.|The date of the dispossession.
+129|For possession after removing resistance or obstruction to delivery of possession of immovable property decreed or sold in execution of a decree.|Thirty days.|The date of resistance or obstruction.
+130|For leave to appeal as a pauper—||
++|(a) to the High Court;|Sixty days.|The date of decree appealed from.
++|(b) to any other court.|Thirty days.|The date of decree appealed from.
+131|To any court for the exercise of its powers of revision under the Code of Civil Procedure, 1908 (5 of 1908), or the Code of Criminal Procedure, 1898 (5 of 1898).|Ninety days.|The date of the decree or order or sentence sought to be revised.
+132|To the High Court for a certificate of fitness to appeal to the Supreme Court under clause (1) of article 132, article 133 or sub-clause (c) of clause (1) of article 134 of the Constitution or under any other law for the time being in force.|Sixty days.|The date of the decree, order or sentence.
+#24
+133|To the Supreme Court for special leave to appeal,—||
++|(a) in a case involving death sentence;|Sixty days.|The date of the judgment final order or sentence.
++|(b) in a case where leave to appeal was refused by the High Court;|Sixty days.|The date of the order of refusal.
++|(c) in any other case.|Ninety days.|The date of the judgment or order.
+134|For delivery of possession by a purchaser of immovable property at a sale in execution of a decree.|One year.|When the sale becomes absolute.
+135|For the enforcement of a decree granting a mandatory injunction.|Three years.|The date of the decree or where a date is fixed for performance, such date.
+136|For the execution of any decree (other than a decree granting a mandatory injunction) or order of any civil court.|Twelve years.|[When] the decree or order becomes enforceable or where the decree or any subsequent order directs any payment of money or the delivery of any property to be made at a certain date or at recurring periods, when default in making the payment or delivery in respect of which execution is sought, takes place:~Provided that an application for the enforcement or execution of a decree granting a perpetual injunction shall not be subject to any period of limitation.|Word in brackets: Act 53 of 1964, in place of “Where”, from 12 December 1964.
+*Other applications
+137|Any other application for which no period of limitation is provided elsewhere in this Division.|Three years.|When the right to apply accrues.
+`;
+const LIMS = (() => {
+  const out = []; let p = 0, h = '';
+  LIMTXT.trim().split('\n').forEach(l => {
+    if (l[0] === '#') { p = +l.slice(1); return; } if (l[0] === '*') { h = l.slice(1); return; }
+    const [n, d, per, st, fix] = l.split('|'), row = { d: d.replace(/~/g, '\n'), per, st: st.replace(/~/g, '\n') };
+    if (n === '+') out[out.length - 1].rows.push(row); else out.push({ n: +n, k: 'L' + n, p, g: h, rows: [row], fix: fix || '' });
+  });
+  return out.map(a => Object.assign(a, { lim: 1, name: 'Limitation Act, article ' + a.n, h: 'Schedule, article ' + a.n, t: a.rows.map(r => r.d + (r.per ? '\nPeriod of limitation: ' + r.per + '\nTime from which period begins to run: ' + r.st : '')).join('\n') }));
+})();
+const limr = k => LIMS.find(a => a.k === k), limPage = a => LIMPDF + '#page=' + a.p;
+/* the articles worth putting before the AI for these facts. It still has to choose, quote and be checked */
+const LIMWHEN = [[/\b(loan|lent|lend|borrow|hand loan)/i, [19, 21, 20]], [/promissory|pronote|bill of exchange/i, [31, 35, 34, 36]], [/\bdeposit/i, [22]], [/\brent\b|arrears of rent/i, [52]], [/tenan|landlord|lessee/i, [67]], [/goods|supplied|delivered/i, [14, 15]], [/work done|contractor|construct/i, [18]], [/advance/i, [13, 47]], [/interest/i, [25]], [/agreement (of|to) s(ale|ell)|specific performance|sale agreement/i, [54]], [/cancel|sale deed|gift deed|rescind|settlement deed/i, [59]], [/forge|fabricat/i, [56]], [/adopt/i, [57]], [/declar/i, [58]], [/dispossess|encroach|possession/i, [65, 64]], [/mortgage/i, [61, 62, 63]], [/partition|joint family|ancestral|legal heir/i, [110, 109]], [/legacy|\bwill\b|intestate|executor/i, [106]], [/trespass/i, [87]], [/passage|pathway|water-?course|right of way|\broad\b/i, [85]], [/defam|libel|slander/i, [75, 76]], [/malicious/i, [74]], [/partnership/i, [5]], [/wages|salary/i, [7]], [/insur/i, [44]], [/surety|guarantor/i, [42]], [/maintenance/i, [105]], [/breach|contract/i, [55]]];
+const LIMTYPE = { inj: [113, 85], money: [19, 55, 113], decl: [58, 59, 113], poss: [65, 64], part: [110, 113], spec: [54], oth: [113] };
+const limPick = (text, type) => [...new Set((LIMTYPE[type] || []).concat(LIMWHEN.filter(([re]) => re.test(text)).flatMap(x => x[1]), type ? [] : [113]))].slice(0, 9).map(n => 'L' + n);
+/* a search such as "time limit money lent" or "limitation article 65" */
+function limFind(q) {
+  const s = q.toLowerCase(), n = (s.match(/\bart(?:icle)?\.? ?(\d{1,3})\b/) || s.match(/limitation[^\d]*(\d{1,3})\b/) || [])[1], about = /limitation|time ?limit|time.?barred|how long/.test(s), w = s.replace(/\b(limitation|time|limits?|barred|act|article|art|period|how|long|to|file|a|the|for|of|suit|suits|is|what)\b/g, ' ').match(/[a-z]{3,}/g) || [];
+  if (n && about) return LIMS.filter(a => a.n === +n); if (about && !w.length) return LIMS.filter(a => [113, 137].includes(a.n)); if (!w.length) return [];
+  const same = { loan: 'lent', loans: 'lent', eviction: 'tenant', evict: 'tenant', salary: 'wages', defamation: 'libel', partition: 'joint family', encroachment: 'dispossess', injunction: 'any suit for which' }, st = w.map(x => same[x] || x.replace(/(ing|ed|es|s)$/, '')), m = LIMS.filter(a => { const t = (a.rows.map(r => r.d).join(' ') + ' ' + a.g).toLowerCase(); return st.every(x => t.includes(x)); }); return m.slice(0, about ? 12 : 4);
+}
+const limRow = a => '<a class="res" href="#/limitation/' + a.n + '"><span class="rh"><b>Article ' + a.n + '</b> ' + esc(a.rows[0].d.split('\n')[0].replace(/[,—]+$/, '')) + '</span><small>' + (a.rows.length > 1 ? 'Depends on the case' : esc(a.rows[0].per + ' ' + a.rows[0].st.split('\n')[0])) + '</small></a>';
+AV.limitation = async k => {
+  await loadLib(); const P = t => t.split('\n').map(x => esc(x)).join('<br>');
+  page('Time limits', libTop('#/limitation', 'Time limits', 'How long the law gives to file a suit, an appeal or an application. These are the ' + LIMS.length + ' articles in the Schedule to the Limitation Act, 1963.', null) + '<div class="wrap body"><form class="ilf" onsubmit="return false"><label for="lq">Find a time limit</label><div><input id="lq" type="search" placeholder="e.g. rent, money lent, possession"></div></form><p id="ln" class="muted" aria-live="polite"></p>' +
+    '<div class="note"><strong>Before you count.</strong> <a class="lnk" href="#/law/A1963-36:4">Sections 4 to 24</a> can stop, extend or restart the time, and <a class="lnk" href="#/law/A1963-36:29">another Act can set its own limit</a>. Articles 114, 115 and 131 still name the Code of Criminal Procedure, 1898.</div>' +
+    '<table class="lim"><thead><tr><th scope="col">Article</th><th scope="col">For</th><th scope="col">Time limit</th><th scope="col">Runs from</th></tr></thead>' + [...new Set(LIMS.map(a => a.g))].map(g => '<tbody data-g><tr class="lg"><th colspan="4" scope="colgroup">' + g + '</th></tr>' + LIMS.filter(a => a.g === g).map(a => a.rows.map((r, i) => '<tr data-a="' + a.n + '"' + (i ? '' : ' id="lim-' + a.n + '"') + (r.per ? '' : ' class="lh"') + '><th scope="row">' + (i ? '' : a.n) + '</th><td>' + P(r.d) + (i === a.rows.length - 1 ? '<small>' + (a.fix ? esc(a.fix) + ' ' : '') + ext(limPage(a), 'page ' + a.p) + '</small>' : '') + '</td><td>' + esc(r.per) + '</td><td>' + P(r.st) + '</td></tr>').join('')).join('') + '</tbody>').join('') + '</table>' +
+    '<div class="src"><h2>Where this came from</h2><p>Typed from ' + ext(LIMPDF, 'the Limitation Act, 1963 on the High Court of Tripura’s site') + ', pages 12 to 24, on 25 December 2026. The file is named 2019. It has not been read by a lawyer for VakilIQ, so open the page before you rely on a limit.</p></div></div>');
+  const draw = () => { const q = $('#lq').value.trim().toLowerCase(), w = q.match(/[a-z0-9]+/g) || []; let c = 0; LIMS.forEach(a => { const t = (a.n + ' ' + a.g + ' ' + a.t).toLowerCase(), on = /^\d+$/.test(q) ? a.n === +q : w.every(x => t.includes(x)); if (on) c++; $$('[data-a="' + a.n + '"]').forEach(r => r.hidden = !on); }); $$('[data-g]').forEach(b => b.hidden = !b.querySelector('[data-a]:not([hidden])')); $('#ln').textContent = q ? (c ? c + (c === 1 ? ' article' : ' articles') : 'No article has those words. Try one word, or read article 113, which covers any other suit.') : ''; };
+  $('#lq').oninput = draw; if (k) { const el = document.getElementById('lim-' + k); if (el) { el.classList.add('hit'); setTimeout(() => el.scrollIntoView({ block: 'center' }), 60); } }
 };
 
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -1082,6 +1326,7 @@ function banners(id, slug) {
   else if (REPEALED_BY[id]) { const [by, later] = REPEALED_BY[id]; const b = ACT[R(by)[0]]; if (b) out.push('<div class="note warn"><strong>' + (later ? 'Set to be repealed.' : 'Repealed by a later Act.') + '</strong> See <a href="' + href(by) + '">' + (R(by)[1] === 'doc' ? '' : 'section ' + R(by)[1].toUpperCase() + ' of ') + esc(b.title) + '</a>. ' + (later ? 'It takes effect from a date the Government notifies.' : 'Check the date that section came into force.') + '</div>'); }
   if (slug) DB.J.filter(j => j[0] === id && j[1] === slug).forEach(j => out.push('<div class="note warn"><strong>' + { struck_down: 'Struck down', read_down: 'Read down', stayed: 'Kept in abeyance' }[j[5]] + ' by the Supreme Court, ' + dt(j[4]) + '.</strong> ' + esc(j[2]) + (j[3] ? ', ' + esc(j[3]) : '') + '. ' + ext(j[7], 'Case on Indian Kanoon') + '</div>'));
   if (START[id] && (!slug || slug === '1')) out.push('<div class="note"><strong>In force from 1 July 2024' + (START[id][1] || '') + '.</strong> Source: ' + START[id][2] + ', dated 23 February 2024.</div><div class="proofline">' + proofBtn(START[id][0], 'See the notification') + '</div>');
+  if (WEB && id === 'A1963-36') out.push('<div class="note"><strong>Looking for a time limit?</strong> They are in the Schedule to this Act. <a href="#/limitation">Open the table of time limits</a>.</div>');
   if (id === 'A2023-45' && slug === '106') out.push('<div class="note warn"><strong>Sub-section (2) was left out of the 1 July 2024 start.</strong> The notification brings the BNS into force “except the provision of sub-section (2) of section 106”. We found no later notification that starts it, as of ' + GOT + '. Source: S.O. 850(E), dated 23 February 2024.</div><div class="proofline">' + proofBtn('so850-2', 'See the notification') + '</div>');
   if (id === 'A1961-43') out.push('<div class="note warn"><strong>Incomplete here.</strong> From section 86 onwards, the dataset has headings but no text.</div>');
   const ref = slug && id + ':' + slug, later = ref && (DB.KL || {})[ref], known = ref && { 'ka/1964/21:17': 'The 2023 amendment changed “five lakh rupees” to “fifteen lakh rupees”. The words below are the old ones.', 'ka/1964/21:19': 'The 2023 amendment changed this section. Appeals from a Senior Civil Judge now go to the District Court. The words below are the old ones.' }[ref];
@@ -1174,7 +1419,7 @@ const mark = (t, w) => { let h = esc(t); w.forEach(x => h = h.replace(new RegExp
 const view = $('#app'), home = $('#home'), land = $('#land');
 const page = (title, html) => { document.title = title + ' | VakilIQ'; view.innerHTML = html; };
 const searchBox = (v, id) => '<form class="search" data-search role="search"><label class="vh" for="' + id + '">Search the law library</label><input id="' + id + '" type="search" value="' + esc(v || '') + '" placeholder="Try 498A, cheque bounce or BNSS 35" autocomplete="off"><button class="btn">Search</button></form>';
-const tabs = [['#/library', 'Acts']].concat(WEB ? [['#/karnataka', 'Karnataka']] : [], [['#/old-new', 'Old to new law'], ['#/offences', 'Arrest and bail'], ['#/forms', 'Court forms'], ['#/judgments', 'Judgments']]).concat(WEB ? [['#/ilr', 'ILR']] : [], [['#/catalogue/state', 'State Acts'], ['#/catalogue/rules', 'Rules and notifications'], ['#/catalogue/regulators', 'Regulators']]);
+const tabs = [['#/library', 'Acts']].concat(WEB ? [['#/karnataka', 'Karnataka']] : [], [['#/old-new', 'Old to new law'], ['#/offences', 'Arrest and bail'], ['#/forms', 'Court forms']]).concat(WEB ? [['#/limitation', 'Time limits']] : [], [['#/judgments', 'Judgments']]).concat(WEB ? [['#/ilr', 'ILR']] : [], [['#/catalogue/state', 'State Acts'], ['#/catalogue/rules', 'Rules'], ['#/catalogue/regulators', 'Regulators']]);
 const libTop = (cur, h, p, v) => '<div class="libtop"><div class="wrap"><h1 tabindex="-1">' + h + '</h1><p>' + p + '</p>' + (v === null ? '' : searchBox(v, 'libq')) + '<nav class="tabs2" aria-label="Library">' + tabs.map(t => '<a href="' + t[0] + '"' + (t[0] === cur ? ' aria-current="page"' : '') + '>' + t[1] + '</a>').join('') + '</nav></div></div>';
 const V = {};
 V.library = async () => {
@@ -1189,10 +1434,10 @@ V.search = async q => {
   const mp = r.direct.length ? [...new Set(r.direct.flatMap(e => mapFor(e.id + ':' + e.slug)))].slice(0, 4) : [];
   const seen = new Set(r.direct.map(e => e.id + ':' + e.slug)), sug = r.topics.length && r.p && (r.p.words.length || !r.p.n) ? r.topics[0].laws.filter(l => !seen.has(l)).slice(0, 6).map(l => { const [a, s] = R(l); return ACT[a].list.find(x => x.slug === s); }) : [];
   const qw = r.p ? r.p.words : [], one = r.direct.find(e => e.id === 'A2023-45'), of = one ? offFor('A2023-45:' + one.slug).slice(0, 4) : [], fm = qw.length ? OFC.f.filter(f => qw.every(w => f[1].toLowerCase().includes(w))).slice(0, 4) : [];
-  const any = fm.length + sug.length + r.direct.length + r.secs.length + r.acts.length + r.js.length;
+  const lm = WEB ? limFind(q) : [], any = lm.length + fm.length + sug.length + r.direct.length + r.secs.length + r.acts.length + r.js.length;
   page('Search: ' + q, libTop('', 'Results for “' + esc(q) + '”', r.fixed ? 'Showing results for “' + esc(r.fixed) + '”.' : 'Matches in headings, titles and saved judgments.', q) + '<div class="wrap body results">' +
-    grp('Section you asked for', r.direct.map(secItem)) + grp('Old and new versions', mp.map(mapRow)) + grp('Arrest, bail and court', of.map(x => offRow(x))) + grp('Court forms', fm.map(formRow)) + grp('Judgments with page images', r.js.map(jItem)) + grp('Start with these sections', sug.map(secItem)) + (r.topics.length ? '<section class="grp"><h2>Topics</h2><div class="actions">' + r.topics.map(t => '<button class="chip" data-topic="' + TOPICS.indexOf(t) + '">' + t.t + '</button>').join('') + '</div></section>' : '') + grp('Acts', r.acts.map(actItem)) + grp('More sections', r.secs.map(secItem), r.total > r.secs.length ? '<p class="muted">Showing the closest ' + r.secs.length + ' of ' + num(r.total) + '. Add a word or an Act name to narrow it.</p>' : '') +
-    (any ? '' : '<p>No heading or title matches, so we are looking inside the full text.</p>') + '<section class="grp" id="ft"><h2>Inside the full text</h2><p>Looks through the words of every Act in this file. It can take several seconds.</p><button class="btn outline" id="ftgo">Search the full text</button><div id="fto" aria-live="polite"></div></section><p class="muted">State Acts, rules and notifications are searched on their own pages: ' + tabs.slice(5).map(t => '<a class="lnk" href="' + t[0] + '/' + encodeURIComponent(q) + '">' + t[1] + '</a>').join(', ') + '.</p></div>');
+    grp('Section you asked for', r.direct.map(secItem)) + grp('Old and new versions', mp.map(mapRow)) + grp('Arrest, bail and court', of.map(x => offRow(x))) + grp('Court forms', fm.map(formRow)) + grp('Judgments with page images', r.js.map(jItem)) + grp('Start with these sections', sug.map(secItem)) + (r.topics.length ? '<section class="grp"><h2>Topics</h2><div class="actions">' + r.topics.map(t => '<button class="chip" data-topic="' + TOPICS.indexOf(t) + '">' + t.t + '</button>').join('') + '</div></section>' : '') + (WEB ? grp('Time limits', lm.map(limRow), lm.length ? '<p><a class="lnk" href="#/limitation">All time limits</a></p>' : '') + kaLand(q) : '') + grp('Acts', r.acts.map(actItem)) + grp('More sections', r.secs.map(secItem), r.total > r.secs.length ? '<p class="muted">Showing the closest ' + r.secs.length + ' of ' + num(r.total) + '. Add a word or an Act name to narrow it.</p>' : '') +
+    (any ? '' : '<p>No heading or title matches, so we are looking inside the full text.</p>') + '<section class="grp" id="ft"><h2>Inside the full text</h2><p>Looks through the words of every Act in this file. It can take several seconds.</p><button class="btn outline" id="ftgo">Search the full text</button><div id="fto" aria-live="polite"></div></section><p class="muted">State Acts, rules and notifications are searched on their own pages: ' + tabs.slice(-3).map(t => '<a class="lnk" href="' + t[0] + '/' + encodeURIComponent(q) + '">' + t[1] + '</a>').join(', ') + '.</p></div>');
   const go = async () => { const b = $('#ftgo'), o = $('#fto'); if (!b) return; b.disabled = true; const h = await fullText(q, (k, n, c) => { if (me === runId && $('#fto')) o.innerHTML = '<p>Searched ' + Math.round(k / n * 100) + '%. ' + num(c) + ' found so far.</p>'; }, () => me !== runId || !document.contains(b)); if (!h) return; b.remove(); const w = parse(q).words.map(fix); let n = 40; const draw = () => { o.innerHTML = '<p>' + num(h.length) + ' section' + (h.length === 1 ? '' : 's') + ' contain ' + (w.length > 1 ? 'all of these words' : 'this word') + '.</p>' + h.slice(0, n).map(x => secItem(x[1]).replace('</a>', '<span class="snip">…' + mark(x[2], w) + '…</span></a>')).join('') + (h.length > n ? '<button class="btn outline" id="more">Show more</button>' : ''); if ($('#more')) $('#more').onclick = () => { n += 60; draw(); }; }; draw(); };
   $('#ftgo').onclick = go; if (!any) go();
 };
@@ -1312,6 +1557,7 @@ V.sources = async () => {
   page('Sources and limits', '<div class="wrap body prose"><h1 tabindex="-1">Sources and limits</h1><p class="lead">Where every part of this library came from, how it was checked and what is missing.</p><div class="tablew"><table><thead><tr><th>What</th><th>How much</th><th>Source</th><th>Condition</th></tr></thead><tbody>' +
     row('Central Acts', num(N.a) + ' Acts, ' + num(N.s) + ' sections, full text', 'India Code text in the Open Laws India dataset, v0.9.0<br>' + ext(GH, 'Exact version on GitHub'), 'Structured text. The BNS, BNSS and BSA were compared in full. See below') +
     row('Newer, amending and older Acts, and the Constitution', num(w) + ' works, full text', 'Gazette scans, PRS copies, India Code PDFs and the Law Ministry’s Constitution PDF, in the same dataset', 'Read by software and not proofread') +
+    row('Time limits', '137 articles of the Limitation Act’s Schedule', 'The Act on the High Court of Tripura’s site', 'Typed by VakilIQ. Every period was compared with a second copy. The page is linked on each article') +
     row('Karnataka Acts', num(DB.W.length - w) + ' Acts, full text', 'India Code PDFs saved up to mid-2024, and Karnataka Gazette scans from 2020 to 2026, in the same dataset', 'Read by software and not proofread. Sections changed by a later Act here are marked') +
     row('State Acts', '10,178 titles and links', 'India Code (to mid-2024) and State Gazettes', 'Links only. Full text is in the PDFs') + row('Rules and notifications', '48,865 titles and links', 'India Code, with Internet Archive copies', 'Links only') + row('Regulators’ Gazette items', '4,062 titles and links', 'Gazette scans on the Internet Archive', 'Links only') +
     row('Old to new sections', cnt('m') + ' matches, ' + cnt('n') + ' new and ' + cnt('d') + ' deleted', 'Section tables in ' + NEWS.map(x => REFCOPY[x][0]).join(', ') + '<br>' + ext(UPBNSS, 'The BNSS table on the UP Police site') + ' ' + ext(PRIMER, 'Primer on the Calcutta High Court site'), 'Copies are marked “For Reference only”. ' + num(MM.filter(m => m.pg && m.also.size).length) + ' lines are cross-checked with a second source') +

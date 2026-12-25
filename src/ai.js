@@ -26,8 +26,10 @@ const aiClean = t => t.replace(/\d{1,3}\s?\[/g, '').replace(/[\[\]]/g, '').repla
 async function aiSources(found, date, first = []) {
   const refs = [], add = r => { if (r && !refs.includes(r)) refs.push(r); }, crim = new Set(OLDS.concat(NEWS)); let old = 0;
   const pick = r => { const [id] = R(r); if (!crim.has(id)) return add(r); const m = mapFor(r); if (OLDS.includes(id)) { old = 1; if (!date || date < CUT) add(r); m.forEach(x => add(x.nr)); if (date >= CUT && !m.some(x => x.nr)) add(r); } else { add(r); if (date && date < CUT) m.forEach(x => add(x.or)); } };
-  first.filter(r => r.includes(':')).forEach(add);
-  found.sections.forEach(s => { const id = aiAct(s.act), e = id && aiSec(id, s.section); if (e) pick(id + ':' + e.slug); });
+  first = first.slice(); first.filter(r => r.includes(':')).forEach(add);
+  /* an article of the Limitation Act's Schedule is not a section of that Act */
+  const art = s => { const m = /limitation/i.test(s.act) && /(art|sch)[^\d]*(\d{1,3})/i.exec(s.section); return m && limr('L' + +m[2]) ? 'L' + +m[2] : ''; };
+  found.sections.forEach(s => { const lk = art(s); if (lk) { if (!first.includes(lk)) first.push(lk); return; } const id = aiAct(s.act), e = id && aiSec(id, s.section); if (e) pick(id + ':' + e.slug); });
   const cr = refs.some(r => crim.has(R(r)[0])); if (cr && (!date || date < CUT)) ['A2023-45:358', 'A2023-46:531'].forEach(add);
   const acts = new Set(refs.map(r => R(r)[0])), top = refs.length;
   found.words.forEach(w => { let n = 0; for (const e of search(w, 12).secs) { if (n >= 2 || refs.length >= top + 8) break; if (e.w || ACT[e.id].rep || !(acts.has(e.id) || (acts.size < 3 && KEY_ACTS.includes(e.id)))) continue; const r = e.id + ':' + e.slug; if (!refs.includes(r)) { refs.push(r); n++; } } });
@@ -76,12 +78,12 @@ function aiVerdicts(o, v) {
 const aiHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 /* where the words can be read outside VakilIQ */
 function aiSite(s) {
-  if (s.r) { const r = cpcr(s.r); return ext(cpcPage(r), 'Government of Maharashtra reprint of the Code, page ' + r.p); }
+  if (s.r) { const r = cpcr(s.r); return ext(cpcPage(r), (r.lim ? 'Limitation Act on the High Court of Tripura’s site, page ' : 'Government of Maharashtra reprint of the Code, page ') + r.p); }
   if (s.j) { const j = JUDGMENTS.find(x => x.id === s.j); return ext(j.url, 'Official judgment, ' + aiHost(j.url)); }
   const [id] = R(s.ref), a = ACT[id], P = SEC_PROOF[s.ref]; if (GAZETTE[id]) return ext(GAZETTE[id] + (P ? '#page=' + proofParts(P[0])[1] : ''), 'Gazette of India, egazette.gov.in' + (P ? ', page ' + proofParts(P[0])[1] : ''));
   if (a.w) return ext(a.pdf || a.url, 'Source PDF, ' + aiHost(a.pdf || a.url)); return (INDIACODE[id] ? ext(INDIACODE[id], 'India Code, ' + aiHost(INDIACODE[id])) + ' ' : '') + '<a class="lnk" href="#/record/' + s.ref.replace(/\//g, '~') + '">VakilIQ library record ' + recNo(s.ref) + '</a>, ' + (recStatus(s.ref).ok ? 'compared with an official print' : 'not yet compared with an official print');
 }
-const aiRef = s => '<a class="lnk" href="' + (s.j ? '#/judgment/' + s.j : s.r ? '#/cpc-rules/' + s.r : href(s.ref)) + '">' + esc(s.name) + '</a>';
+const aiRef = s => '<a class="lnk" href="' + (s.j ? '#/judgment/' + s.j : s.r ? (s.r[0] === 'L' ? '#/limitation/' + s.r.slice(1) : '#/cpc-rules/' + s.r) : href(s.ref)) + '">' + esc(s.name) + '</a>';
 const aiNote = 'This is a study aid, not legal advice.';
 let CASE = null, AIBUSY = false;
 const SAMPLE = typeof AISAMPLE === 'object' ? AISAMPLE : null;
