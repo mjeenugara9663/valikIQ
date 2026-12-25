@@ -1,0 +1,2 @@
+.authw{max-width:560px;margin-left:5%}.aform{display:grid;gap:16px;margin:22px 0 26px;max-width:420px}.aform label{font-size:15px}.aform label small{display:inline;color:var(--mut);margin-left:6px}.aform input:not([type=checkbox]){width:100%;margin-top:5px}.aform .btn{justify-self:start}.aform .tick{display:flex;gap:12px;align-items:flex-start}.aform .tick input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--g)}.aform .lnk{justify-self:start}.fmsg:empty{display:none}.fmsg.note{margin:0}
+@media(max-width:760px){.authw{margin-left:auto}}

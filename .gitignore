@@ -1,0 +1,6 @@
+data/*.b64
+VakilIQ-offline.html
+__pycache__/
+.DS_Store
+node_modules/
+.wrangler/

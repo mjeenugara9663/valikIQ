@@ -1,0 +1,96 @@
+/* Accounts for the website version. Not used in the offline file. */
+const SB = SITE.supabaseUrl && SITE.supabaseKey ? supabase.createClient(SITE.supabaseUrl, SITE.supabaseKey, { auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } }) : null;
+let USER = null, SESSION = null, RECOVERY = false, LINKERR = '';
+const HOMEURL = () => location.origin + location.pathname;
+/* SITE.lock is for a host that can check sign-ins before sending files (see functions/). GitHub Pages cannot, so there the library is open and accounts are for the desk. */
+const OPEN = new Set(['signin', 'signup', 'forgot', 'password', 'sources', 'privacy', 'terms']);
+const locked = v => SITE.lock && !USER && !OPEN.has(v);
+async function authToken() { if (!SB) return ''; const { data } = await SB.auth.getSession(); return data.session ? data.session.access_token : ''; }
+async function fetchPack(name) {
+  const t = SITE.lock ? await authToken() : ''; if (SITE.lock && !t) throw new Error('signin');
+  const r = await fetch('data/' + name + '.bin', t ? { headers: { Authorization: 'Bearer ' + t } } : {});
+  if (r.status === 401) throw new Error('signin'); if (!r.ok) throw new Error('network');
+  return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).text();
+}
+const WHY = {
+  invalid_credentials: 'That email and password do not match. Check both, or reset your password.',
+  email_not_confirmed: 'Confirm your email first. Open the link we sent you, or ask for a new one below.',
+  over_email_send_rate_limit: 'Too many emails have been sent. Wait an hour and try again.',
+  over_request_rate_limit: 'Too many attempts. Wait a few minutes and try again.',
+  email_address_not_authorized: 'This preview cannot send email to that address yet.',
+  email_address_invalid: 'That email address is not accepted. Check the spelling.',
+  weak_password: 'Choose a stronger password. Use at least 10 characters that are hard to guess.',
+  same_password: 'Choose a password you have not used here before.',
+  signup_disabled: 'New accounts are closed at the moment.',
+  user_banned: 'This account is suspended.',
+  otp_expired: 'That link has expired or was already used. Ask for a new one.'
+};
+const why = e => WHY[e && e.code] || (e && (e.name === 'AuthRetryableFetchError' || /fetch/i.test(e.message || '')) ? 'We could not reach the sign-in service. Check your connection and try again.' : 'That did not work. Try again in a moment.');
+const authPage = (title, h, p, body) => page(title, '<div class="wrap body authw"><h1 tabindex="-1">' + h + '</h1>' + (p ? '<p>' + p + '</p>' : '') + (LINKERR ? '<div class="note warn" role="alert">' + LINKERR + '</div>' : '') + (SB ? body : '<div class="note warn"><strong>Accounts are not connected yet.</strong> The site owner still has to add the Supabase project.</div>') + '</div>');
+const fld = (l, n, t, a, x) => '<label>' + l + '<input name="' + n + '" type="' + t + '"' + (a ? ' autocomplete="' + a + '"' : '') + (x || '') + '></label>';
+const NEXT = () => { try { return sessionStorage.getItem('vakiliq-next') || ''; } catch (e) { return ''; } };
+const setNext = v => { try { v ? sessionStorage.setItem('vakiliq-next', v) : sessionStorage.removeItem('vakiliq-next'); } catch (e) { } };
+function wire(id, run) {
+  const f = $('#' + id); if (!f) return;
+  f.onsubmit = async e => { e.preventDefault(); const b = $('button.btn', f), o = $('.fmsg', f); if (b.disabled) return; b.disabled = true; o.className = 'fmsg'; o.textContent = 'Please wait…'; try { const m = await run(new FormData(f), f); o.innerHTML = m || ''; if (m) o.className = 'fmsg note'; } catch (x) { o.className = 'fmsg note warn'; o.textContent = x.say || why(x); const c = x.code === 'email_not_confirmed' && $('#resend'); if (c) c.hidden = false; } b.disabled = false; };
+}
+const MSG = '<div class="fmsg" role="status" aria-live="polite"></div>';
+const ok = r => { if (r.error) throw r.error; return r.data; };
+const AV = {
+  signin: async () => {
+    if (USER) return void (location.hash = '#/account'); const asked = NEXT();
+    authPage('Sign in', 'Sign in', asked && SITE.lock ? 'The law library and your desk need an account.' : 'Open your desk on any device.', '<form id="fi" class="aform">' + fld('Email', 'email', 'email', 'username', ' required') + fld('Password', 'password', 'password', 'current-password', ' required') + '<button class="btn">Sign in</button>' + MSG + '<button type="button" class="lnk" id="resend" hidden>Send a new confirmation email</button></form><p><a class="lnk" href="#/forgot">Forgot your password?</a> <a class="lnk" href="#/signup">Create an account</a></p>');
+    wire('fi', async f => { ok(await SB.auth.signInWithPassword({ email: f.get('email').trim(), password: f.get('password') })); LINKERR = ''; });
+    if ($('#resend')) $('#resend').onclick = async e => { const m = $('#fi [name=email]').value.trim(), r = await SB.auth.resend({ type: 'signup', email: m, options: { emailRedirectTo: HOMEURL() } }); $('#fi .fmsg').textContent = r.error ? why(r.error) : 'If that address has an unconfirmed account, a new email is on its way.'; e.target.hidden = true; };
+  },
+  signup: async plan => {
+    if (USER) return void (location.hash = '#/account');
+    authPage('Create an account', 'Create an account', 'Keep your matters, dates, fees and notes in your own desk, on any device. It is free during the preview.', '<form id="fu" class="aform">' + fld('Name', 'name', 'text', 'name', ' required maxlength="100"') + fld('Email', 'email', 'email', 'username', ' required') + fld('Password <small>At least 10 characters</small>', 'password', 'password', 'new-password', ' required minlength="10" maxlength="72"') + fld('City and court <small>Optional</small>', 'city', 'text', '', ' maxlength="120"') + '<label class="tick"><input type="checkbox" name="agree" required> <span>I have read the <a class="lnk" href="#/privacy" target="_blank">privacy notice</a> and agree to the <a class="lnk" href="#/terms" target="_blank">terms</a>.</span></label><button class="btn">Create account</button>' + MSG + '</form><p>Already have an account? <a class="lnk" href="#/signin">Sign in</a></p>');
+    wire('fu', async (f, el) => {
+      const email = f.get('email').trim(), d = ok(await SB.auth.signUp({ email, password: f.get('password'), options: { emailRedirectTo: HOMEURL(), data: { name: f.get('name').trim(), city: f.get('city').trim(), interest: plan || '' } } }));
+      if (d.session) return ''; $$('label,button.btn', el).forEach(x => x.hidden = true);
+      return '<strong>Check your email.</strong> We sent a link to ' + esc(email) + '. Open it to finish. If you already have an account, sign in instead.';
+    });
+  },
+  forgot: async () => {
+    authPage('Reset your password', 'Reset your password', 'Enter your email and we will send you a link.', '<form id="fo" class="aform">' + fld('Email', 'email', 'email', 'username', ' required') + '<button class="btn">Send the link</button>' + MSG + '</form><p><a class="lnk" href="#/signin">Back to sign in</a></p>');
+    wire('fo', async f => { ok(await SB.auth.resetPasswordForEmail(f.get('email').trim(), { redirectTo: HOMEURL() })); return 'If that address has an account, a link is on its way.'; });
+  },
+  password: async () => {
+    if (!USER) return void (location.hash = '#/forgot');
+    authPage('Choose a new password', 'Choose a new password', '', '<form id="fp" class="aform">' + fld('New password <small>At least 10 characters</small>', 'password', 'password', 'new-password', ' required minlength="10" maxlength="72"') + '<button class="btn">Save password</button>' + MSG + '</form>');
+    wire('fp', async f => { ok(await SB.auth.updateUser({ password: f.get('password') })); RECOVERY = false; return 'Your password is changed. <a class="lnk" href="#/account">Go to my account</a>'; });
+  },
+  account: async () => {
+    if (!USER) return void (location.hash = '#/signin');
+    const m = USER.user_metadata || {}, n = Object.keys(F).reduce((s, k) => s + own.list(k).length, 0);
+    authPage('My account', 'My account', '', '<dl class="facts"><dt>Email</dt><dd>' + esc(USER.email) + '</dd><dt>Desk entries</dt><dd>' + n + '</dd></dl><p><a class="btn" href="#demo">Open my desk</a> <a class="btn outline" href="#/library">Open the law library</a></p><h2>Your details</h2><form id="fa" class="aform">' + fld('Name', 'name', 'text', 'name', ' required maxlength="100" value="' + esc(m.name) + '"') + fld('City and court', 'city', 'text', '', ' maxlength="120" value="' + esc(m.city) + '"') + '<button class="btn small">Save details</button>' + MSG + '</form><h2>Password</h2><p><a class="lnk" href="#/password">Change my password</a></p><h2>Sign out</h2><div class="actions"><button class="btn small outline" data-out="local">Sign out</button><button class="btn small outline" data-out="global">Sign out on every device</button></div><h2>Delete my account</h2><p>This permanently deletes your account and everything in your desk. It cannot be undone.</p><form id="fd" class="aform">' + fld('Type DELETE to confirm', 'sure', 'text', 'off', ' required pattern="DELETE"') + '<button class="btn small outline">Delete my account</button>' + MSG + '</form>');
+    wire('fa', async f => { ok(await SB.auth.updateUser({ data: { name: f.get('name').trim(), city: f.get('city').trim() } })); return 'Saved.'; });
+    wire('fd', async f => { if (f.get('sure') !== 'DELETE') throw { say: 'Type DELETE in capitals to confirm.' }; ok(await SB.rpc('delete_my_account')); await SB.auth.signOut({ scope: 'local' }); return ''; });
+  }
+};
+/* the desk, stored in the account. Row-level security limits every row to its owner. */
+const keep = (o, id) => Object.defineProperty(o, '_id', { value: id });
+const cloud = {
+  d: {}, ok: 1, list(k) { return this.d[k] || []; },
+  async load() { this.d = {}; if (!USER) return; const r = ok(await SB.from('desk_items').select('id,kind,data').order('created_at').limit(5000)); r.forEach(x => (this.d[x.kind] = this.d[x.kind] || []).push(keep(x.data, x.id))); },
+  async add(k, o) { const r = ok(await SB.from('desk_items').insert({ kind: k, data: o }).select('id').single()); (this.d[k] = this.d[k] || []).push(keep(Object.assign({}, o), r.id)); },
+  async del(k, i) { const o = this.d[k][i]; ok(await SB.from('desk_items').delete().eq('id', o._id)); this.d[k].splice(this.d[k].indexOf(o), 1); },
+  async wipe() { ok(await SB.from('desk_items').delete().eq('user_id', USER.id)); this.d = {}; }
+};
+function showAccount() { const a = $('#acct'); if (!a) return; a.textContent = USER ? 'My account' : 'Sign in'; a.href = USER ? '#/account' : '#/signin'; $$('[data-early]').forEach(b => { if (!b.closest('#pricing')) b.hidden = !!USER; }); }
+async function setSession(s) { const id = s && s.user.id, was = USER && USER.id; SESSION = s; USER = s ? s.user : null; if (id === was) return false; showAccount(); if (!USER && SITE.lock) { DB = null; LIB = null; SE = []; ACT = {}; MAP = null; VOC = null; cache.clear(); for (const k in CD) delete CD[k]; } try { await cloud.load(); } catch (e) { cloud.d = {}; cloud.ok = 0; } panel(pn, 1); return true; }
+async function initAuth() {
+  const h = new URLSearchParams(location.hash.replace(/^#\/?/, '')), err = h.get('error_code') || h.get('error'); RECOVERY = h.get('type') === 'recovery';
+  if (err) { LINKERR = WHY[err] || 'That link did not work. Ask for a new one.'; history.replaceState(null, '', '#/signin'); }
+  if (!SB) { showAccount(); return; }
+  const { data } = await SB.auth.getSession(); await setSession(data.session); showAccount();
+  if (h.get('access_token')) history.replaceState(null, '', RECOVERY ? '#/password' : '#/account');
+  SB.auth.onAuthStateChange((ev, s) => { setTimeout(async () => {
+    if (ev === 'PASSWORD_RECOVERY') { await setSession(s); location.hash = '#/password'; return; }
+    const changed = await setSession(s); if (!changed) return;
+    if (ev === 'SIGNED_IN') { const n = NEXT(); setNext(''); location.hash = n || '#/account'; }
+    if (ev === 'SIGNED_OUT') { setNext(''); if (location.hash.startsWith('#/')) location.hash = '#/signin'; }
+  }, 0); });
+}
+document.addEventListener('click', async e => { const b = e.target.closest('[data-out]'); if (!b) return; b.disabled = true; const r = await SB.auth.signOut({ scope: b.dataset.out }); if (r.error) { await SB.auth.signOut({ scope: 'local' }); } });
