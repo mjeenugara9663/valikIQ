@@ -8,7 +8,7 @@ Visitors see a short landing page. Everything else needs a signed-in account.
 
 | Path | What it is |
 |---|---|
-| `index.html`, `app.js`, `style.css`, `supabase.js`, `data/*.bin`, `proof/`, `shots/` | The built website. Do not edit by hand |
+| `index.html`, `app.js`, `style.css`, `supabase.js`, `data/*.bin`, `proof/`, `shots/`, `video/` | The built website. Do not edit by hand |
 | `src/` | The page, styles, text and code. `land.html` is the landing page |
 | `settings.json` | Supabase address and public key, the site address, and `lockLibrary` |
 | `supabase/migrations/` | Database tables and access rules |
