@@ -37,8 +37,8 @@ IDX=unz(data('idx'))
 OF=unz(data('official'))
 c=open('src/content.js',encoding='utf8').read()
 N={'a':len(IDX['A']),'s':sum(a[6] for a in IDX['A']),'w':len(IDX['W'])}
-Njs='const N = '+js(N)+';'
-b=b.replace('{{NK}}',str(sum(1 for x in IDX['W'] if x[0].startswith('ka/')))).replace('{{NA}}',str(N['a'])).replace('{{NO}}',str(len(OF['s'])))
+NC=len(unz(data('cases'))['c']); Njs='const N = '+js(N)+';\nconst NCASES = '+str(NC)+';'
+b=b.replace('{{NK}}',str(sum(1 for x in IDX['W'] if x[0].startswith('ka/')))).replace('{{NA}}',str(N['a'])).replace('{{NC}}',f'{NC:,}').replace('{{NO}}',str(len(OF['s'])))
 meta=f'''<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VakilIQ by Vrisama | Your digital law office</title>
 <meta name="description" content="{desc}"><meta property="og:title" content="VakilIQ, your digital law office"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><meta name="theme-color" content="#103f36"><link rel="icon" href="{fav}">'''
 if not OFF:
@@ -54,10 +54,10 @@ if not OFF:
         one('<button class="btn early" data-early="Advocate">Get early access</button>','<a class="btn early" id="acct" href="#/signin">Sign in</a>')
         one('Anything you add stays in this browser. There are no made-up','Anything you add is saved to your account. There are no made-up')
         one('<button class="btn" data-early="Advocate">Get early access</button>','<button class="btn" data-early="Advocate">Create an account</button>')
-    import hashlib,hmac; dver=hashlib.sha256(''.join(data(k) for k in ('idx','acts','supp','state','sub','reg','official')).encode()+(key() if LOCK else b'')).hexdigest()[:10]
+    import hashlib,hmac; dver=hashlib.sha256(''.join(data(k) for k in ('idx','acts','supp','state','sub','reg','official','cases','caseterms','casesecs')).encode()+(key() if LOCK else b'')).hexdigest()[:10]
     w=lambda f,t:open(S+'/'+f,'w',encoding='utf8').write(t)
     w('style.css',fonts+open('src/style.css',encoding='utf8').read()+open('src/account.css',encoding='utf8').read())
-    app='/* Built by tools/build.py. Edit the files in src/ instead. */\n'+Njs+'\nconst SITE = '+js({'supabaseUrl':st['supabaseUrl'],'supabaseKey':st['supabaseKey'],'lock':LOCK,'v':dver})+';\n'+c+'\nconst OCR='+js(ocr)+';\nconst IMG='+js({k:f'proof/{k}.webp' for k in ks})+';\n'+open('src/account.js',encoding='utf8').read()+'\nconst AISAMPLE = '+(js(json.load(open('src/case-example.json',encoding='utf8'))) if os.path.exists('src/case-example.json') else 'null')+';\n'+open('src/ai.js',encoding='utf8').read()+'\nconst REPSAMPLE = '+(js(json.load(open('src/reply-example.json',encoding='utf8'))) if os.path.exists('src/reply-example.json') else 'null')+';\n'+open('src/cpc-rules.js',encoding='utf8').read()+'\n'+''.join('const '+n+' = '+(js(json.load(open(f'src/{f}-example.json',encoding='utf8'))) if os.path.exists(f'src/{f}-example.json') else 'null')+';\n' for n,f in (('WSSAMPLE','written'),('PLSAMPLE','plaint'),('APSAMPLE','application')))+open('src/reply.js',encoding='utf8').read()+'\n'+open('src/draft.js',encoding='utf8').read()+'\n'+open('src/ilr.js',encoding='utf8').read()+'\n'+open('src/record.js',encoding='utf8').read()+'\n'+open('src/karnataka.js',encoding='utf8').read()+'\n'+open('src/limitation.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()
+    app='/* Built by tools/build.py. Edit the files in src/ instead. */\n'+Njs+'\nconst SITE = '+js({'supabaseUrl':st['supabaseUrl'],'supabaseKey':st['supabaseKey'],'lock':LOCK,'v':dver})+';\n'+c+'\nconst OCR='+js(ocr)+';\nconst IMG='+js({k:f'proof/{k}.webp' for k in ks})+';\n'+open('src/account.js',encoding='utf8').read()+'\nconst AISAMPLE = '+(js(json.load(open('src/case-example.json',encoding='utf8'))) if os.path.exists('src/case-example.json') else 'null')+';\n'+open('src/ai.js',encoding='utf8').read()+'\nconst REPSAMPLE = '+(js(json.load(open('src/reply-example.json',encoding='utf8'))) if os.path.exists('src/reply-example.json') else 'null')+';\n'+open('src/cpc-rules.js',encoding='utf8').read()+'\n'+''.join('const '+n+' = '+(js(json.load(open(f'src/{f}-example.json',encoding='utf8'))) if os.path.exists(f'src/{f}-example.json') else 'null')+';\n' for n,f in (('WSSAMPLE','written'),('PLSAMPLE','plaint'),('APSAMPLE','application')))+open('src/reply.js',encoding='utf8').read()+'\n'+open('src/draft.js',encoding='utf8').read()+'\n'+open('src/ilr.js',encoding='utf8').read()+'\n'+open('src/record.js',encoding='utf8').read()+'\n'+open('src/karnataka.js',encoding='utf8').read()+'\n'+open('src/limitation.js',encoding='utf8').read()+'\n'+open('src/cases.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()
     w('app.js',app); shutil.copy('vendor/supabase.js',S+'/supabase.js')
     import hashlib; ver=hashlib.sha256(app.encode()+open(S+'/style.css','rb').read()).hexdigest()[:10]
     csp="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' "+st['supabaseUrl']+"; object-src 'none'; base-uri 'self'; form-action 'self'"
@@ -72,7 +72,7 @@ if not OFF:
             from cryptography.hazmat.primitives.ciphers.aead import AESGCM
             iv=hmac.new(key(),n.encode()+b'|'+hashlib.sha256(d).digest(),hashlib.sha256).digest()[:12]; d=iv+AESGCM(key()).encrypt(iv,d,n.encode())
         open(f'{S}/data/{n}.bin','wb').write(d)
-    for k in ('idx','state','sub','reg','official'): put(k,data(k))
+    for k in ('idx','state','sub','reg','official','cases','caseterms','casesecs')+tuple(f'casetext-{i}' for i in range((NC+199)//200)): put(k,data(k))
     for k,q in (('acts','CA'),('supp','CW')):
         t=data(k)
         for i,(o_,l_) in enumerate(IDX[q]): put(f'{k}-{i}',t[o_:o_+l_])
