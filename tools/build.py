@@ -5,7 +5,8 @@ import re,json,base64,html,os,sys
 br=json.load(open('src/brand.json',encoding='utf8'))
 fonts,logo,court,icons=br['fonts'],br['logo'],br['court'],br['icons']
 ico=lambda i:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'
-P=[('Pro','Keep matters, dates, fees and notes in one place.','Partly working here',0,'ok'),('AI','Get answers that show their sources.','Sample answers only',2,''),('Library','Read Acts and judgments with their sources.','Working here',7,'ok'),('Docs','Start notices and agreements from a template.','Planned',3,''),('Firms','Share work across a team.','Planned',4,'')]
+st0=json.load(open('settings.json')); AION='--offline' not in sys.argv and bool(st0['supabaseUrl'] and st0['supabaseKey'])
+P=[('Pro','Keep matters, dates, fees and notes in one place.','Partly working here',0,'ok'),('AI',*(('Prepare a case, with the section behind every point.','On trial') if AION else ('Get answers that show their sources.','Sample answers only')),2,''),('Library','Read Acts and judgments with their sources.','Working here',7,'ok'),('Docs','Start notices and agreements from a template.','Planned',3,''),('Firms','Share work across a team.','Planned',4,'')]
 prod=''.join(f'<button class="card" data-prod="{n}">{ico(i)}<h3>VakilIQ {n}</h3><p>{d}</p><span class="tag {c}">{s}</span></button>' for n,d,s,i,c in P)
 later=''.join(f'<button data-prod="{n}">{t}</button>' for n,t in [('Connect','Case updates for clients'),('Learn','Study tools for students'),('Business','Contracts and compliance for businesses')])
 plans=''.join(f'<div class="card {"featured" if i==3 else ""}"><h3>{t}</h3><strong>{p}</strong><p>{d}</p><button class="btn {"" if i==3 else "outline"}" data-early="{t}">Ask for access</button></div>' for i,(t,p,d) in enumerate([('Citizen Basic','Free','Topics and consultation checklists'),('Student','₹99','Case studies and mock exams'),('Advocate','₹299','Case diary, clients and fees'),('Advocate Pro','₹699','Practice tools plus AI drafting'),('Law Firm','₹1,999+','Team assignments and reports'),('Enterprise','Custom','Business workflows and support')]))
@@ -46,14 +47,16 @@ if not OFF:
         global b
         assert a in b,a; b=b.replace(a,z)
     if acc:
-        one('AI, sign-up, payments and court connections are off.','AI, payments and court connections are off.')
+        one('AI, sign-up, payments and court connections are off.','AI case studies are on trial. Payments and court connections are off.')
+        one('<a href="#demo">Desk</a>','<a href="#/case-study">Case study</a><a href="#demo">Desk</a>')
+        one('<a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>','<a class="lnk" href="#/case-study">Prepare a case study</a> <a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>')
         one('<button class="btn early" data-early="Advocate">Get early access</button>','<a class="btn early" id="acct" href="#/signin">Sign in</a>')
         one('Anything you add stays in this browser. There are no made-up','Anything you add is saved to your account. There are no made-up')
         one('<button class="btn" data-early="Advocate">Get early access</button>','<button class="btn" data-early="Advocate">Create an account</button>')
     import hashlib,hmac; dver=hashlib.sha256(''.join(data(k) for k in ('idx','acts','supp','state','sub','reg','official')).encode()+(key() if LOCK else b'')).hexdigest()[:10]
     w=lambda f,t:open(S+'/'+f,'w',encoding='utf8').write(t)
     w('style.css',fonts+open('src/style.css',encoding='utf8').read()+open('src/account.css',encoding='utf8').read())
-    app='/* Built by tools/build.py. Edit the files in src/ instead. */\n'+Njs+'\nconst SITE = '+js({'supabaseUrl':st['supabaseUrl'],'supabaseKey':st['supabaseKey'],'lock':LOCK,'v':dver})+';\n'+c+'\nconst OCR='+js(ocr)+';\nconst IMG='+js({k:f'proof/{k}.webp' for k in ks})+';\n'+open('src/account.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()
+    app='/* Built by tools/build.py. Edit the files in src/ instead. */\n'+Njs+'\nconst SITE = '+js({'supabaseUrl':st['supabaseUrl'],'supabaseKey':st['supabaseKey'],'lock':LOCK,'v':dver})+';\n'+c+'\nconst OCR='+js(ocr)+';\nconst IMG='+js({k:f'proof/{k}.webp' for k in ks})+';\n'+open('src/account.js',encoding='utf8').read()+'\nconst AISAMPLE = '+(js(json.load(open('src/case-example.json',encoding='utf8'))) if os.path.exists('src/case-example.json') else 'null')+';\n'+open('src/ai.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()
     w('app.js',app); shutil.copy('vendor/supabase.js',S+'/supabase.js')
     import hashlib; ver=hashlib.sha256(app.encode()+open(S+'/style.css','rb').read()).hexdigest()[:10]
     csp="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' "+st['supabaseUrl']+"; object-src 'none'; base-uri 'self'; form-action 'self'"
