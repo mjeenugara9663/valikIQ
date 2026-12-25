@@ -10,9 +10,12 @@ prod=''.join(f'<button class="card" data-prod="{n}">{ico(i)}<h3>VakilIQ {n}</h3>
 later=''.join(f'<button data-prod="{n}">{t}</button>' for n,t in [('Connect','Case updates for clients'),('Learn','Study tools for students'),('Business','Contracts and compliance for businesses')])
 plans=''.join(f'<div class="card {"featured" if i==3 else ""}"><h3>{t}</h3><strong>{p}</strong><p>{d}</p><button class="btn {"" if i==3 else "outline"}" data-early="{t}">Ask for access</button></div>' for i,(t,p,d) in enumerate([('Citizen Basic','Free','Topics and consultation checklists'),('Student','₹99','Case studies and mock exams'),('Advocate','₹299','Case diary, clients and fees'),('Advocate Pro','₹699','Practice tools plus AI drafting'),('Law Firm','₹1,999+','Team assignments and reports'),('Enterprise','Custom','Business workflows and support')]))
 steps=''.join(f'<div class="step"><b>{a}</b><h3>{t}</h3><p>{p}</p></div>' for a,t,p in [('Phase 1, started here','Law library and advocate desk','Acts, judgments and sources, with cases, calendar, clients and billing.'),('Phase 2','AI assistance','Research, summaries and drafting that quote the library and link to it.'),('Phase 3','Client portal','Consultation requests and case updates, subject to professional rules.'),('Phase 4','Teams and learning','Firm management, business tools and student resources.')])
+st=json.load(open('settings.json')); LOCK='--offline' not in sys.argv and bool(st['supabaseUrl'] and st['supabaseKey'] and st.get('lockLibrary'))
 b=open('src/page.html',encoding='utf8').read()
+court2=re.sub(r'url\(#([\w-]+)\)',r'url(#l-\1)',re.sub(r'\bid="([\w-]+)"',r'id="l-\1"',court)).replace('href="#','href="#l-') # the drawing appears twice, so its ids must differ
+b=b.replace('{{LAND}}',open('src/land.html',encoding='utf8').read().replace('{{COURT}}',court2) if LOCK else '').replace('{{HOMEHID}}',' hidden' if LOCK else '').replace('{{OUTNAV}}','<a class="lo" href="#get">What you get</a><a class="lo" href="#start">How to start</a><a class="lo" href="#from">Sources</a>' if LOCK else '')
 for k,v in {'LOGO':logo,'COURT':court,'PRODUCTS':prod,'LATER':later,'PLANS':plans,'STEPS':steps,**{f'I{i}':ico(i) for i in range(8)}}.items(): b=b.replace('{{'+k+'}}',v)
-order=['arnesh','antil','pooja','ebc','vineeta','arjun','dhc7887','fao37','bns','bnss','bsa','so2790']
+order=['arnesh','antil','pooja','ebc','vineeta','arjun','dhc7887','fao37','bns','bnss','bsa','so850','so848','so849','so2790']
 ks=sorted([f[:-5] for f in os.listdir('proof') if f.endswith('.webp')],key=lambda k:(order.index(k.rsplit('-',1)[0]),int(k.rsplit('-',1)[1])))
 img={k:'data:image/webp;base64,'+base64.b64encode(open(f'proof/{k}.webp','rb').read()).decode() for k in ks}
 ocr={k:(open(f'proof/{k}.txt').read() if os.path.exists(f'proof/{k}.txt') else '') for k in ks}
@@ -21,23 +24,24 @@ desc='A digital law office for advocates in India. Read central Acts, old and ne
 js=lambda x:json.dumps(x,ensure_ascii=False).replace('</','<\\/')
 import zlib,shutil
 OFF='--offline' in sys.argv
-data=lambda k:open(f'data/{k}.b64').read()
+KEYF='.library-key'
+def key():
+    if not os.path.exists(KEYF): sys.exit('Missing .library-key. It is the value in the database table private.library_key.')
+    return base64.b64decode(open(KEYF).read())
+def data(k):
+    if os.path.exists(f'data/{k}.b64'): return open(f'data/{k}.b64').read()
+    sys.exit(f'Missing data/{k}.b64. Run tools/unpack.py first.')
 unz=lambda s:json.loads(zlib.decompress(base64.b64decode(s)))
 IDX=unz(data('idx'))
-import re as _r
+OF=unz(data('official'))
 c=open('src/content.js',encoding='utf8').read()
-N={'a':len(IDX['A']),'s':sum(a[6] for a in IDX['A']),'w':len(IDX['W']),'m':len(IDX['M'])}
-def _checked():
-    g=[m.group(1).split() for m in _r.finditer(r"'([0-9a-z ]+)'\.split\(' '\)\.join",c[c.index('const CHECKED'):c.index('const EXTRA_MAP')])]
-    S={(a,n) for a,ns in zip(('A1860-45','A1974-2','A1872-1'),g) for n in ns}
-    sl=lambda n:_r.sub(r'\(.*$','',n).lower()
-    x=_r.findall(r"\['(A[\d-]+)', '(\w+)', 'A[\d-]+', '[\w()]+', '(\w+)'",c[c.index('const EXTRA_MAP'):])
-    return sum((m[0],sl(m[1])) in S for m in IDX['M'])+sum(k=='primer' or (a,sl(n)) in S for a,n,k in x)
-N['ok']=_checked(); Njs='const N = '+js(N)+';'
+N={'a':len(IDX['A']),'s':sum(a[6] for a in IDX['A']),'w':len(IDX['W'])}
+Njs='const N = '+js(N)+';'
+b=b.replace('{{NA}}',str(N['a'])).replace('{{NO}}',str(len(OF['s'])))
 meta=f'''<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VakilIQ by Vrisama | Your digital law office</title>
 <meta name="description" content="{desc}"><meta property="og:title" content="VakilIQ, your digital law office"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><meta name="theme-color" content="#103f36"><link rel="icon" href="{fav}">'''
 if not OFF:
-    st=json.load(open('settings.json')); acc=bool(st['supabaseUrl'] and st['supabaseKey']); S=os.environ.get('OUT','.'); os.makedirs(S+'/data',exist_ok=True)
+    acc=bool(st['supabaseUrl'] and st['supabaseKey']); S=os.environ.get('OUT','.'); os.makedirs(S+'/data',exist_ok=True)
     def one(a,z):
         global b
         assert a in b,a; b=b.replace(a,z)
@@ -46,23 +50,29 @@ if not OFF:
         one('<button class="btn early" data-early="Advocate">Get early access</button>','<a class="btn early" id="acct" href="#/signin">Sign in</a>')
         one('Anything you add stays in this browser. There are no made-up','Anything you add is saved to your account. There are no made-up')
         one('<button class="btn" data-early="Advocate">Get early access</button>','<button class="btn" data-early="Advocate">Create an account</button>')
+    import hashlib,hmac; dver=hashlib.sha256(''.join(data(k) for k in ('idx','acts','supp','state','sub','reg','official')).encode()+(key() if LOCK else b'')).hexdigest()[:10]
     w=lambda f,t:open(S+'/'+f,'w',encoding='utf8').write(t)
     w('style.css',fonts+open('src/style.css',encoding='utf8').read()+open('src/account.css',encoding='utf8').read())
-    app='/* Built by tools/build.py. Edit the files in src/ instead. */\n'+Njs+'\nconst SITE = '+js({'supabaseUrl':st['supabaseUrl'],'supabaseKey':st['supabaseKey'],'lock':bool(acc and st.get('lockLibrary'))})+';\n'+c+'\nconst OCR='+js(ocr)+';\nconst IMG='+js({k:f'proof/{k}.webp' for k in ks})+';\n'+open('src/account.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()
+    app='/* Built by tools/build.py. Edit the files in src/ instead. */\n'+Njs+'\nconst SITE = '+js({'supabaseUrl':st['supabaseUrl'],'supabaseKey':st['supabaseKey'],'lock':LOCK,'v':dver})+';\n'+c+'\nconst OCR='+js(ocr)+';\nconst IMG='+js({k:f'proof/{k}.webp' for k in ks})+';\n'+open('src/account.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()
     w('app.js',app); shutil.copy('vendor/supabase.js',S+'/supabase.js')
     import hashlib; ver=hashlib.sha256(app.encode()+open(S+'/style.css','rb').read()).hexdigest()[:10]
     csp="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' "+st['supabaseUrl']+"; object-src 'none'; base-uri 'self'; form-action 'self'"
-    w('index.html',f'''<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="{csp}">{meta}<link rel="canonical" href="{st['siteUrl']}/"><link rel="stylesheet" href="style.css?v={ver}"></head><body>
+    w('index.html',f'''<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="{csp}">{meta}<link rel="canonical" href="{st['siteUrl']}/"><link rel="stylesheet" href="style.css?v={ver}"></head><body{' class="out"' if LOCK else ''}>
 {b}
 <script src="supabase.js?v={ver}"></script><script src="app.js?v={ver}"></script></body></html>''')
     for f in os.listdir(S+'/data'):
         if f.endswith('.bin'): os.remove(f'{S}/data/{f}')
-    put=lambda n,s:open(f'{S}/data/{n}.bin','wb').write(base64.b64decode(s))
-    for k in ('idx','state','sub','reg'): put(k,data(k))
+    def put(n,s):
+        d=base64.b64decode(s)
+        if LOCK: # AES-GCM. The nonce comes from the content, so files that did not change stay the same.
+            from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+            iv=hmac.new(key(),n.encode()+b'|'+hashlib.sha256(d).digest(),hashlib.sha256).digest()[:12]; d=iv+AESGCM(key()).encrypt(iv,d,n.encode())
+        open(f'{S}/data/{n}.bin','wb').write(d)
+    for k in ('idx','state','sub','reg','official'): put(k,data(k))
     for k,q in (('acts','CA'),('supp','CW')):
         t=data(k)
         for i,(o_,l_) in enumerate(IDX[q]): put(f'{k}-{i}',t[o_:o_+l_])
-    n=[f for f in os.listdir(S+'/data') if f.endswith('.bin')]; print('website built. accounts:', 'on' if acc else 'off',', law files:',len(n),round(sum(os.path.getsize(f'{S}/data/{f}') for f in n)/1e6,1),'MB',N); sys.exit()
+    n=[f for f in os.listdir(S+'/data') if f.endswith('.bin')]; print('website built. accounts:', 'on' if acc else 'off',', library:','locked' if LOCK else 'open',', law files:',len(n),round(sum(os.path.getsize(f'{S}/data/{f}') for f in n)/1e6,1),'MB',N); sys.exit()
 out=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VakilIQ by Vrisama | Your digital law office</title>
 <meta name="description" content="{desc}"><meta property="og:title" content="VakilIQ, your digital law office"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><meta name="theme-color" content="#103f36"><link rel="icon" href="{fav}">
 <style>{fonts}
@@ -74,7 +84,7 @@ out=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="v
 const OCR={js(ocr)};
 const IMG={js(img)};
 </script>
-'''+''.join(f'<script type="text/plain" id="d-{k}">{open(f"data/{k}.b64").read()}</script>\n' for k in ['idx','acts','supp','state','sub','reg'])+f'''<script>
+'''+''.join(f'<script type="text/plain" id="d-{k}">{open(f"data/{k}.b64").read()}</script>\n' for k in ['idx','acts','supp','state','sub','reg','official'])+f'''<script>
 {open('src/app.js',encoding='utf8').read()}</script></body></html>'''
 dst=next((a for a in sys.argv[1:] if a!='--offline'),'VakilIQ-offline.html')
 open(dst,'w',encoding='utf8').write(out); print(dst,round(len(out.encode())/1e6,1),'MB',len(ks),'images')

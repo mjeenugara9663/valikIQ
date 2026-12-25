@@ -2,15 +2,19 @@
 const SB = SITE.supabaseUrl && SITE.supabaseKey ? supabase.createClient(SITE.supabaseUrl, SITE.supabaseKey, { auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } }) : null;
 let ADMIN = false, USER = null, SESSION = null, RECOVERY = false, LINKERR = '';
 const HOMEURL = () => location.origin + location.pathname;
-/* SITE.lock is for a host that can check sign-ins before sending files (see functions/). GitHub Pages cannot, so there the library is open and accounts are for the desk. */
-const OPEN = new Set(['signin', 'signup', 'forgot', 'password', 'sources', 'privacy', 'terms']);
+/* SITE.lock: every page except these needs a signed-in account. The law files are encrypted, and the database gives the key only to signed-in accounts that are not suspended. */
+const OPEN = new Set(['signin', 'signup', 'forgot', 'password', 'privacy', 'terms']);
 const locked = v => SITE.lock && !USER && !OPEN.has(v);
-async function authToken() { if (!SB) return ''; const { data } = await SB.auth.getSession(); return data.session ? data.session.access_token : ''; }
+let LKEY = null;
+const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function libKey() {
+  if (!LKEY) LKEY = (async () => { const { data } = await SB.auth.getSession(); if (!data.session) throw new Error('signin'); const r = await SB.rpc('library_key'); if (r.error || !r.data) throw new Error(r.error && !/42501|PGRST/.test(r.error.code || '') ? 'network' : 'nokey'); return crypto.subtle.importKey('raw', b64u8(r.data), 'AES-GCM', false, ['decrypt']); })().catch(e => { LKEY = null; throw e; });
+  return LKEY;
+}
 async function fetchPack(name) {
-  const t = SITE.lock ? await authToken() : ''; if (SITE.lock && !t) throw new Error('signin');
-  const r = await fetch('data/' + name + '.bin', t ? { headers: { Authorization: 'Bearer ' + t } } : {});
-  if (r.status === 401) throw new Error('signin'); if (!r.ok) throw new Error('network');
-  return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).text();
+  const key = SITE.lock ? await libKey() : null, r = await fetch('data/' + name + '.bin?v=' + SITE.v); if (!r.ok) throw new Error('network');
+  let b = await r.arrayBuffer(); if (key) b = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: new TextEncoder().encode(name) }, key, b.slice(12));
+  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
 }
 const WHY = {
   invalid_credentials: 'That email and password do not match. Check both, or reset your password.',
@@ -39,13 +43,13 @@ const ok = r => { if (r.error) throw r.error; return r.data; };
 const AV = {
   signin: async () => {
     if (USER) return void (location.hash = '#/account'); const asked = NEXT();
-    authPage('Sign in', 'Sign in', asked && SITE.lock ? 'The law library and your desk need an account.' : 'Open your desk on any device.', '<form id="fi" class="aform">' + fld('Email', 'email', 'email', 'username', ' required') + fld('Password', 'password', 'password', 'current-password', ' required') + '<button class="btn">Sign in</button>' + MSG + '<button type="button" class="lnk" id="resend" hidden>Send a new confirmation email</button></form><p><a class="lnk" href="#/forgot">Forgot your password?</a> <a class="lnk" href="#/signup">Create an account</a></p>');
+    authPage('Sign in', 'Sign in', SITE.lock ? 'Sign in to open the law library and your desk.' : 'Open your desk on any device.', '<form id="fi" class="aform">' + fld('Email', 'email', 'email', 'username', ' required') + fld('Password', 'password', 'password', 'current-password', ' required') + '<button class="btn">Sign in</button>' + MSG + '<button type="button" class="lnk" id="resend" hidden>Send a new confirmation email</button></form><p><a class="lnk" href="#/forgot">Forgot your password?</a> <a class="lnk" href="#/signup">Create an account</a></p>');
     wire('fi', async f => { ok(await SB.auth.signInWithPassword({ email: f.get('email').trim(), password: f.get('password') })); LINKERR = ''; });
     if ($('#resend')) $('#resend').onclick = async e => { const m = $('#fi [name=email]').value.trim(), r = await SB.auth.resend({ type: 'signup', email: m, options: { emailRedirectTo: HOMEURL() } }); $('#fi .fmsg').textContent = r.error ? why(r.error) : 'If that address has an unconfirmed account, a new email is on its way.'; e.target.hidden = true; };
   },
   signup: async plan => {
     if (USER) return void (location.hash = '#/account');
-    authPage('Create an account', 'Create an account', 'Keep your matters, dates, fees and notes in your own desk, on any device. It is free during the preview.', '<form id="fu" class="aform">' + fld('Name', 'name', 'text', 'name', ' required maxlength="100"') + fld('Email', 'email', 'email', 'username', ' required') + fld('Password <small>At least 10 characters</small>', 'password', 'password', 'new-password', ' required minlength="10" maxlength="72"') + fld('City and court <small>Optional</small>', 'city', 'text', '', ' maxlength="120"') + '<label class="tick"><input type="checkbox" name="agree" required> <span>I have read the <a class="lnk" href="#/privacy" target="_blank">privacy notice</a> and agree to the <a class="lnk" href="#/terms" target="_blank">terms</a>.</span></label><button class="btn">Create account</button>' + MSG + '</form><p>Already have an account? <a class="lnk" href="#/signin">Sign in</a></p>');
+    authPage('Create an account', 'Create an account', SITE.lock ? 'An account opens the law library and your own desk. It is free during the preview.' : 'Keep your matters, dates, fees and notes in your own desk, on any device. It is free during the preview.', '<form id="fu" class="aform">' + fld('Name', 'name', 'text', 'name', ' required maxlength="100"') + fld('Email', 'email', 'email', 'username', ' required') + fld('Password <small>At least 10 characters</small>', 'password', 'password', 'new-password', ' required minlength="10" maxlength="72"') + fld('City and court <small>Optional</small>', 'city', 'text', '', ' maxlength="120"') + '<label class="tick"><input type="checkbox" name="agree" required> <span>I have read the <a class="lnk" href="#/privacy" target="_blank">privacy notice</a> and agree to the <a class="lnk" href="#/terms" target="_blank">terms</a>.</span></label><button class="btn">Create account</button>' + MSG + '</form><p>Already have an account? <a class="lnk" href="#/signin">Sign in</a></p>');
     wire('fu', async (f, el) => {
       const email = f.get('email').trim(), d = ok(await SB.auth.signUp({ email, password: f.get('password'), options: { emailRedirectTo: HOMEURL(), data: { name: f.get('name').trim(), city: f.get('city').trim(), interest: plan || '' } } }));
       if (d.session) return ''; $$('label,button.btn', el).forEach(x => x.hidden = true);
@@ -105,7 +109,7 @@ const cloud = {
   async wipe() { ok(await SB.from('desk_items').delete().eq('user_id', USER.id)); this.d = {}; }
 };
 function showAccount() { const a = $('#acct'); if (!a) return; a.textContent = USER ? 'My account' : 'Sign in'; a.href = USER ? '#/account' : '#/signin'; $$('[data-early]').forEach(b => { if (!b.closest('#pricing')) b.hidden = !!USER; }); let n = $('#anav'); if (ADMIN && !n) { n = document.createElement('a'); n.id = 'anav'; n.href = '#/admin'; n.textContent = 'Admin'; $('#links').append(n); } if (n) n.hidden = !ADMIN; }
-async function setSession(s) { const id = s && s.user.id, was = USER && USER.id; SESSION = s; USER = s ? s.user : null; if (id === was) return false; ADMIN = false; if (USER) { try { const r = await SB.rpc('is_admin'); ADMIN = r.data === true; } catch (e) { } } showAccount(); if (!USER && SITE.lock) { DB = null; LIB = null; SE = []; ACT = {}; MAP = null; VOC = null; cache.clear(); for (const k in CD) delete CD[k]; } try { await cloud.load(); } catch (e) { cloud.d = {}; cloud.ok = 0; } panel(pn, 1); return true; }
+async function setSession(s) { const id = s && s.user.id, was = USER && USER.id; SESSION = s; USER = s ? s.user : null; if (id === was) return false; ADMIN = false; if (USER) { try { const r = await SB.rpc('is_admin'); ADMIN = r.data === true; } catch (e) { } } showAccount(); document.body.classList.toggle('out', !!SITE.lock && !USER); if (!USER && SITE.lock) { LKEY = null; DB = null; OFC = null; LIB = null; SE = []; ACT = {}; MAP = null; VOC = null; cache.clear(); for (const k in CD) delete CD[k]; } try { await cloud.load(); } catch (e) { cloud.d = {}; cloud.ok = 0; } panel(pn, 1); return true; }
 async function initAuth() {
   const h = new URLSearchParams(location.hash.replace(/^#\/?/, '')), err = h.get('error_code') || h.get('error'); RECOVERY = h.get('type') === 'recovery';
   if (err) { LINKERR = WHY[err] || 'That link did not work. Ask for a new one.'; history.replaceState(null, '', '#/signin'); }
@@ -115,8 +119,8 @@ async function initAuth() {
   SB.auth.onAuthStateChange((ev, s) => { setTimeout(async () => {
     if (ev === 'PASSWORD_RECOVERY') { await setSession(s); location.hash = '#/password'; return; }
     const changed = await setSession(s); if (!changed) return;
-    if (ev === 'SIGNED_IN') { const n = NEXT(); setNext(''); location.hash = n || '#/account'; }
-    if (ev === 'SIGNED_OUT') { setNext(''); if (location.hash.startsWith('#/')) location.hash = '#/signin'; }
+    if (ev === 'SIGNED_IN') { const n = NEXT(); setNext(''); if (n) location.hash = n; else { location.hash = ''; route(); } }
+    if (ev === 'SIGNED_OUT') { setNext(''); if (SITE.lock) { location.hash = ''; route(); } else if (location.hash.startsWith('#/')) location.hash = '#/signin'; }
   }, 0); });
 }
 document.addEventListener('click', async e => { const b = e.target.closest('[data-out]'); if (!b) return; b.disabled = true; const r = await SB.auth.signOut({ scope: b.dataset.out }); if (r.error) { await SB.auth.signOut({ scope: 'local' }); } });

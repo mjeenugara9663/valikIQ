@@ -20,6 +20,16 @@ const G45 = 'https://egazette.gov.in/WriteReadData/2023/250883.pdf';
 const G46 = 'https://egazette.gov.in/WriteReadData/2023/250884.pdf';
 const G47 = 'https://egazette.gov.in/WriteReadData/2023/250882.pdf';
 const GSO = 'https://egazette.gov.in/WriteReadData/2024/255467.pdf';
+const S850 = 'https://egazette.gov.in/WriteReadData/2024/252353.pdf';
+const S848 = 'https://egazette.gov.in/WriteReadData/2024/252354.pdf';
+const S849 = 'https://egazette.gov.in/WriteReadData/2024/252352.pdf';
+const UP = 'https://uppolice.gov.in/site/writereaddata/siteContent/Three%20New%20Major%20Acts/';
+const UPBNSS = UP + '202407031502194192BNSS2023-20-45.pdf';
+const UPBNS = UP + '202406281710564823BNS_IPC_Comparative.pdf';
+/* reference copies: [file name, public link to its section table, pages to subtract, link text] */
+const REFCOPY = { 'A2023-45': ['BNS2023.pdf', UPBNS, 0, 'Similar table on the UP Police site'], 'A2023-46': ['BNSS2023.pdf', UPBNSS, 19, 'Same page on the UP Police site'], 'A2023-47': ['BSA2023.pdf', ''] };
+const GNO = { 'A2023-45': 'CG-DL-E-25122023-250883', 'A2023-46': 'CG-DL-E-25122023-250884', 'A2023-47': 'CG-DL-E-25122023-250882' };
+const START = { 'A2023-45': ['so850-2', ', except section 106(2)', 'S.O. 850(E)'], 'A2023-46': ['so848-2', ', except the First Schedule entry for BNS 106(2)', 'S.O. 848(E)'], 'A2023-47': ['so849-2', '', 'S.O. 849(E)'] };
 
 /* page images: key -> [document name, page, url, note] */
 const DOCS = {
@@ -34,7 +44,10 @@ const DOCS = {
   bns: ['Bharatiya Nyaya Sanhita, 2023 in the Gazette of India', G45, 'e-Gazette, Government of India'],
   bnss: ['Bharatiya Nagarik Suraksha Sanhita, 2023 in the Gazette of India', G46, 'e-Gazette, Government of India'],
   bsa: ['Bharatiya Sakshya Adhiniyam, 2023 in the Gazette of India', G47, 'e-Gazette, Government of India'],
-  so2790: ['Notification S.O. 2790(E), 16 July 2024', GSO, 'e-Gazette, Government of India']
+  so2790: ['Notification S.O. 2790(E), 16 July 2024', GSO, 'e-Gazette, Government of India'],
+  so850: ['Notification S.O. 850(E), 23 February 2024, on the start of the BNS', S850, 'e-Gazette, Government of India'],
+  so848: ['Notification S.O. 848(E), 23 February 2024, on the start of the BNSS', S848, 'e-Gazette, Government of India'],
+  so849: ['Notification S.O. 849(E), 23 February 2024, on the start of the BSA', S849, 'e-Gazette, Government of India']
 };
 const PAGE_NOTE = {
   'arnesh-1': 'The complainant’s name is blacked out in this copy.',

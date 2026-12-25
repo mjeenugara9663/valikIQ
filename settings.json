@@ -1,6 +1,6 @@
 {
   "supabaseUrl": "https://sjuazxcytzeyhkmbwcjd.supabase.co",
   "supabaseKey": "sb_publishable_ANO5TXUu7rK2g4TT1crQNw_p98j_-d2",
-  "lockLibrary": false,
+  "lockLibrary": true,
   "siteUrl": "https://vakiliq.vrisama.in"
 }

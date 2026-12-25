@@ -1,50 +1,50 @@
 # VakilIQ
 
-A digital law office for advocates in India, at https://vakiliq.vrisama.in. This is a preview: live AI, payments and court connections are not built yet.
+A law library and desk for advocates in India. Live at https://vakiliq.vrisama.in
 
-## What is in the site
+Visitors see a short landing page. Everything else needs a signed-in account.
 
-- 861 central Acts (36,895 sections) and 1,204 other central laws, including the Constitution
-- 114 matches between the IPC, CrPC and Evidence Act and the BNS, BNSS and BSA
-- Eight Supreme Court and Delhi High Court decisions, with images of the official pages
-- Titles and links for about 63,000 State Acts, rules, notifications and regulator notices
-- A desk for matters, dates, clients, fees and notes
-
-The **Sources and limits** page on the site lists every source, what was checked and what is missing. It is a research aid, not legal advice.
-
-## Files
+## What is in here
 
 | Path | What it is |
 |---|---|
-| `index.html`, `app.js`, `style.css`, `supabase.js`, `data/` | The built website. GitHub Pages serves these. Edit `src/` instead |
-| `src/` | Page layout, styles, code, and the text on judgments and topics |
-| `proof/` | Page images from official court and Gazette PDFs, with the text read from them |
-| `settings.json` | Supabase address and public key, and the site address |
-| `supabase/migrations/` | Database table and access rules for accounts |
-| `functions/` | Not active on GitHub Pages. For a later move to Cloudflare Pages, to keep the law files behind the sign-in |
-| `tools/` | Build scripts |
+| `index.html`, `app.js`, `style.css`, `supabase.js`, `data/*.bin`, `proof/`, `shots/` | The built website. Do not edit by hand |
+| `src/` | The page, styles, text and code. `land.html` is the landing page |
+| `settings.json` | Supabase address and public key, the site address, and `lockLibrary` |
+| `supabase/migrations/` | Database tables and access rules |
+| `tools/build.py` | Builds the website, or one offline file with `--offline` |
+| `tools/unpack.py` | Unlocks `data/*.bin` so the site can be rebuilt |
+| `tools/build_data.py` | Packs the Open Laws India dataset |
+| `tools/official/` | The scripts that read the Gazette PDFs and section tables. Kept as a record of how it was done |
 
 ## Build it again
 
-You need Python 3 with `pandas` and `pyarrow`.
+You need Python 3 with the `cryptography` package.
+
+1. In Supabase, open the table `private.library_key` and copy the key into a file named `.library-key` here. Git ignores that file. Never commit it.
+2. Run:
 
 ```
-git clone https://github.com/kanoonhq/open-laws ../open-laws
-git -C ../open-laws checkout 64244b2670b5dd860bfb3b05779e3c355f918fe8
-python3 tools/build_data.py ../open-laws/data/
+python3 tools/unpack.py            # only if data/*.b64 is missing
 python3 tools/build.py             # the website
-python3 tools/build.py --offline   # one file that works without internet
+python3 tools/build.py --offline   # one file that works without internet or accounts
 ```
 
-## Accounts
+## How the lock works
 
-Accounts use Supabase. Until `supabaseUrl` and `supabaseKey` are set in `settings.json`, the sign-in button is hidden and desk entries stay in the visitor's browser. Use only the publishable key here, never the secret key.
+The law files in `data/` are encrypted. After someone signs in, the database gives their browser the key through `library_key()`. Visitors and suspended accounts are refused.
 
-Admins are listed in the database table `private.admins`, not in the code. An admin can add or remove others on the site's Admin page. The database checks admin rights on every call.
+Limits: this repository is public, so its older commits hold unlocked copies, and the page images, judgment summaries and code can be read here. Moving to a private repository closes that.
 
-On GitHub Pages every file is public, so accounts protect people's desk entries, not the law library.
+## Accounts and admins
 
-## Before launch
+Accounts use Supabase. Use only the publishable key in `settings.json`, never the secret key. Admins are listed in the table `private.admins`, and an admin can add or remove others on the site's Admin page. The database checks admin rights on every call.
 
-- The law text comes from India Code through the [Open Laws India](https://github.com/kanoonhq/open-laws) dataset. India Code's own terms restrict copying and commercial use, so get legal clearance first.
-- The privacy and terms pages are drafts and need a lawyer's review.
+## Where the law comes from
+
+- Central Acts: India Code text from [Open Laws India](https://github.com/kanoonhq/open-laws) v0.9.0, commit `64244b2670b5dd860bfb3b05779e3c355f918fe8`.
+- BNS, BNSS and BSA: compared word by word with reference copies. Nine BNSS sections were corrected from the Gazette (CG-DL-E-25122023-250884).
+- Old to new sections: the section tables in those reference copies, which are marked "For Reference only".
+- Arrest, bail and court, and the court forms: the First and Second Schedules of the BNSS in the Gazette. The certificate is from the Schedule of the BSA.
+
+Permissions and legal checks are still open before a public launch. The Privacy and Terms pages are drafts.

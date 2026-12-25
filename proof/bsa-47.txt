@@ -1,0 +1,40 @@
+            SEC. 1]              THE GAZETTE OF INDIA EXTRAORDINARY                                  47
+                                                       PART B
+                                            (To be filled by the Expert)
+            I, ____________________ (Name), Son/daughter/spouse of _____________________
+            residing/employed at _________________________ do hereby solemnly affirm and
+            sincerely state and submit as follows:—
+            The produced electronic record/output of the digital record are obtained from the following
+            device/digital record source (tick mark):—
+            Computer / Storage Media         DVR        Mobile       Flash Drive
+            CD/DVD             Server          Cloud       Other
+            Other: ________________________________________
+            Make & Model: _______________ Color: _______________
+            Serial Number: _______________
+            IMEI/UIN/UID/MAC/Cloud ID_____________________ (as applicable)
+            and any other relevant information, if any, about the device/digital record_______(specify).
+            I state that the HASH value/s of the electronic/digital record/s is _____________________,
+            obtained through the following algorithm:—
+               SHA1:
+               SHA256:
+               MD5:
+               Other__________________ (Legally acceptable standard)
+            (Hash report to be enclosed with the certificate)
+                                                                    (Name, designation and signature)
+            Date (DD/MM/YYYY): _____
+            Time (IST): ________hours (In 24 hours format)
+            Place: ____________
+                                                    —————
+                                                                                DIWAKAR SINGH,
+                                         Joint Secretary & Legislative Counsel to the Govt. of India.
+         UPLOADED BY THE MANAGER, GOVERNMENT OF INDIA PRESS, MINTO ROAD, NEW DELHI–110002
+                  AND PUBLISHED BY THE CONTROLLER OF PUBLICATIONS, DELHI–110054.
+                                                                                                                     DN: c=IN, st=Delhi,
+                                                                                                                     2.5.4.20=e8b886a9336825f4d863142c634f2f25e2e76d2f0b5f069af
+                                                                                                                     1775fa98f7ccdab, postalCode=110002, street=Minto Road New
+MGIPMRND—533GI(S3)—25-12-2023.                                                                             Mohan
+                                                                                                                     Delhi, pseudonym=5c90ab0ba7a48905de2428b65504151c,
+                                                                                                                     serialNumber=0a5dc5b84f902a7bf2d6ed41c0c26429a0d4d5848d
+                                                                                                                     d23eb18886abaeea31b247, ou=Deputy Manager, o=Government
+                                                                                                                     of India Press, cn=Kshitiz Mohan
+                                                                                                                     Date: 2023.12.25 21:14:13 +05'30'
