@@ -431,6 +431,7 @@ $('#side').innerHTML = PANELS.map(([a], i) => '<button data-panel="' + i + '">' 
 $('#tabs').innerHTML = GROUPS.map(g => '<button>' + g + '</button>').join(''); $$('#tabs button').forEach((b, i) => b.onclick = () => { $('#query').value = ''; tg = i; drawTopics(); });
 $('#query').oninput = drawTopics; drawTopics(); panel(0, 1);
 $$('[data-img]').forEach(i => i.src = IMG[i.dataset.img]);
+if ($('.adv')) { const v = $('.advert'), b = $('.playbig'); b.onclick = () => { b.hidden = true; v.play().catch(() => { b.hidden = false; }); v.focus({ preventScroll: true }); }; v.onplay = () => { b.hidden = true; }; }
 (async () => {
   if (ACC) { Object.assign(V, AV); try { await initAuth(); } catch (e) { console.error(e); showAccount(); } }
   addEventListener('hashchange', route); route();
