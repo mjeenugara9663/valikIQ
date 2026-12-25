@@ -1,6 +1,6 @@
 /* Accounts for the website version. Not used in the offline file. */
 const SB = SITE.supabaseUrl && SITE.supabaseKey ? supabase.createClient(SITE.supabaseUrl, SITE.supabaseKey, { auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } }) : null;
-let USER = null, SESSION = null, RECOVERY = false, LINKERR = '';
+let ADMIN = false, USER = null, SESSION = null, RECOVERY = false, LINKERR = '';
 const HOMEURL = () => location.origin + location.pathname;
 /* SITE.lock is for a host that can check sign-ins before sending files (see functions/). GitHub Pages cannot, so there the library is open and accounts are for the desk. */
 const OPEN = new Set(['signin', 'signup', 'forgot', 'password', 'sources', 'privacy', 'terms']);
@@ -64,10 +64,36 @@ const AV = {
   account: async () => {
     if (!USER) return void (location.hash = '#/signin');
     const m = USER.user_metadata || {}, n = Object.keys(F).reduce((s, k) => s + own.list(k).length, 0);
-    authPage('My account', 'My account', '', '<dl class="facts"><dt>Email</dt><dd>' + esc(USER.email) + '</dd><dt>Desk entries</dt><dd>' + n + '</dd></dl><p><a class="btn" href="#demo">Open my desk</a> <a class="btn outline" href="#/library">Open the law library</a></p><h2>Your details</h2><form id="fa" class="aform">' + fld('Name', 'name', 'text', 'name', ' required maxlength="100" value="' + esc(m.name) + '"') + fld('City and court', 'city', 'text', '', ' maxlength="120" value="' + esc(m.city) + '"') + '<button class="btn small">Save details</button>' + MSG + '</form><h2>Password</h2><p><a class="lnk" href="#/password">Change my password</a></p><h2>Sign out</h2><div class="actions"><button class="btn small outline" data-out="local">Sign out</button><button class="btn small outline" data-out="global">Sign out on every device</button></div><h2>Delete my account</h2><p>This permanently deletes your account and everything in your desk. It cannot be undone.</p><form id="fd" class="aform">' + fld('Type DELETE to confirm', 'sure', 'text', 'off', ' required pattern="DELETE"') + '<button class="btn small outline">Delete my account</button>' + MSG + '</form>');
+    authPage('My account', 'My account', '', '<dl class="facts"><dt>Email</dt><dd>' + esc(USER.email) + '</dd><dt>Desk entries</dt><dd>' + n + '</dd></dl><p><a class="btn" href="#demo">Open my desk</a> <a class="btn outline" href="#/library">Open the law library</a>' + (ADMIN ? ' <a class="btn outline" href="#/admin">Open admin</a>' : '') + '</p><h2>Your details</h2><form id="fa" class="aform">' + fld('Name', 'name', 'text', 'name', ' required maxlength="100" value="' + esc(m.name) + '"') + fld('City and court', 'city', 'text', '', ' maxlength="120" value="' + esc(m.city) + '"') + '<button class="btn small">Save details</button>' + MSG + '</form><h2>Password</h2><p><a class="lnk" href="#/password">Change my password</a></p><h2>Sign out</h2><div class="actions"><button class="btn small outline" data-out="local">Sign out</button><button class="btn small outline" data-out="global">Sign out on every device</button></div><h2>Delete my account</h2><p>This permanently deletes your account and everything in your desk. It cannot be undone.</p><form id="fd" class="aform">' + fld('Type DELETE to confirm', 'sure', 'text', 'off', ' required pattern="DELETE"') + '<button class="btn small outline">Delete my account</button>' + MSG + '</form>');
     wire('fa', async f => { ok(await SB.auth.updateUser({ data: { name: f.get('name').trim(), city: f.get('city').trim() } })); return 'Saved.'; });
     wire('fd', async f => { if (f.get('sure') !== 'DELETE') throw { say: 'Type DELETE in capitals to confirm.' }; ok(await SB.rpc('delete_my_account')); await SB.auth.signOut({ scope: 'local' }); return ''; });
   }
+};
+/* admin page. The database checks admin rights on every call; hiding the page is only for tidiness. */
+const when = s => { if (!s) return 'Never'; const d = new Date(s); return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); };
+const ACTS = { suspend: ['Suspend', 'was suspended', 'They will be signed out and cannot open their desk until you restore them.'], restore: ['Restore', 'was restored', 'They can sign in again.'], make_admin: ['Make admin', 'was made an admin', 'They will see everyone’s name and email, and can suspend accounts and add or remove admins, including you.'], remove_admin: ['Remove admin', 'is no longer an admin', 'They keep their normal account.'] };
+AV.admin = async () => {
+  if (!USER) { setNext('#/admin'); return void (location.hash = '#/signin'); }
+  if (!ADMIN) return void authPage('Admins only', 'Admins only', 'Your account does not have admin access.', '<p><a class="lnk" href="#/account">Go to my account</a></p>');
+  let q = '', pg = 0;
+  page('Admin', '<div class="wrap body adminw"><h1 tabindex="-1">Admin</h1><div class="stats four" id="at"></div><h2>People</h2><form class="search" id="as"><label class="vh" for="aq">Search people</label><input id="aq" type="search" placeholder="Name, email or city" autocomplete="off"><button class="btn">Search</button></form><p id="am" class="muted" role="status" aria-live="polite"></p><div id="al2"></div><p class="muted">You can see how many desk entries someone has, but not what is in them.</p><h2>Recent admin changes</h2><div id="ah"></div></div>');
+  const fail = e => { $('#am').textContent = (e.code === 'P0001' || e.code === 'P0002') && e.message ? e.message + '.' : e.code === '42501' ? 'Your admin access has been removed.' : why(e); };
+  const totals = async () => { const d = ok(await SB.rpc('admin_totals')); if ($('#at')) $('#at').innerHTML = [['People', d.people], ['Joined in 7 days', d.week], ['Signed in, 7 days', d.active], ['Suspended', d.suspended]].map(([a, b]) => '<div><small>' + a + '</small><b>' + num(b) + '</b></div>').join(''); };
+  const hist = async () => { const d = ok(await SB.rpc('admin_history')); if ($('#ah')) $('#ah').innerHTML = d.map(x => '<div class="entry"><span>' + esc(x.target_email) + ' ' + esc((ACTS[x.action] || ['', x.action])[1]) + '<small>By ' + esc(x.admin_email) + '</small></span><span>' + when(x.at) + '</span></div>').join('') || '<p class="muted">No changes yet.</p>'; };
+  const list = async () => {
+    const d = ok(await SB.rpc('admin_people', { search: q, page: pg })); if (!$('#al2')) return; const n = d.length ? Number(d[0].total) : 0;
+    $('#al2').innerHTML = d.map(x => { const self = x.id === USER.id, b = a => '<button class="btn small outline" data-act="' + a + '" data-id="' + esc(x.id) + '" data-em="' + esc(x.email) + '">' + ACTS[a][0] + '</button>'; return '<div class="person"><div><strong>' + esc(x.name || 'No name') + '</strong> ' + (x.admin ? '<span class="tag ok">Admin</span> ' : '') + (x.suspended ? '<span class="tag warn">Suspended</span> ' : '') + (x.confirmed ? '' : '<span class="tag">Email not confirmed</span> ') + (self ? '<span class="tag">You</span>' : '') + '<small>' + esc(x.email) + (x.city ? '. ' + esc(x.city) : '') + (x.interest ? '. Interested in ' + esc(x.interest) : '') + '</small><small>Joined ' + when(x.joined) + '. Last sign-in: ' + when(x.last_seen) + '. ' + num(x.entries) + ' desk entr' + (Number(x.entries) === 1 ? 'y' : 'ies') + '</small></div><div class="actions">' + (self ? '' : x.suspended ? b('restore') : x.admin ? b('remove_admin') : (x.confirmed ? b('make_admin') : '') + b('suspend')) + '</div></div>'; }).join('') + (n > 50 ? '<div class="pn">' + (pg ? '<button class="lnk" data-pg="-1">← Newer</button>' : '<span></span>') + ((pg + 1) * 50 < n ? '<button class="lnk" data-pg="1">Older →</button>' : '') + '</div>' : '') || '<p>No one matches that search.</p>';
+    $('#am').textContent = num(n) + (n === 1 ? ' person' : ' people') + (q ? ' found' : '');
+  };
+  const all = () => Promise.all([totals(), list(), hist()]).catch(fail);
+  $('#as').onsubmit = e => { e.preventDefault(); q = $('#aq').value.trim(); pg = 0; list().catch(fail); };
+  $('#al2').onclick = e => {
+    const g = e.target.closest('[data-pg]'); if (g) { pg += +g.dataset.pg; list().catch(fail); return; }
+    const b = e.target.closest('[data-act]'); if (!b) return; const { act, id, em } = b.dataset;
+    modal('<h2 tabindex="-1">' + ACTS[act][0] + '?</h2><p><strong>' + esc(em) + '</strong></p><p>' + ACTS[act][2] + '</p><div class="actions"><button class="btn" id="yes">' + ACTS[act][0] + '</button><button class="btn outline" data-close>Cancel</button></div>');
+    $('#yes').onclick = async x => { x.target.disabled = true; try { ok(await SB.rpc('admin_act', { target: id, what: act })); $('#modal').close(); await all(); $('#am').textContent = em + ' ' + ACTS[act][1] + '.'; } catch (er) { $('#modal').close(); fail(er); } };
+  };
+  await all();
 };
 /* the desk, stored in the account. Row-level security limits every row to its owner. */
 const keep = (o, id) => Object.defineProperty(o, '_id', { value: id });
@@ -78,8 +104,8 @@ const cloud = {
   async del(k, i) { const o = this.d[k][i]; ok(await SB.from('desk_items').delete().eq('id', o._id)); this.d[k].splice(this.d[k].indexOf(o), 1); },
   async wipe() { ok(await SB.from('desk_items').delete().eq('user_id', USER.id)); this.d = {}; }
 };
-function showAccount() { const a = $('#acct'); if (!a) return; a.textContent = USER ? 'My account' : 'Sign in'; a.href = USER ? '#/account' : '#/signin'; $$('[data-early]').forEach(b => { if (!b.closest('#pricing')) b.hidden = !!USER; }); }
-async function setSession(s) { const id = s && s.user.id, was = USER && USER.id; SESSION = s; USER = s ? s.user : null; if (id === was) return false; showAccount(); if (!USER && SITE.lock) { DB = null; LIB = null; SE = []; ACT = {}; MAP = null; VOC = null; cache.clear(); for (const k in CD) delete CD[k]; } try { await cloud.load(); } catch (e) { cloud.d = {}; cloud.ok = 0; } panel(pn, 1); return true; }
+function showAccount() { const a = $('#acct'); if (!a) return; a.textContent = USER ? 'My account' : 'Sign in'; a.href = USER ? '#/account' : '#/signin'; $$('[data-early]').forEach(b => { if (!b.closest('#pricing')) b.hidden = !!USER; }); let n = $('#anav'); if (ADMIN && !n) { n = document.createElement('a'); n.id = 'anav'; n.href = '#/admin'; n.textContent = 'Admin'; $('#links').append(n); } if (n) n.hidden = !ADMIN; }
+async function setSession(s) { const id = s && s.user.id, was = USER && USER.id; SESSION = s; USER = s ? s.user : null; if (id === was) return false; ADMIN = false; if (USER) { try { const r = await SB.rpc('is_admin'); ADMIN = r.data === true; } catch (e) { } } showAccount(); if (!USER && SITE.lock) { DB = null; LIB = null; SE = []; ACT = {}; MAP = null; VOC = null; cache.clear(); for (const k in CD) delete CD[k]; } try { await cloud.load(); } catch (e) { cloud.d = {}; cloud.ok = 0; } panel(pn, 1); return true; }
 async function initAuth() {
   const h = new URLSearchParams(location.hash.replace(/^#\/?/, '')), err = h.get('error_code') || h.get('error'); RECOVERY = h.get('type') === 'recovery';
   if (err) { LINKERR = WHY[err] || 'That link did not work. Ask for a new one.'; history.replaceState(null, '', '#/signin'); }

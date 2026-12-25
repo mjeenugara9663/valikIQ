@@ -40,6 +40,8 @@ python3 tools/build.py --offline   # one file that works without internet
 
 Accounts use Supabase. Until `supabaseUrl` and `supabaseKey` are set in `settings.json`, the sign-in button is hidden and desk entries stay in the visitor's browser. Use only the publishable key here, never the secret key.
 
+Admins are listed in the database table `private.admins`, not in the code. An admin can add or remove others on the site's Admin page. The database checks admin rights on every call.
+
 On GitHub Pages every file is public, so accounts protect people's desk entries, not the law library.
 
 ## Before launch
