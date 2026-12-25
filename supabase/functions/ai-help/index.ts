@@ -80,9 +80,33 @@ Rules:
 11. "subject": one line for the subject of the letter, without names.
 12. Use marks such as [Client] and [Sender] exactly as they appear. Do not say who will win. Give every field in the tool.
 ${FACTS_RULE}`;
+const PLAINT_READ_SYS = READ_SYS.replace("You read a legal notice for an advocate in India whose client received it and wants to reply.", "You read a plaint for an advocate in India who acts for the defendant and has to file the written statement.").replaceAll("[Client], [Sender]", "[Defendant], [Plaintiff]").replaceAll("the notice", "the plaint").replace("what the plaint asks the client to do or pay", "the reliefs the plaint claims").replace('"reply_time": the time it gives, in its own words, with the quote. Leave text and quote empty if it gives none.', '"reply_time": leave text and quote empty.').replace("those that set the conditions the sender must meet", "those that set what the plaintiff must show, which court may hear the suit").replace("The notice is a document", "The plaint is a document").replace("each separate statement in the plaint that needs an answer: facts, accusations, sums claimed and legal claims", "each separate statement in the plaint that needs an answer: facts, accusations, sums claimed, legal claims, and what it says on cause of action, jurisdiction, limitation and valuation").replace("At most 18.", "At most 30. If the plaint numbers its paragraphs, start each point with that number, such as 'Paragraph 3:'.");
+const WRITTEN_SYS = REPLY_SYS.replace("drafting the reply to a legal notice for the client who received it. You get numbered lines (F1, F2): what the notice says, and what the client answers.", "drafting the written statement of the defendant in a civil suit. You get numbered lines (F1, F2): what the plaint says, and what the defendant answers.")
+  .replace('3. "paras": the body of the reply, in this order: an objection to the notice itself, only if a source and the lines support it; then the client\'s answers in the order of the notice; then the answer to its demands; then what the client asks of the sender, only if the client\'s lines say so. Every paragraph gives the lines it rests on in "facts". At most 14.', '3. "paras": the body of the written statement, in this order: objections that show the suit cannot be maintained, such as limitation, jurisdiction or no cause of action, only if a source and the lines support them; then the answer to each paragraph of the plaint, in its order, naming the paragraph; then the defendant\'s own facts, only if the lines give them; then why the reliefs should be refused. Deal with every allegation separately and answer its substance: an allegation that is not specifically denied can be taken as admitted. Every paragraph gives the lines it rests on in "facts". At most 30.')
+  .replace('Write as the advocate to the sender\'s side: "My client denies that ...". Be firm and polite.', 'Write in the third person, as a pleading: "The defendant denies that ...", "The defendant does not admit that ...", "The defendant admits that ... but says that ...". State facts, not evidence or argument.')
+  .replaceAll("my client puts the sender to proof of it", "the defendant puts the plaintiff to proof of it").replaceAll("the notice does not give", "the plaint does not give").replace("Say that the notice does not show it was met", "Say that the plaint does not show it was met").replace("It is not part of the letter.", "It is not part of the pleading.").replace("before sending. Each", "before filing. Each").replace("before this is sent", "before this is filed").replace('"subject": one line for the subject of the letter, without names.', '"subject": what the suit is for, in one line, without names.').replace("Use marks such as [Client] and [Sender]", "Use marks such as [Defendant] and [Plaintiff]");
+const draftSys = (what: string) => `You are a senior advocate in India drafting ${what === "plaint" ? "a plaint for the plaintiff in a civil suit" : "an application or complaint to a criminal court for the client"}. You get numbered lines (F1, F2) that the advocate gave, and sources (S1, S2) with the words of the law. Call court_draft.
+
+Rules:
+1. Facts come only from the lines. Do not add, assume or improve a fact, a date, a document or a motive. If something the law needs is missing, do not fill it in: ask for it in "open".
+2. Law comes only from the sources. Do not use anything you remember about the law or decided cases. Do not name a case, judgment, Act or section that is not in the sources. An item that relies on law gives one source, and in "quote" 5 to 40 words in a row copied exactly from it, with no dots or changes of your own. A program deletes the item if the quote is not there. Items that rest only on facts leave source and quote empty.
+3. Write in the third person, as a pleading: "${what === "plaint" ? "The plaintiff is ..." : "The applicant states that ..."}". State material facts, not evidence or argument. One allegation to a paragraph, in the order of time. Each paragraph is one to three sentences, at most 80 words. Do not number them. Do not mention F or S numbers in "point". What the client believes or was told is stated as that.
+4. "title": what this ${what === "plaint" ? "suit" : "application"} is, in one line, without names.
+5. "paras": the facts, each with the lines it rests on in "facts". ${what === "plaint" ? "Who the parties are, the plaintiff's right, what the defendant did or threatens, and what the plaintiff did about it. Where the suit is about land or a building, say how it is described, only from the lines." : "What happened, what was reported to the police or anyone else and when, what they did, and why the court is asked to act. Where the law sets a step that must come first, state whether the lines show it was taken."} At most 16.
+6. "cause": ${what === "plaint" ? "the facts that make up the cause of action and when it arose, and the facts showing the suit is in time. At most 4." : "what law gives the court the power asked for, and how the facts meet each of its conditions. Each needs a source and quote. At most 5."}
+7. "court": the facts showing that this court can hear it, only from the lines, with the source that makes them matter. At most 3.
+8. "reliefs": what is asked of the court, one thing to each, worded so that the court can order it: only what the lines say the client wants. Give the source that allows it. At most 6. Do not add costs or a general prayer: the program adds these.
+9. "interim": ${what === "plaint" ? "only if the lines ask for an order until the suit is decided: the paragraphs of the application for a temporary injunction, showing what is in danger, why it cannot wait, and the harm. Each rests on fact lines, and on a source where law is stated. At most 6. Otherwise leave it empty." : "leave it empty, unless the lines ask for protection until the application is decided."}
+10. "papers": documents that the lines name or point to, and what each shows. At most 10.
+11. In "why", tell the advocate, in at most 40 words, why the item is there. It is not part of the draft.
+12. Use no number, amount, date or month that is not in the lines or the source. Do not work out a deadline date.
+13. "caution": for the advocate only: steps that must come first, time limits, court fee and valuation, exceptions, weak points. Each rests on a source and quote, or on fact lines. At most 8.
+14. "open": what to ask the client before this is filed, most important first. At most 10.
+15. Use marks such as [Client], [Other side] and [Person 1] exactly as they appear. Do not say who will win. Give every field in the tool.
+${FACTS_RULE}`;
 const CHECK_SYS = `You are a strict checker of legal notes in India. Each item has a claim, the reasoning, the fact lines it relies on, and words quoted from a section, with the full section given as a source. Call verdicts with one entry for every item.
 
-Set "ok" to true only if the quoted words, read in their section, together with those fact lines, really support the claim and the reasoning. Set it to false if the item adds a fact, a rule, a time limit or a conclusion that they do not give, gets wrong who must do something or when, treats an allegation as proved, leaves out a condition in the section that changes the answer, or applies a section that does not fit these facts. If you are not sure, set it to false. "Marked shown" means only that the client's facts directly support that thing, not that it is proved. A question for the court or the client passes if it really arises from the quoted words or the fact lines. Something the other side will say passes if the quoted words or the fact lines give them that argument. A paper or witness passes if the fact lines name it or point to it. An item may be a paragraph of a reply to a legal notice. It passes only if the client's own answer in the fact lines, or the quoted words, support every statement it makes for the client. An admission passes only if the client's answer admits exactly that. Do not use anything you remember about the law. In "reason", say why in at most 20 words.
+Set "ok" to true only if the quoted words, read in their section, together with those fact lines, really support the claim and the reasoning. Set it to false if the item adds a fact, a rule, a time limit or a conclusion that they do not give, gets wrong who must do something or when, treats an allegation as proved, leaves out a condition in the section that changes the answer, or applies a section that does not fit these facts. If you are not sure, set it to false. "Marked shown" means only that the client's facts directly support that thing, not that it is proved. A question for the court or the client passes if it really arises from the quoted words or the fact lines. Something the other side will say passes if the quoted words or the fact lines give them that argument. A paper or witness passes if the fact lines name it or point to it. An item may be a paragraph of a reply to a legal notice. It passes only if the client's own answer in the fact lines, or the quoted words, support every statement it makes for the client. An admission passes only if the client's answer admits exactly that. It may also be a paragraph of a plaint, a written statement or an application to a court. A statement of fact there passes only if the fact lines give every part of it. A relief passes if the fact lines say the client wants it and nothing in the quoted words rules it out. Do not use anything you remember about the law. In "reason", say why in at most 20 words.
 ${FACTS_RULE}`;
 const str = { type: "string" }, obj = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false }), arr = (items: unknown) => ({ type: "array", items });
 const nums = { type: "array", items: { type: "integer" }, description: "Numbers of the fact lines relied on. Empty if none." };
@@ -102,6 +126,11 @@ const TOOLS = {
   reply_notice: obj({
     subject: str, open: arr(obj({ point: { type: "string", description: "The question for the client" }, why: str, facts: nums })), caution: arr(obj({ point: str, ...LAW })),
     paras: arr(obj({ point: { type: "string", description: "The paragraph, as it will stand in the letter" }, ...LAW })),
+  }),
+  court_draft: obj({
+    title: str, open: arr(obj({ point: { type: "string", description: "The question for the client" }, why: str, facts: nums })), caution: arr(obj({ point: str, ...LAW })),
+    papers: arr(obj({ point: { type: "string", description: "The document" }, why: { type: "string", description: "What it shows" }, facts: nums })),
+    paras: arr(obj({ point: { type: "string", description: "The paragraph, as it will stand in the draft" }, ...LAW })), cause: arr(obj({ point: str, ...LAW })), court: arr(obj({ point: str, ...LAW })), reliefs: arr(obj({ point: str, ...LAW })), interim: arr(obj({ point: str, ...LAW })),
   }),
   verdicts: obj({ verdicts: arr(obj({ item: { type: "string" }, ok: { type: "boolean" }, reason: str })) }),
 };
@@ -131,17 +160,18 @@ function brief(b: Record<string, unknown>, max = 8000) {
 async function work(who: string, b: Record<string, unknown>) {
   if (!KEY) throw new Stop("nokey", 503);
   if (b.step === "read") {
-    const notice = text(b.notice, 40_000); if (notice.length < 80) throw new Stop("short"); if (notice.length > 24_000) throw new Stop("long");
-    const run = await rpc("ai_open", { who, what: "reply" });
+    const written = b.kind === "written", notice = text(b.notice, 60_000); if (notice.length < 80) throw new Stop("short"); if (notice.length > (written ? 40_000 : 24_000)) throw new Stop("long");
+    const run = await rpc("ai_open", { who, what: written ? "written" : "reply" });
     try {
-      const { out, cost } = await ask(FIND, READ_SYS, `<notice>\n${notice}\n</notice>`, "notice_read", 12000);
+      const { out, cost } = await ask(FIND, written ? PLAINT_READ_SYS : READ_SYS, `<${written ? "plaint" : "notice"}>\n${notice}\n</${written ? "plaint" : "notice"}>`, "notice_read", 16000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
       return { run, read: out };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run, new_status: "failed", t_in: 0, t_out: 0, cost: 0 }); throw e; }
   }
-  const reply = b.kind === "reply", facts = brief(b, reply ? 16_000 : 8000);
+  const kind = ["reply", "written", "plaint", "application"].includes(String(b.kind)) ? String(b.kind) : "case", answers = kind === "reply" || kind === "written", drafts = kind === "plaint" || kind === "application";
+  const facts = (kind === "plaint" ? "Drafting: a plaint in a civil suit.\n" : kind === "application" ? "Drafting: an application or complaint to a criminal court.\n" : "") + brief(b, kind === "written" ? 30_000 : kind === "case" ? 8000 : 16_000);
   if (b.step === "find") {
-    const run = await rpc("ai_start", { who });
+    const run = drafts ? await rpc("ai_open", { who, what: kind }) : await rpc("ai_start", { who });
     try {
       const { out, cost } = await ask(FIND, FIND_SYS, facts, "pick_sections", 5000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
@@ -155,9 +185,9 @@ async function work(who: string, b: Record<string, unknown>) {
     const items = check && Array.isArray(b.items) ? b.items.slice(0, 60).map((x) => `Item ${text(x?.id, 8)}\nClaim: ${text(x?.claim, 600)}\nReasoning: ${text(x?.why, 600)}\nFact lines: ${text(x?.facts, 80) || "none"}\nQuoted from ${text(x?.source, 8) || "no source"}: ${text(x?.quote, 500)}`) : [];
     if (check && !items.length) throw new Stop("body");
     if (await rpc("ai_next", { who, run: b.run, step: b.step }) !== true) throw new Stop("expired", 409);
-    const undo = check ? "done" : reply ? "found" : "failed";
+    const undo = check ? "done" : answers ? "found" : "failed";
     try {
-      const { out, cost } = check ? await ask(WRITE, CHECK_SYS, `${given}\n\nItems to check:\n\n${items.join("\n\n")}`, "verdicts", 10000) : reply ? await ask(WRITE, REPLY_SYS, given, "reply_notice", 18000) : await ask(WRITE, WRITE_SYS, given, "case_notes", 18000);
+      const { out, cost } = check ? await ask(WRITE, CHECK_SYS, `${given}\n\nItems to check:\n\n${items.join("\n\n")}`, "verdicts", 10000) : answers ? await ask(WRITE, kind === "written" ? WRITTEN_SYS : REPLY_SYS, given, "reply_notice", 18000) : drafts ? await ask(WRITE, draftSys(kind), given, "court_draft", 18000) : await ask(WRITE, WRITE_SYS, given, "case_notes", 18000);
       await rpc("ai_log", { run: b.run, new_status: out ? (check ? "checked" : "done") : undo, t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
       return check ? { verdicts: out.verdicts || [] } : { notes: out, model: WRITE };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run: b.run, new_status: undo, t_in: 0, t_out: 0, cost: 0 }); throw e; }

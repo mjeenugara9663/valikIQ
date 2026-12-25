@@ -6,7 +6,6 @@ const CONTACT_EMAIL = '';
 const GOT = '25 December 2026';
 const COMMIT = '64244b2670b5dd860bfb3b05779e3c355f918fe8';
 const GH = 'https://github.com/kanoonhq/open-laws/tree/' + COMMIT + '/data';
-const HF = 'https://huggingface.co/datasets/kanoonhq/open-laws/viewer/';
 const PRIMER = 'https://calcuttahighcourt.gov.in/Notice-Files/general-notice/11707';
 const AR = 'https://api.sci.gov.in/jonew/bosir/orderpdf/1992737.pdf';
 const AN = 'https://api.sci.gov.in/supremecourt/2022/37889/37889_2022_5_2_67463_Judgement_15-Jan-2026.pdf';

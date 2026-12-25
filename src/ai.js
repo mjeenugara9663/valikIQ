@@ -22,14 +22,16 @@ function aiAct(name) {
 }
 const aiSec = (id, n) => { const x = String(n).replace(/^(section|article|sec|art|s)\.?\s*/i, '').replace(/\(.*$/, '').trim().toLowerCase(); return x && ACT[id].list.find(e => (e.n || '').toLowerCase().replace('-', '') === x.replace('-', '') || e.slug === x); };
 const aiClean = t => t.replace(/\d{1,3}\s?\[/g, '').replace(/[\[\]]/g, '').replace(/\*{3,}/g, ' ').replace(/[ \t]+/g, ' ').trim();
-async function aiSources(found, date) {
+/* first: rules of the CPC (such as 7-1) and sections (such as A1963-47:38) that this kind of draft always needs */
+async function aiSources(found, date, first = []) {
   const refs = [], add = r => { if (r && !refs.includes(r)) refs.push(r); }, crim = new Set(OLDS.concat(NEWS)); let old = 0;
   const pick = r => { const [id] = R(r); if (!crim.has(id)) return add(r); const m = mapFor(r); if (OLDS.includes(id)) { old = 1; if (!date || date < CUT) add(r); m.forEach(x => add(x.nr)); if (date >= CUT && !m.some(x => x.nr)) add(r); } else { add(r); if (date && date < CUT) m.forEach(x => add(x.or)); } };
+  first.filter(r => r.includes(':')).forEach(add);
   found.sections.forEach(s => { const id = aiAct(s.act), e = id && aiSec(id, s.section); if (e) pick(id + ':' + e.slug); });
   const cr = refs.some(r => crim.has(R(r)[0])); if (cr && (!date || date < CUT)) ['A2023-45:358', 'A2023-46:531'].forEach(add);
   const acts = new Set(refs.map(r => R(r)[0])), top = refs.length;
   found.words.forEach(w => { let n = 0; for (const e of search(w, 12).secs) { if (n >= 2 || refs.length >= top + 8) break; if (e.w || ACT[e.id].rep || !(acts.has(e.id) || (acts.size < 3 && KEY_ACTS.includes(e.id)))) continue; const r = e.id + ':' + e.slug; if (!refs.includes(r)) { refs.push(r); n++; } } });
-  const out = []; let size = 0;
+  const out = []; let size = 0; first.filter(r => !r.includes(':')).forEach(k => { const r = cpcr(k); size += r.t.length; out.push({ id: 'S' + (out.length + 1), r: k, name: r.name, words: r.h + '\n' + r.t }); });
   for (const r of refs.slice(0, 34)) { const s = await getSec(r); if (!s || !s.text.trim()) continue; const words = (s.auto ? '' : s.h + '\n') + aiClean(s.text).slice(0, 7000); if (size + words.length > 62000) continue; size += words.length; out.push({ id: 'S' + (out.length + 1), ref: r, name: (SHORT[s.id] || s.act.title) + ', ' + unit(s.id).toLowerCase() + ' ' + s.n, words }); }
   const used = new Set(out.map(x => x.ref)); JUDGMENTS.filter(j => j.points.length > 1 && j.laws.some(l => used.has(l))).slice(0, 2).forEach(j => out.push({ id: 'S' + (out.length + 1), j: j.id, name: 'VakilIQ’s note on ' + j.name + ', ' + j.court + ', ' + j.cite, words: j.points.map(p => p[0]).join('\n') }));
   return out;
@@ -74,11 +76,12 @@ function aiVerdicts(o, v) {
 const aiHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 /* where the words can be read outside VakilIQ */
 function aiSite(s) {
+  if (s.r) { const r = cpcr(s.r); return ext(cpcPage(r), 'Government of Maharashtra reprint of the Code, page ' + r.p); }
   if (s.j) { const j = JUDGMENTS.find(x => x.id === s.j); return ext(j.url, 'Official judgment, ' + aiHost(j.url)); }
   const [id] = R(s.ref), a = ACT[id], P = SEC_PROOF[s.ref]; if (GAZETTE[id]) return ext(GAZETTE[id] + (P ? '#page=' + proofParts(P[0])[1] : ''), 'Gazette of India, egazette.gov.in' + (P ? ', page ' + proofParts(P[0])[1] : ''));
-  if (a.w) return ext(a.pdf || a.url, 'Source PDF, ' + aiHost(a.pdf || a.url)); return (INDIACODE[id] ? ext(INDIACODE[id], 'India Code, ' + aiHost(INDIACODE[id])) + ' ' : '') + ext(HF + 'sections/train?q=' + encodeURIComponent(ACT[id].list.find(e => e.slug === R(s.ref)[1]).h.replace(/[^\w\s]/g, ' ').trim().split(/\s+/).slice(0, 10).join(' ')), 'India Code text in the Open Laws India dataset, huggingface.co');
+  if (a.w) return ext(a.pdf || a.url, 'Source PDF, ' + aiHost(a.pdf || a.url)); return (INDIACODE[id] ? ext(INDIACODE[id], 'India Code, ' + aiHost(INDIACODE[id])) + ' ' : '') + '<a class="lnk" href="#/record/' + s.ref.replace(/\//g, '~') + '">VakilIQ library record ' + recNo(s.ref) + '</a>, ' + (recStatus(s.ref).ok ? 'compared with an official print' : 'not yet compared with an official print');
 }
-const aiRef = s => '<a class="lnk" href="' + (s.j ? '#/judgment/' + s.j : href(s.ref)) + '">' + esc(s.name) + '</a>';
+const aiRef = s => '<a class="lnk" href="' + (s.j ? '#/judgment/' + s.j : s.r ? '#/cpc-rules/' + s.r : href(s.ref)) + '">' + esc(s.name) + '</a>';
 const aiNote = 'This is a study aid, not legal advice.';
 let CASE = null, AIBUSY = false;
 const SAMPLE = typeof AISAMPLE === 'object' ? AISAMPLE : null;
@@ -107,7 +110,7 @@ function aiBrief(c) {
     '<section class="bs"><h2>Every source the AI was given</h2><ul class="sl">' + c.src.map(s => '<li>' + aiRef(s) + (used.has(s.id) ? ' <span class="tag ok">Used</span>' : '') + '<small>' + aiSite(s) + '</small></li>').join('') + '</ul></section><p class="muted">Written by AI (' + esc(c.model) + ', through AI Credits) on ' + esc(c.on) + '. It can still miss things or read a section wrongly. ' + aiNote + ' Read each section, and check the official copy, before you use any of this.</p>';
 }
 function aiText(c) {
-  const by = Object.fromEntries(c.src.map(s => [s.id, s])), o = c.out, L = []; const url = s => (aiSite(s).match(/href="([^"]+)"/) || ['', ''])[1].replace(/&amp;/g, '&'), plain = s => s.replace(/\bF(\d{1,2})\b/g, 'fact $1').replace(/\bS(\d{1,2})\b/g, (m, n) => by['S' + n] ? by['S' + n].name : m);
+  const by = Object.fromEntries(c.src.map(s => [s.id, s])), o = c.out, L = []; const url = s => (aiSite(s).match(/href="([^"]+)"/) || ['', ''])[1].replace(/&amp;/g, '&').replace(/^#/, location.origin + location.pathname + '#'), plain = s => s.replace(/\bF(\d{1,2})\b/g, 'fact $1').replace(/\bS(\d{1,2})\b/g, (m, n) => by['S' + n] ? by['S' + n].name : m);
   const it = (x, i, t) => { L.push((i + 1) + '. ' + (t ? '[' + t + '] ' : '') + plain(x.point)); if (x.why) L.push('   Why: ' + plain(x.why)); if (x.facts && x.facts.length) L.push('   Facts relied on: ' + x.facts.join(', ')); const s = by[x.source]; if (s) L.push('   The law says: “' + x.quote + '”', '   Source: ' + s.name + '. ' + url(s)); if ('answer' in x) { L.push('   Answer: ' + (plain(x.answer) || 'Nothing in the facts or these sections answers this yet.')); const a = by[x.answer_source]; if (a) L.push('   Answer rests on: “' + x.answer_quote + '” ' + a.name + '. ' + url(a)); } };
   const sec = (h, l, f) => { if (!l.length) return; L.push('', h.toUpperCase()); l.forEach(f || ((x, i) => it(x, i))); };
   L.push('CASE STUDY', 'Prepared with VakilIQ on ' + c.on + '. ' + aiNote, '', 'FACTS GIVEN'); c.facts.forEach((f, i) => L.push((i + 1) + '. ' + f)); if (o.summary) L.push('', 'THE CASE', plain(o.summary));
@@ -157,7 +160,7 @@ AV['ai-usage'] = async () => {
   page('AI usage', '<div class="wrap body adminw">' + aiTabs('ai-usage') + '<h1 tabindex="-1">AI usage</h1><p>How many case studies and replies have been made. What anyone typed is not kept, so it is not shown here.</p><div id="us"><p>Loading…</p></div></div>');
   const box = $('#us'), stat = l => '<div class="stats four">' + l.map(([a, b]) => '<div><small>' + a + '</small><b>' + b + '</b></div>').join('') + '</div>';
   const load = async () => {
-    const m = ok(await SB.rpc('ai_mine')); let h = '<h2>Your use</h2>' + stat([['Today', m.today + ' of ' + m.limit], ['Last 30 days', num(m.month)], ['Altogether', num(m.all)]]).replace('stats four', 'stats') + (m.recent.length ? m.recent.map(x => '<div class="entry"><span>' + (x.kind === 'reply' ? 'Reply to a notice. ' : 'Case study. ') + ((x.kind === 'reply' && x.status === 'found' ? 'Notice read, no draft yet' : AIST[x.status]) || '') + '</span><span>' + when(x.at) + '</span></div>').join('') : '<p class="muted">You have not used the AI yet.</p>');
+    const m = ok(await SB.rpc('ai_mine')); let h = '<h2>Your use</h2>' + stat([['Today', m.today + ' of ' + m.limit], ['Last 30 days', num(m.month)], ['Altogether', num(m.all)]]).replace('stats four', 'stats') + (m.recent.length ? m.recent.map(x => '<div class="entry"><span>' + (({ reply: 'Reply to a notice', written: 'Written statement', plaint: 'Plaint', application: 'Application to court' })[x.kind] || 'Case study') + '. ' + (((x.kind === 'reply' || x.kind === 'written') && x.status === 'found' ? 'Notice read, no draft yet' : AIST[x.status]) || '') + '</span><span>' + when(x.at) + '</span></div>').join('') : '<p class="muted">You have not used the AI yet.</p>');
     if (ADMIN) { const [r, live] = await Promise.all([SB.rpc('ai_everyone'), fetch(AIURL, { headers: { apikey: SITE.supabaseKey } }).then(x => x.json()).catch(() => ({ why: 'busy' }))]), d = ok(r);
       h = '<h2>Everyone</h2>' + stat([['Today', num(d.today) + ' of ' + num(d.everyone_day)], ['Cost today', rs(d.today_rs)], ['Last 30 days', num(d.month)], ['Cost, 30 days', rs(d.month_rs)]]) + '<p>' + (live.ready ? '<span class="tag ok">Connected to AI Credits</span>' : '<span class="tag warn">Not working</span> ' + (AIWHY[live.why] || '')) + ' The cost is worked out from AI Credits’ listed prices. ' + ext('https://aicredits.in/dashboard', 'Your AI Credits dashboard') + ' has the exact amount.</p>' +
         (d.people.length ? '<div class="tablew"><table><thead><tr><th>Person</th><th>Drafts</th><th>Words in and out (tokens)</th><th>Cost</th><th>Last used</th></tr></thead><tbody>' + d.people.map(p => '<tr><th scope="row">' + esc(p.name || 'No name') + '<br><small>' + esc(p.email) + '</small></th><td>' + num(p.cases) + (p.failed ? '<br><small>' + num(p.failed) + ' did not work</small>' : '') + '</td><td>' + num(p.tokens_in) + ' and ' + num(p.tokens_out) + '</td><td>' + rs(p.rupees) + '</td><td>' + when(p.last) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="muted">No one has used it in the last 30 days.</p>') +
