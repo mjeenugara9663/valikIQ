@@ -70,7 +70,7 @@ const TOOLS = {
   verdicts: obj({ verdicts: arr(obj({ item: { type: "string" }, ok: { type: "boolean" }, reason: str })) }),
 };
 async function ask(model: string, system: string, user: string, tool: keyof typeof TOOLS, max: number) {
-  const stop = AbortSignal.timeout(130_000);
+  const stop = AbortSignal.timeout(140_000);
   let r: Response;
   try {
     r = await fetch(`${API}/chat/completions`, { method: "POST", signal: stop, headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model, max_tokens: max, messages: [{ role: "system", content: system }, { role: "user", content: user }], tools: [{ type: "function", function: { name: tool, description: "Return the answer.", parameters: TOOLS[tool] } }], tool_choice: { type: "function", function: { name: tool } } }) });
@@ -79,9 +79,10 @@ async function ask(model: string, system: string, user: string, tool: keyof type
   if (!r.ok) { console.error("AI service answered", r.status, j?.error?.type || "", j?.error?.code || "", String(j?.error?.message || "").slice(0, 200)); throw new Stop(r.status === 401 || r.status === 403 ? "key" : r.status === 402 ? "credit" : "busy", 502); }
   const m = j?.choices?.[0]?.message, tin = j?.usage?.prompt_tokens || 0, tout = j?.usage?.completion_tokens || 0, p = PRICE[model] || [0, 0];
   const cost = { t_in: tin, t_out: tout, cost: (tin * p[0] + tout * p[1]) / 1e6 };
-  let out = null; const raw = m?.tool_calls?.[0]?.function?.arguments ?? (typeof m?.content === "string" ? (m.content.match(/\{[\s\S]*\}/) || [])[0] : null);
+  let out: any = null; const raw = m?.tool_calls?.[0]?.function?.arguments ?? (typeof m?.content === "string" ? (m.content.match(/\{[\s\S]*\}/) || [])[0] : null);
   try { out = typeof raw === "string" ? JSON.parse(raw) : raw; } catch (_) { /* cut short or not JSON */ }
-  if (!out || typeof out !== "object") console.error("AI answer could not be read", j?.choices?.[0]?.finish_reason);
+  const end = j?.choices?.[0]?.finish_reason, missing = out && typeof out === "object" ? TOOLS[tool].required.filter((k: string) => !(k in (out as Record<string, unknown>))) : [];
+  if (!out || typeof out !== "object" || missing.length) { console.error("AI answer incomplete", end, missing.join(" "), tout); out = null; }
   return { out, cost };
 }
 const text = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, max) : "";
@@ -97,7 +98,7 @@ async function work(who: string, b: Record<string, unknown>) {
   if (b.step === "find") {
     const run = await rpc("ai_start", { who });
     try {
-      const { out, cost } = await ask(FIND, FIND_SYS, facts, "pick_sections", 2500);
+      const { out, cost } = await ask(FIND, FIND_SYS, facts, "pick_sections", 5000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
       return { run, sections: (out.sections || []).slice(0, 24).map((s: Record<string, unknown>) => ({ act: text(s?.act, 160), section: text(String(s?.section ?? ""), 20) })), words: (out.words || []).slice(0, 6).map((w: unknown) => text(w, 60)) };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run, new_status: "failed", t_in: 0, t_out: 0, cost: 0 }); throw e; }
@@ -111,7 +112,7 @@ async function work(who: string, b: Record<string, unknown>) {
     if (await rpc("ai_next", { who, run: b.run, step: b.step }) !== true) throw new Stop("expired", 409);
     const undo = check ? "done" : "failed";
     try {
-      const { out, cost } = check ? await ask(WRITE, CHECK_SYS, `${given}\n\nItems to check:\n\n${items.join("\n\n")}`, "verdicts", 6000) : await ask(WRITE, WRITE_SYS, given, "case_notes", 9000);
+      const { out, cost } = check ? await ask(WRITE, CHECK_SYS, `${given}\n\nItems to check:\n\n${items.join("\n\n")}`, "verdicts", 10000) : await ask(WRITE, WRITE_SYS, given, "case_notes", 18000);
       await rpc("ai_log", { run: b.run, new_status: out ? (check ? "checked" : "done") : undo, t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
       return check ? { verdicts: out.verdicts || [] } : { notes: out, model: WRITE };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run: b.run, new_status: undo, t_in: 0, t_out: 0, cost: 0 }); throw e; }
