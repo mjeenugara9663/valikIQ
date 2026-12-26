@@ -3,7 +3,7 @@ const SB = SITE.supabaseUrl && SITE.supabaseKey ? supabase.createClient(SITE.sup
 let ADMIN = false, USER = null, SESSION = null, RECOVERY = false, LINKERR = '';
 const HOMEURL = () => location.origin + location.pathname;
 /* SITE.lock: every page except these needs a signed-in account. The law files are encrypted, and the database gives the key only to signed-in accounts that are not suspended. */
-const OPEN = new Set(['signin', 'signup', 'forgot', 'password', 'privacy', 'terms']);
+const OPEN = new Set(['signin', 'signup', 'forgot', 'password', 'privacy', 'terms', 'join']);
 const locked = v => SITE.lock && !USER && !OPEN.has(v);
 let LKEY = null;
 const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -70,7 +70,7 @@ const AV = {
     const m = USER.user_metadata || {}, n = Object.keys(F).reduce((s, k) => s + own.list(k).length, 0);
     authPage('My account', 'My account', '', '<dl class="facts"><dt>Email</dt><dd>' + esc(USER.email) + '</dd><dt>Desk entries</dt><dd>' + n + '</dd></dl><p><a class="btn" href="#demo">Open my desk</a> <a class="btn outline" href="#/library">Open the law library</a> <a class="btn outline" href="#/ai-usage">AI usage</a>' + (ADMIN ? ' <a class="btn outline" href="#/admin">Open admin</a>' : '') + '</p><h2>Your details</h2><form id="fa" class="aform">' + fld('Name', 'name', 'text', 'name', ' required maxlength="100" value="' + esc(m.name) + '"') + fld('City and court', 'city', 'text', '', ' maxlength="120" value="' + esc(m.city) + '"') + '<button class="btn small">Save details</button>' + MSG + '</form><h2>Password</h2><p><a class="lnk" href="#/password">Change my password</a></p><h2>Sign out</h2><div class="actions"><button class="btn small outline" data-out="local">Sign out</button><button class="btn small outline" data-out="global">Sign out on every device</button></div><h2>Delete my account</h2><p>This permanently deletes your account and everything in your desk. It cannot be undone.</p><form id="fd" class="aform">' + fld('Type DELETE to confirm', 'sure', 'text', 'off', ' required pattern="DELETE"') + '<button class="btn small outline">Delete my account</button>' + MSG + '</form>');
     wire('fa', async f => { ok(await SB.auth.updateUser({ data: { name: f.get('name').trim(), city: f.get('city').trim() } })); return 'Saved.'; });
-    wire('fd', async f => { if (f.get('sure') !== 'DELETE') throw { say: 'Type DELETE in capitals to confirm.' }; ok(await SB.rpc('delete_my_account')); await SB.auth.signOut({ scope: 'local' }); return ''; });
+    wire('fd', async f => { if (f.get('sure') !== 'DELETE') throw { say: 'Type DELETE in capitals to confirm.' }; await TRSTORE.supabase.del(await trRpc('training_files', { only_unused: false })); ok(await SB.rpc('delete_my_account')); await SB.auth.signOut({ scope: 'local' }); return ''; });
   }
 };
 /* admin page. The database checks admin rights on every call; hiding the page is only for tidiness. */
@@ -80,7 +80,7 @@ AV.admin = async () => {
   if (!USER) { setNext('#/admin'); return void (location.hash = '#/signin'); }
   if (!ADMIN) return void authPage('Admins only', 'Admins only', 'Your account does not have admin access.', '<p><a class="lnk" href="#/account">Go to my account</a></p>');
   let q = '', pg = 0;
-  page('Admin', '<div class="wrap body adminw"><h1 tabindex="-1">Admin</h1><div class="stats four" id="at"></div><h2>People</h2><form class="search" id="as"><label class="vh" for="aq">Search people</label><input id="aq" type="search" placeholder="Name, email or city" autocomplete="off"><button class="btn">Search</button></form><p id="am" class="muted" role="status" aria-live="polite"></p><div id="al2"></div><p><a class="lnk" href="#/ai-usage">AI usage and limits</a></p><p class="muted">You can see how many desk entries someone has, but not what is in them.</p><h2>Recent admin changes</h2><div id="ah"></div></div>');
+  page('Admin', '<div class="wrap body adminw"><h1 tabindex="-1">Admin</h1><div class="stats four" id="at"></div><p id="atr" class="muted"></p><h2>People</h2><form class="search" id="as"><label class="vh" for="aq">Search people</label><input id="aq" type="search" placeholder="Name, email or city" autocomplete="off"><button class="btn">Search</button></form><p id="am" class="muted" role="status" aria-live="polite"></p><div id="al2"></div><p><a class="lnk" href="#/ai-usage">AI usage and limits</a></p><p class="muted">You can see how many desk entries someone has, but not what is in them.</p><h2>Recent admin changes</h2><div id="ah"></div></div>');
   const fail = e => { $('#am').textContent = (e.code === 'P0001' || e.code === 'P0002') && e.message ? e.message + '.' : e.code === '42501' ? 'Your admin access has been removed.' : why(e); };
   const totals = async () => { const d = ok(await SB.rpc('admin_totals')); if ($('#at')) $('#at').innerHTML = [['People', d.people], ['Joined in 7 days', d.week], ['Signed in, 7 days', d.active], ['Suspended', d.suspended]].map(([a, b]) => '<div><small>' + a + '</small><b>' + num(b) + '</b></div>').join(''); };
   const hist = async () => { const d = ok(await SB.rpc('admin_history')); if ($('#ah')) $('#ah').innerHTML = d.map(x => '<div class="entry"><span>' + esc(x.target_email) + ' ' + esc((ACTS[x.action] || ['', x.action])[1]) + '<small>By ' + esc(x.admin_email) + '</small></span><span>' + when(x.at) + '</span></div>').join('') || '<p class="muted">No changes yet.</p>'; };
@@ -89,7 +89,8 @@ AV.admin = async () => {
     $('#al2').innerHTML = d.map(x => { const self = x.id === USER.id, b = a => '<button class="btn small outline" data-act="' + a + '" data-id="' + esc(x.id) + '" data-em="' + esc(x.email) + '">' + ACTS[a][0] + '</button>'; return '<div class="person"><div><strong>' + esc(x.name || 'No name') + '</strong> ' + (x.admin ? '<span class="tag ok">Admin</span> ' : '') + (x.suspended ? '<span class="tag warn">Suspended</span> ' : '') + (x.confirmed ? '' : '<span class="tag">Email not confirmed</span> ') + (self ? '<span class="tag">You</span>' : '') + '<small>' + esc(x.email) + (x.city ? '. ' + esc(x.city) : '') + (x.interest ? '. Interested in ' + esc(x.interest) : '') + '</small><small>Joined ' + when(x.joined) + '. Last sign-in: ' + when(x.last_seen) + '. ' + num(x.entries) + ' desk entr' + (Number(x.entries) === 1 ? 'y' : 'ies') + '</small></div><div class="actions">' + (self ? '' : x.suspended ? b('restore') : x.admin ? b('remove_admin') : (x.confirmed ? b('make_admin') : '') + b('suspend')) + '</div></div>'; }).join('') + (n > 50 ? '<div class="pn">' + (pg ? '<button class="lnk" data-pg="-1">← Newer</button>' : '<span></span>') + ((pg + 1) * 50 < n ? '<button class="lnk" data-pg="1">Older →</button>' : '') + '</div>' : '') || '<p>No one matches that search.</p>';
     $('#am').textContent = num(n) + (n === 1 ? ' person' : ' people') + (q ? ' found' : '');
   };
-  const all = () => Promise.all([totals(), list(), hist()]).catch(fail);
+  const train = async () => { const d = ok(await SB.rpc('training_totals')); if ($('#atr')) $('#atr').textContent = many(d.trainings, 'training') + ', ' + many(d.students, 'student') + '. Recordings use ' + trMB(d.used) + ' of ' + trMB(d.room) + '. Played this month: ' + trMB(d.played) + ' of ' + trMB(d.month) + '.'; };
+  const all = () => Promise.all([totals(), list(), hist(), train()]).catch(fail);
   $('#as').onsubmit = e => { e.preventDefault(); q = $('#aq').value.trim(); pg = 0; list().catch(fail); };
   $('#al2').onclick = e => {
     const g = e.target.closest('[data-pg]'); if (g) { pg += +g.dataset.pg; list().catch(fail); return; }
@@ -115,11 +116,11 @@ async function initAuth() {
   if (err) { LINKERR = WHY[err] || 'That link did not work. Ask for a new one.'; history.replaceState(null, '', '#/signin'); }
   if (!SB) { showAccount(); return; }
   const { data } = await SB.auth.getSession(); await setSession(data.session); showAccount();
-  if (h.get('access_token')) history.replaceState(null, '', RECOVERY ? '#/password' : '#/account');
+  if (h.get('access_token')) history.replaceState(null, '', RECOVERY ? '#/password' : joinNote.get() ? '#/join/' + joinNote.get() : '#/account');
   SB.auth.onAuthStateChange((ev, s) => { setTimeout(async () => {
     if (ev === 'PASSWORD_RECOVERY') { await setSession(s); location.hash = '#/password'; return; }
     const changed = await setSession(s); if (!changed) return;
-    if (ev === 'SIGNED_IN') { const n = NEXT(); setNext(''); if (n) location.hash = n; else { location.hash = ''; route(); } }
+    if (ev === 'SIGNED_IN') { const n = NEXT() || (joinNote.get() ? '#/join/' + joinNote.get() : ''); setNext(''); if (n) location.hash = n; else { location.hash = ''; route(); } }
     if (ev === 'SIGNED_OUT') { setNext(''); if (SITE.lock) { location.hash = ''; route(); } else if (location.hash.startsWith('#/')) location.hash = '#/signin'; }
   }, 0); });
 }
