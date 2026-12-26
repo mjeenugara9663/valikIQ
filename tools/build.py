@@ -15,7 +15,8 @@ st=json.load(open('settings.json')); LOCK='--offline' not in sys.argv and bool(s
 b=open('src/page.html',encoding='utf8').read()
 court2=re.sub(r'url\(#([\w-]+)\)',r'url(#l-\1)',re.sub(r'\bid="([\w-]+)"',r'id="l-\1"',court)).replace('href="#','href="#l-') # the drawing appears twice, so its ids must differ
 b=b.replace('{{LAND}}',open('src/land.html',encoding='utf8').read().replace('{{COURT}}',court2) if LOCK else '').replace('{{HOMEHID}}',' hidden' if LOCK else '').replace('{{OUTNAV}}','<a class="lo" href="#get">What you get</a><a class="lo" href="#start">How to start</a><a class="lo" href="#from">Sources</a>' if LOCK else '')
-for k,v in {'LOGO':logo,'COURT':court,'PRODUCTS':prod,'LATER':later,'PLANS':plans,'STEPS':steps,**{f'I{i}':ico(i) for i in range(8)}}.items(): b=b.replace('{{'+k+'}}',v)
+LANG='' if '--offline' in sys.argv else '<label class="langb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.6 6 3.6 9s-.6 6-3.6 9c-3-3-3.6-6-3.6-9s.6-6 3.6-9z"/></svg><span class="vh">Language, ಭಾಷೆ, भाषा</span><select class="langsel" translate="no"><option value="en">English</option><option value="kn" lang="kn">ಕನ್ನಡ</option><option value="hi" lang="hi">हिन्दी</option></select></label>'
+for k,v in {'LANG':LANG,'LOGO':logo,'COURT':court,'PRODUCTS':prod,'LATER':later,'PLANS':plans,'STEPS':steps,**{f'I{i}':ico(i) for i in range(8)}}.items(): b=b.replace('{{'+k+'}}',v)
 order=['arnesh','antil','pooja','ebc','vineeta','arjun','dhc7887','fao37','bns','bnss','bsa','so850','so848','so849','so2790']
 ks=sorted([f[:-5] for f in os.listdir('proof') if f.endswith('.webp')],key=lambda k:(order.index(k.rsplit('-',1)[0]),int(k.rsplit('-',1)[1])))
 img={k:'data:image/webp;base64,'+base64.b64encode(open(f'proof/{k}.webp','rb').read()).decode() for k in ks}
@@ -56,11 +57,21 @@ if not OFF:
         one('<button class="btn" data-early="Advocate">Get early access</button>','<button class="btn" data-early="Advocate">Create an account</button>')
     import hashlib,hmac; dver=hashlib.sha256(''.join(data(k) for k in ('idx','acts','supp','state','sub','reg','official','cases','caseterms','casesecs')).encode()+(key() if LOCK else b'')).hexdigest()[:10]
     w=lambda f,t:open(S+'/'+f,'w',encoding='utf8').write(t)
-    w('style.css',fonts+open('src/style.css',encoding='utf8').read()+open('src/account.css',encoding='utf8').read())
-    app='/* Built by tools/build.py. Edit the files in src/ instead. */\n'+Njs+'\nconst SITE = '+js({'supabaseUrl':st['supabaseUrl'],'supabaseKey':st['supabaseKey'],'lock':LOCK,'v':dver})+';\n'+c+'\nconst OCR='+js(ocr)+';\nconst IMG='+js({k:f'proof/{k}.webp' for k in ks})+';\n'+open('src/account.js',encoding='utf8').read()+'\nconst AISAMPLE = '+(js(json.load(open('src/case-example.json',encoding='utf8'))) if os.path.exists('src/case-example.json') else 'null')+';\n'+open('src/ai.js',encoding='utf8').read()+'\nconst REPSAMPLE = '+(js(json.load(open('src/reply-example.json',encoding='utf8'))) if os.path.exists('src/reply-example.json') else 'null')+';\n'+open('src/cpc-rules.js',encoding='utf8').read()+'\n'+''.join('const '+n+' = '+(js(json.load(open(f'src/{f}-example.json',encoding='utf8'))) if os.path.exists(f'src/{f}-example.json') else 'null')+';\n' for n,f in (('WSSAMPLE','written'),('PLSAMPLE','plaint'),('APSAMPLE','application')))+open('src/reply.js',encoding='utf8').read()+'\n'+open('src/draft.js',encoding='utf8').read()+'\n'+open('src/ilr.js',encoding='utf8').read()+'\n'+open('src/record.js',encoding='utf8').read()+'\n'+open('src/karnataka.js',encoding='utf8').read()+'\n'+open('src/limitation.js',encoding='utf8').read()+'\n'+open('src/cases.js',encoding='utf8').read()+'\n'+open('src/training.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()
+    # language packs: src/lang.tsv has one line for each wording: English, Kannada, Hindi
+    packs={'kn':{},'hi':{}}; mark=lambda s:(sorted(re.findall(r'</?[a-i]>',s)),len(re.findall(r'#',s)),len(re.findall(r'\{\d?\}',s)))
+    for i,l in enumerate(open('src/lang.tsv',encoding='utf8').read().split('\n'),1):
+        if not l.strip() or l.startswith('//'): continue
+        q=l.split('\t'); assert len(q)==3,f'src/lang.tsv line {i}: needs English, Kannada and Hindi'
+        for k,t in (('kn',q[1]),('hi',q[2])):
+            assert q[0] not in packs[k],f'src/lang.tsv line {i}: given twice: {q[0]}'
+            assert mark(q[0])==mark(t),f'src/lang.tsv line {i}: links, numbers or blanks differ in {k}: {t}'
+            packs[k][q[0]]=t
+    os.makedirs(S+'/lang',exist_ok=True); [w(f'lang/{k}.json',json.dumps(v,ensure_ascii=False,separators=(',',':'))) for k,v in packs.items()]; LV=hashlib.sha256(json.dumps(packs).encode()).hexdigest()[:10]
+    w('style.css',fonts+open('src/style.css',encoding='utf8').read()+open('src/account.css',encoding='utf8').read()+open('src/lang.css',encoding='utf8').read())
+    app='/* Built by tools/build.py. Edit the files in src/ instead. */\n'+Njs+'\nconst SITE = '+js({'supabaseUrl':st['supabaseUrl'],'supabaseKey':st['supabaseKey'],'lock':LOCK,'v':dver,'lv':LV})+';\n'+c+'\nconst OCR='+js(ocr)+';\nconst IMG='+js({k:f'proof/{k}.webp' for k in ks})+';\n'+open('src/account.js',encoding='utf8').read()+'\nconst AISAMPLE = '+(js(json.load(open('src/case-example.json',encoding='utf8'))) if os.path.exists('src/case-example.json') else 'null')+';\n'+open('src/ai.js',encoding='utf8').read()+'\nconst REPSAMPLE = '+(js(json.load(open('src/reply-example.json',encoding='utf8'))) if os.path.exists('src/reply-example.json') else 'null')+';\n'+open('src/cpc-rules.js',encoding='utf8').read()+'\n'+''.join('const '+n+' = '+(js(json.load(open(f'src/{f}-example.json',encoding='utf8'))) if os.path.exists(f'src/{f}-example.json') else 'null')+';\n' for n,f in (('WSSAMPLE','written'),('PLSAMPLE','plaint'),('APSAMPLE','application')))+open('src/reply.js',encoding='utf8').read()+'\n'+open('src/draft.js',encoding='utf8').read()+'\n'+open('src/ilr.js',encoding='utf8').read()+'\n'+open('src/record.js',encoding='utf8').read()+'\n'+open('src/karnataka.js',encoding='utf8').read()+'\n'+open('src/limitation.js',encoding='utf8').read()+'\n'+open('src/cases.js',encoding='utf8').read()+'\n'+open('src/training.js',encoding='utf8').read()+'\n'+open('src/lang.js',encoding='utf8').read()+'\n'+open('src/app.js',encoding='utf8').read()
     w('app.js',app); shutil.copy('vendor/supabase.js',S+'/supabase.js')
     import hashlib; ver=hashlib.sha256(app.encode()+open(S+'/style.css','rb').read()).hexdigest()[:10]
-    csp="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' "+st['supabaseUrl']+"; media-src 'self' blob: "+st['supabaseUrl']+"; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+    csp="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' "+st['supabaseUrl']+"; media-src 'self' blob: "+st['supabaseUrl']+"; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'"
     w('index.html',f'''<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="{csp}">{meta}<link rel="canonical" href="{st['siteUrl']}/"><link rel="stylesheet" href="style.css?v={ver}"></head><body{' class="out"' if LOCK else ''}>
 {b}
 <script src="supabase.js?v={ver}"></script><script src="app.js?v={ver}"></script></body></html>''')
@@ -80,7 +91,7 @@ if not OFF:
 out=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VakilIQ by Vrisama | Your digital law office</title>
 <meta name="description" content="{desc}"><meta property="og:title" content="VakilIQ, your digital law office"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><meta name="theme-color" content="#103f36"><link rel="icon" href="{fav}">
 <style>{fonts}
-{open('src/style.css',encoding='utf8').read()}</style></head><body>
+{open('src/style.css',encoding='utf8').read()}.lgn{{display:none}}</style></head><body>
 {b}
 <script>
 {open('src/content.js',encoding='utf8').read()}
@@ -89,6 +100,7 @@ const OCR={js(ocr)};
 const IMG={js(img)};
 </script>
 '''+''.join(f'<script type="text/plain" id="d-{k}">{open(f"data/{k}.b64").read()}</script>\n' for k in ['idx','acts','supp','state','sub','reg','official'])+f'''<script>
+const setTitle = t => {{ document.title = t; }}; /* the offline copy is in English only */
 {open('src/app.js',encoding='utf8').read()}</script></body></html>'''
 dst=next((a for a in sys.argv[1:] if a!='--offline'),'VakilIQ-offline.html')
 open(dst,'w',encoding='utf8').write(out); print(dst,round(len(out.encode())/1e6,1),'MB',len(ks),'images')

@@ -120,3 +120,27 @@ body.out #links a:not(.lo),body:not(.out) #links .lo,.out .prev a,.out footer a[
 .share{border:1px solid var(--line);border-radius:12px;background:#fffef9;padding:22px 24px;margin:24px 0}.share h2{margin:0 0 12px;font-size:24px}.share input[readonly]{width:100%;margin-bottom:12px}.share .tick{margin:4px 0}.share p:last-child{margin-bottom:0}.trn{margin:22px 0;gap:10px 26px}.trw progress{width:100%;height:12px;accent-color:var(--g);display:block;margin-top:8px}
 @media(max-width:760px){.trw{margin-left:auto}.trc{grid-template-columns:1fr}.share{padding:18px}}
 .share .tick input{width:auto;margin:0}.trw .grp p .btn{display:inline-flex;width:auto}.trw p .lnk{margin-right:0}.trf .trfl small{display:inline;margin-left:6px}
+/* Kannada and Hindi letters. The files are fetched only when a page shows those letters. */
+@font-face{font-family:DM;font-weight:400;font-display:swap;src:url(fonts/noto-sans-kannada-kannada-400-normal.woff2) format("woff2");unicode-range:U+0C80-0CFF,U+200C-200D,U+25CC}
+@font-face{font-family:DM;font-weight:700;font-display:swap;src:url(fonts/noto-sans-kannada-kannada-700-normal.woff2) format("woff2");unicode-range:U+0C80-0CFF,U+200C-200D,U+25CC}
+@font-face{font-family:DM;font-weight:400;font-display:swap;src:url(fonts/noto-sans-devanagari-devanagari-400-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+A830-A8FF}
+@font-face{font-family:DM;font-weight:700;font-display:swap;src:url(fonts/noto-sans-devanagari-devanagari-700-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+A830-A8FF}
+@font-face{font-family:L;font-weight:400;font-display:swap;src:url(fonts/tiro-kannada-kannada-400-normal.woff2) format("woff2");unicode-range:U+0C80-0CFF}
+@font-face{font-family:L;font-weight:400;font-display:swap;src:url(fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2) format("woff2");unicode-range:U+0900-097F}
+.langb{display:inline-flex;align-items:center;gap:6px;border:1px solid #9ba69a;border-radius:8px;padding:0 6px 0 10px;height:42px;background:#fff;color:var(--g);flex:none}
+.langb:hover{background:#e9ece0}.langb:focus-within{outline:3px solid #c56530;outline-offset:2px}.langb svg{flex:none}
+.langsel{font:inherit;font-size:14.5px;color:inherit;border:0;background:transparent;height:40px;padding:0 2px;margin:0;width:auto;min-width:0;cursor:pointer}.langsel:focus-visible{outline:none}.langsel option{color:#103f36;background:#fff}
+.top .langb{margin-left:auto}.top .langb+.early{margin-left:0}footer .langb{margin-left:14px;vertical-align:middle}
+.ind h1,.ind h2,.ind h3{letter-spacing:0;line-height:1.32}.ind .hero h1{line-height:1.2}.ind .btn,.ind .tag{line-height:1.35}.ind .btn{white-space:normal;text-align:center}.ind .links{font-size:14px;gap:clamp(12px,1.2vw,22px)}
+@media(max-width:1000px){.top .early,.top .langb+.early{margin-left:0}}
+@media(max-width:480px){.top .wrap{gap:8px}.top .langb{padding:0 0 0 4px;gap:0;height:40px}.top .langb svg{display:none}.top .langsel{font-size:13.5px;max-width:82px}.top .early{padding:9px 10px;font-size:13px}#menu{flex:none}}
+@media(max-width:360px){.top .brand svg{display:none}}
+@media print{.langb{display:none}}
+.ind .links a{line-height:1.3;text-align:center;text-wrap:balance}.ind h1 em{font-style:normal}.ind .top .btn{padding:10px 14px;font-size:14px}
+@media(min-width:1001px){.ind .top .btn{white-space:nowrap}}
+@media(max-width:1000px){.ind .links a{text-align:left}.ind .links{font-size:15px}}
+.top .links a{text-wrap:balance}p:not(.actions)>.btn{display:inline-flex;margin:0 8px 8px 0}
+@media(min-width:1001px) and (max-width:1340px){.top .langb svg{display:none}.top .langb{padding:0 0 0 6px}.top .wrap{gap:14px}.links{gap:12px;font-size:13.5px}}
+@media(min-width:1001px) and (max-width:1080px){.top .wrap{width:95%}}
+.lgn{display:none}.ind .lgn{display:block}footer .lgn{margin-top:8px;max-width:760px}
+.ind .try .lnk{display:inline-block}

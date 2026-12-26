@@ -20,7 +20,7 @@ const LANGS = { eng: 'English', kan: 'Kannada', hin: 'Hindi' };
 /* Reads one page picture. If the page was taken for English and does not read as English, Kannada and Hindi are tried, and the surest reading is kept. */
 async function rdPic(canvas, st, tell) {
   let best = await rdScan(canvas, st.lang, tell);
-  if (st.lang === 'eng' && !st.fixed && !isEnglish(best.text)) for (const l of ['kan', 'hin']) { const r = await rdScan(canvas, l, tell); if (indLetters(r.text) > letters(r.text) * .4 && indLetters(r.text) > 40 && r.sure > best.sure) { best = r; st.lang = l; } }
+  if (st.lang === 'eng' && (st.force || (!st.fixed && !isEnglish(best.text)))) for (const l of ['kan', 'hin']) { const r = await rdScan(canvas, l, tell); if (indLetters(r.text) > letters(r.text) * (st.force ? .1 : .4) && indLetters(r.text) > 40 && r.sure > best.sure) { best = r; st.lang = l; } }
   else if (st.lang === 'eng') st.fixed = true;
   st.sure = Math.min(st.sure, best.sure); st.doubt.push(...best.doubt); return best.text;
 }
@@ -32,8 +32,9 @@ async function rdPdf(file, lang, tell) {
   for (let i = 1; i <= doc.numPages; i++) {
     tell('Reading page ' + i + ' of ' + doc.numPages); const p = await doc.getPage(i), c = await p.getTextContent(); let t = c.items.map(x => (x.str || '') + (x.hasEOL ? '\n' : '')).join('');
     /* The words stored inside a Kannada or Hindi PDF come out broken or in an old font such as Nudi, so such a page is read from its picture. */
-    const odd = (t.match(/[\u00a1-\u00ff]/g) || []).length; if (st.lang === 'eng' && indLetters(t) > 40) st.lang = /[\u0C85-\u0CB9]/.test(t) ? 'kan' : 'hin'; else if (st.lang === 'eng' && odd > letters(t) * .12 && odd > 20) st.lang = 'kan';
-    if (letters(t) < 40 || (st.lang !== 'eng' && !isEnglish(t))) { scans++; const v0 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: Math.min(3, 1900 / v0.width) }), cv = document.createElement('canvas'); cv.width = Math.round(v.width); cv.height = Math.round(v.height); await p.render({ canvas: cv, canvasContext: cv.getContext('2d'), viewport: v }).promise; t = await rdPic(cv, st, n => tell('Reading page ' + i + ' of ' + doc.numPages + ', ' + Math.round(n * 100) + '%')); cv.width = 0; }
+    /* odd: letters that no English, Kannada or Hindi page has, the mark of an old font or a broken one */
+    const odd = (t.match(/[\u00a1-\u00a6\u00a8\u00aa-\u00af\u00b1-\u00ff\u0100-\u024f\u0370-\u08ff\u0980-\u0c7f\u0d00-\u1fff]/g) || []).length; st.force = odd > 20 && odd > letters(t) * .04; if (st.lang === 'eng' && indLetters(t) > 40) st.lang = /[\u0C85-\u0CB9]/.test(t) ? 'kan' : 'hin';
+    if (letters(t) < 40 || st.force || (st.lang !== 'eng' && !isEnglish(t))) { scans++; const v0 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: Math.min(3, 1900 / v0.width) }), cv = document.createElement('canvas'); cv.width = Math.round(v.width); cv.height = Math.round(v.height); await p.render({ canvas: cv, canvasContext: cv.getContext('2d'), viewport: v }).promise; t = await rdPic(cv, st, n => tell('Reading page ' + i + ' of ' + doc.numPages + ', ' + Math.round(n * 100) + '%')); cv.width = 0; }
     out.push(t.trim());
   }
   doc.destroy && doc.destroy(); return { text: out.join('\n\n'), scans, lang: st.lang, sure: st.sure, doubt: st.doubt };
