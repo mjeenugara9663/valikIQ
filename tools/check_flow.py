@@ -11,12 +11,12 @@ for n,k in (('acts','CA'),('supp','CW')):
     t=rd(n)
     for a,b in I[k]: A.update(dec(base64.b64decode(t[a:a+b])))
 js='''const fs=require("fs"),esc=x=>x,num=x=>x,WEB=1,ext=(a,b)=>b,$=()=>null,V={},AV={},libTop=()=>"";const rd=f=>fs.readFileSync(f,"utf8");
-const lim=rd("src/limitation.js");const out=new Function("ext","esc","WEB","V","AV",lim.slice(0,lim.indexOf("const LIMWHEN"))+rd("src/cpc-rules.js")+rd("src/flow-data.js")+";return {FLOWS,ROUTES,XRULES,XWIT,CPCR,LIMS,FA,FCASES}")(ext,esc,1,V,AV);
+const lim=rd("src/limitation.js");const out=new Function("ext","esc","WEB","V","AV",lim.slice(0,lim.indexOf("const LIMWHEN"))+rd("src/cpc-rules.js")+rd("src/flow-data.js")+";return {BARS,LONGER,KCPC,FLOWS,ROUTES,XRULES,XWIT,CPCR,LIMS,FA,FCASES}")(ext,esc,1,V,AV);
 const q=[],r=[];const add=(w,a,b)=>q.push([w,a,b]);
 out.FLOWS.forEach(f=>f.steps.forEach(s=>{const w=f.id+" / "+s.n;add(w,s.r,s.q);(s.m||[]).forEach(m=>r.push([w,m]));(s.off||[]).forEach(o=>add(w+" / "+o[1],o[3],o[4]));}));
 out.ROUTES.forEach(p=>p.r.forEach(x=>x.must.forEach(m=>add("route "+p.id+" / "+x.n+" / "+m[0],m[1],m[2]))));
-out.XRULES.forEach(x=>add("rule "+x[0],x[2],x[3]));out.XWIT.forEach(w=>w[1].forEach(x=>add("witness "+w[0]+" / "+x[0].slice(0,40),x[2],x[3])));
-console.log(JSON.stringify({q,r,FA:out.FA,cases:Object.keys(out.FCASES),used:out.FLOWS.flatMap(f=>f.steps.flatMap(s=>(s.c||[]).concat((s.off||[]).flatMap(o=>o[5]||[])))),flows:out.FLOWS.map(f=>f.id),links:out.ROUTES.flatMap(p=>p.r.map(x=>x.flow)),C:Object.fromEntries(out.CPCR.map(c=>[c.k,c.h+" "+c.t])),L:Object.fromEntries(out.LIMS.map(l=>["L"+l.n,JSON.stringify(l)]))}))'''
+out.BARS.concat(out.LONGER).forEach(x=>add("special Act "+x[0],x[1],x[2]));out.KCPC.forEach(x=>add("Karnataka "+x[0],x[2],x[3]));out.XRULES.forEach(x=>add("rule "+x[0],x[2],x[3]));out.XWIT.forEach(w=>w[1].forEach(x=>add("witness "+w[0]+" / "+x[0].slice(0,40),x[2],x[3])));
+console.log(JSON.stringify({q,r,FA:out.FA,cases:Object.keys(out.FCASES),used:out.BARS.map(x=>x[4]).filter(Boolean).concat(out.FLOWS.flatMap(f=>f.steps.flatMap(s=>(s.c||[]).concat((s.off||[]).flatMap(o=>o[5]||[]))))),flows:out.FLOWS.map(f=>f.id),links:out.ROUTES.flatMap(p=>p.r.map(x=>x.flow)),C:Object.fromEntries(out.CPCR.map(c=>[c.k,c.h+" "+c.t])),L:Object.fromEntries(out.LIMS.map(l=>["L"+l.n,JSON.stringify(l)]))}))'''
 o=json.loads(subprocess.run(['node','-e',js],capture_output=True,text=True,check=True).stdout)
 norm=lambda t:' '+' '.join(re.sub(r'[^\w]+',' ',re.sub(r"[’‘'`]",'',re.sub(r'\d{1,3}\s?\[','',t)).lower()).split())+' '
 def text(r):
