@@ -12,7 +12,9 @@ async function aiCall(body) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw { say: AIWHY[j.error] || AIWHY.busy, code: j.error }; return j;
 }
 /* ---------- the facts ---------- */
-const aiMask = t => t.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email removed]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/g, '[PAN removed]').replace(/\b\d{4}[ -]?\d{4}[ -]?\d{4}\b/g, '[ID number removed]').replace(/(^|[^\d,.])(\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}\b/g, '$1[phone removed]');
+/* Kannada and Hindi papers: their digits are written as 0 to 9 before anything is checked, hidden or sent */
+const INDIC = /[\u0900-\u097F\u0C80-\u0CFF]/, indDig = t => t.replace(/[\u0966-\u096F\u0CE6-\u0CEF]/g, c => c.charCodeAt(0) % 16 - 6), indLetters = t => (t.match(/[\u0904-\u0939\u0C85-\u0CB9]/g) || []).length;
+const aiMask = t => indDig(t).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email removed]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/g, '[PAN removed]').replace(/\b\d{4}[ -]?\d{4}[ -]?\d{4}\b/g, '[ID number removed]').replace(/(^|[^\d,.])(\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}\b/g, '$1[phone removed]');
 const aiFacts = t => aiMask(t).split(/\n+/).map(x => x.replace(/^\s*(?:[-•*]|\d{1,2}[.)])\s+/, '').trim()).filter(Boolean).flatMap(x => x.length > 420 ? x.split(/(?<=[.!?।])\s+(?=[^\s])/) : [x]).slice(0, 80);
 /* ---------- finding the sections in this library ---------- */
 function aiAct(name) {
@@ -39,19 +41,28 @@ async function aiSources(found, date, first = []) {
   return out;
 }
 /* ---------- the checks ---------- */
-const aiNorm = t => ' ' + t.toLowerCase().replace(/[’‘'`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+const aiNorm = t => ' ' + indDig(t.normalize('NFC')).toLowerCase().replace(/[’‘'`\u200c\u200d]/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim() + ' ';
 const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, eighteen: 18, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000, twice: 2, first: 1, second: 2, third: 3 };
 const TENS = /\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[ -](one|two|three|four|five|six|seven|eight|nine)\b/gi;
-const aiNums = t => { const o = new Set(), s = t.toLowerCase().replace(/(\d),(?=\d)/g, '$1'); (s.match(/\d+/g) || []).forEach(n => o.add(+n)); s.replace(TENS, (m, a, b) => { o.add(NUMW[a] + NUMW[b]); return ' '; }).split(/[^a-z]+/).forEach(w => { if (NUMW[w]) o.add(NUMW[w]); }); return o; };
+/* number words and months in Kannada and Hindi, so that a fact given in them supports the same number or month in English */
+const INNUM = {}, INMON = {};
+Object.entries({ 1: 'ಒಂದು एक', 2: 'ಎರಡು ಇಬ್ಬರು दो', 3: 'ಮೂರು ಮೂವರು तीन', 4: 'ನಾಲ್ಕು ನಾಲ್ವರು चार', 5: 'ಐದು पांच पाँच', 6: 'ಆರು छह छः छ', 7: 'ಏಳು सात', 8: 'ಎಂಟು आठ', 9: 'ಒಂಬತ್ತು नौ', 10: 'ಹತ್ತು दस', 11: 'ಹನ್ನೊಂದು ग्यारह', 12: 'ಹನ್ನೆರಡು बारह', 13: 'ಹದಿಮೂರು तेरह', 14: 'ಹದಿನಾಲ್ಕು चौदह', 15: 'ಹದಿನೈದು पंद्रह पन्द्रह', 16: 'ಹದಿನಾರು सोलह', 18: 'ಹದಿನೆಂಟು अठारह', 20: 'ಇಪ್ಪತ್ತು बीस', 21: 'ಇಪ್ಪತ್ತೊಂದು इक्कीस', 24: 'ಇಪ್ಪತ್ತನಾಲ್ಕು चौबीस', 25: 'ಇಪ್ಪತ್ತೈದು पच्चीस', 30: 'ಮೂವತ್ತು तीस', 40: 'ನಲವತ್ತು चालीस', 45: 'ನಲವತ್ತೈದು पैंतालीस', 50: 'ಐವತ್ತು पचास', 60: 'ಅರವತ್ತು साठ', 70: 'ಎಪ್ಪತ್ತು सत्तर', 80: 'ಎಂಬತ್ತು अस्सी', 90: 'ತೊಂಬತ್ತು नब्बे', 100: 'ನೂರು सौ', 1000: 'ಸಾವಿರ हजार हज़ार' }).forEach(([n, w]) => w.split(' ').forEach(x => { x = x.normalize('NFC'); INNUM[x] = +n; if (/ು$/.test(x)) INNUM[x.slice(0, -1) + 'ನೇ'] = +n; }));
+Object.entries({ january: 'ಜನವರಿ जनवरी', february: 'ಫೆಬ್ರವರಿ ಫೆಬ್ರುವರಿ फरवरी फ़रवरी', march: 'ಮಾರ್ಚ್ ಮಾರ್ಚಿ मार्च', april: 'ಏಪ್ರಿಲ್ ಎಪ್ರಿಲ್ अप्रैल', may: 'ಮೇ मई', june: 'ಜೂನ್ जून', july: 'ಜುಲೈ जुलाई', august: 'ಆಗಸ್ಟ್ ಆಗಷ್ಟ್ अगस्त', september: 'ಸೆಪ್ಟೆಂಬರ್ ಸೆಪ್ಟಂಬರ್ सितंबर सितम्बर', october: 'ಅಕ್ಟೋಬರ್ ಅಕ್ಟೋಬರ अक्टूबर अक्तूबर', november: 'ನವೆಂಬರ್ ನವಂಬರ್ नवंबर नवम्बर', december: 'ಡಿಸೆಂಬರ್ ಡಿಸಂಬರ್ दिसंबर दिसम्बर' }).forEach(([m, w]) => w.split(' ').forEach(x => { INMON[x.normalize('NFC')] = m; }));
+const inWords = t => INDIC.test(t) ? t.normalize('NFC').replace(/[\u200c\u200d]/g, '').match(/[\u0900-\u0963\u0C80-\u0CE5]+/g) || [] : [];
+const EMON = 'january february march april may june july august september october november december'.split(' ');
+/* the months a text gives: by name, in short, in Kannada or Hindi, or in a date such as 10.12.2026 */
+const aiMonths = t => { const o = new Set(), low = indDig(t).toLowerCase(); EMON.forEach(m => { if (low.includes(m)) o.add(m); }); inWords(t).forEach(w => { const k = Object.keys(INMON).find(x => w.startsWith(x)); if (k) o.add(INMON[k]); }); for (const m of low.matchAll(/(?<![\d.\/-])\d{1,2}([.\/-])(\d{1,2})\1(?:\d{4}|\d{2})(?!\d)/g)) if (EMON[m[2] - 1]) o.add(EMON[m[2] - 1]); for (const m of low.matchAll(/\d(?:st|nd|rd|th)?[\s,.-]*(jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)(?:t)?\b/g)) o.add(EMON.find(x => x.startsWith(m[1]))); return o; };
+const engDate = t => { const W = inWords(t); return indDig(W.reduce((s, w) => { const m = INMON[w]; return m ? s.normalize('NFC').replace(new RegExp(w.split('').join('[\u200c\u200d]*') + '[\u200c\u200d]*'), m[0].toUpperCase() + m.slice(1)) : s; }, t)); };
+const aiNums = t => { const o = new Set(), s = indDig(t).toLowerCase().replace(/(\d),(?=\d)/g, '$1'); (s.match(/\d+/g) || []).forEach(n => o.add(+n)); s.replace(TENS, (m, a, b) => { o.add(NUMW[a] + NUMW[b]); return ' '; }).split(/[^a-z]+/).forEach(w => { if (NUMW[w]) o.add(NUMW[w]); }); inWords(t).forEach(w => { if (INNUM[w]) o.add(INNUM[w]); }); return o; };
 const MONTHS = /\b(january|february|march|april|june|july|august|september|october|november|december)\b/g;
 const CASEY = /\b(?:v\.|vs\.?|versus)\s+[A-Z]|\b(?:AIR|SCC|SCR|INSC|SCALE|CrLJ)\b/;
 /* true when a sentence holds nothing (number, month, case or section) that the facts and the given sources do not */
 let AINAMES = '';
 function aiPlain(t, facts, src) {
-  if (!t) return true; const known = facts.join(' ') + ' ' + AINAMES + ' ' + (src ? src.name + ' ' + src.words : ''), k = aiNums(known), low = known.toLowerCase();
+  if (!t) return true; const known = facts.join(' ') + ' ' + AINAMES + ' ' + (src ? src.name + ' ' + src.words : ''), k = aiNums(known), mons = aiMonths(known);
   if (CASEY.test(t) && !(src && src.j)) return false;
-  for (const m of t.toLowerCase().match(MONTHS) || []) if (!low.includes(m)) return false;
-  const s = t.replace(/\b[FS]\d+\b/g, ' ').replace(TENS, (m, a, b) => ' ' + (NUMW[a.toLowerCase()] + NUMW[b.toLowerCase()]) + ' '); for (const n of s.replace(/(\d),(?=\d)/g, '$1').match(/\d+/g) || []) if (!k.has(+n)) return false;
+  for (const m of t.toLowerCase().match(MONTHS) || []) if (!mons.has(m)) return false;
+  const s = t.replace(/\b[FS]\d+\b/g, ' ').replace(TENS, (m, a, b) => ' ' + (NUMW[a.toLowerCase()] + NUMW[b.toLowerCase()]) + ' '); for (const n of indDig(s).replace(/(\d),(?=\d)/g, '$1').match(/\d+/g) || []) if (!k.has(+n)) return false;
   return true;
 }
 function aiCheck(o, src, facts) {
