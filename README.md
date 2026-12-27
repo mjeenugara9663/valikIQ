@@ -17,6 +17,10 @@ Visitors see a short landing page. Everything else needs a signed-in account.
 | `tools/build_data.py` | Packs the Open Laws India dataset |
 | `tools/official/` | The scripts that read the Gazette PDFs and section tables. Kept as a record of how it was done |
 
+## The iPhone app
+
+`ios/` holds the app for iPhone, in Swift. It shows this website and adds hearings with reminders, saved copies and an app lock. A push to the branch `ios-app` tests it on GitHub's Mac. A tag such as `ios-v1.0.0` also sends it to App Store Connect, once the Apple keys named in `.github/workflows/ios.yml` are set.
+
 ## Build it again
 
 You need Python 3 with the `cryptography` package.
