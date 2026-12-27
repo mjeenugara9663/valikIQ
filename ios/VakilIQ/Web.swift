@@ -265,18 +265,18 @@ struct WebScreen: View {
                 }
             }
         }
-        .alert("Send your words to an AI service?", isPresented: is(.ai)) {
+        .alert("Send your words to an AI service?", isPresented: asks(.ai)) {
             Button("Allow") { UserDefaults.standard.set(true, forKey: "aiConsent") }
             Button("Don’t allow", role: .cancel) { web.leave() }
         } message: { Text("When you press the button on this page, the facts you typed go to AI Credits (aicredits.in) and Anthropic, who process them outside India to write the draft. Leave out names and anything that identifies your client. You can change this in More.") }
-        .alert("You have hidden this training", isPresented: is(.hidden)) { Button("OK") { web.leave() } } message: { Text("You can show it again from More, Settings.") }
+        .alert("You have hidden this training", isPresented: asks(.hidden)) { Button("OK") { web.leave() } } message: { Text("You can show it again from More, Settings.") }
         .alert("Report and hide this training?", isPresented: $reporting) {
             Button("Report and hide", role: .destructive) { if let id = web.trainingID { Hidden.all.append(id); Report.send(page: web.route); web.open("#/training") } }
             Button("Cancel", role: .cancel) { }
         } message: { Text("It will not open on this iPhone again. An email to VakilIQ opens so that you can say what is wrong. We can remove the training or close the teacher’s account.") }
         .alert(web.notice ?? "", isPresented: Binding(get: { web.notice != nil }, set: { if !$0 { web.notice = nil } })) { Button("OK") { } }
     }
-    private func `is`(_ a: Web.Ask) -> Binding<Bool> { Binding(get: { web.ask == a }, set: { if !$0, web.ask == a { web.ask = nil } }) }
+    private func asks(_ a: Web.Ask) -> Binding<Bool> { Binding(get: { web.ask == a }, set: { if !$0, web.ask == a { web.ask = nil } }) }
 }
 
 enum Report {
