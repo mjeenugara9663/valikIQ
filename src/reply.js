@@ -182,7 +182,7 @@ async function repPage(kind, show) {
       try { const sent = hideNames(R.text, R), r = await aiCall({ step: 'read', kind, notice: sent, state: R.state }), o = r.read, nt = aiNorm(sent), has = q => { const n = aiNorm(q || ''); return n.trim().split(' ').length >= 3 && nt.includes(n); }; R.run = r.run; let miss = 0; const keep = l => (l || []).filter(x => x.point && (has(x.quote) || (miss++, false)));
         const claims = keep(o.claims); if (!claims.length) throw { say: 'No points could be found in these words. Check that this is the ' + W.doc + ', and try again.' }; R.read = { kind: o.kind || W.Doc, summary: aiPlain(o.summary, [sent], null) ? o.summary : '', date: o.date && nt.includes(aiNorm(o.date)) ? engDate(o.date) : '', reply_time: has(o.reply_time && o.reply_time.quote) ? o.reply_time : { text: '', quote: '' }, demands: keep(o.demands), sections: (o.sections || []).slice(0, 24), words: (o.words || []).slice(0, 6), miss }; R.claims = claims.map(c => ({ point: c.point, quote: c.quote, question: c.question || '', ans: '', say: '' })); R.out = null; R.step = 2; REPBUSY = false; if ($('#r1') === f || location.hash.startsWith(here)) route(); return; }
       catch (x) { bad(m, x); } REPBUSY = false; b.disabled = false; };
-    SB.rpc('ai_mine').then(r => { if (!r.error && $('#csu')) $('#csu').innerHTML = r.data.on ? r.data.today + ' of ' + r.data.limit + ' AI drafts used today.' : AIWHY.off; });
+    SB.rpc('ai_mine').then(r => { if (!r.error && $('#csu')) $('#csu').innerHTML = r.data.on ? r.data.used + ' of ' + r.data.limit + ' AI drafts used this month.' : AIWHY.off; });
   }
   if (R.step === 2) {
     const S = t => esc(showNames(t, R)), d = R.read;

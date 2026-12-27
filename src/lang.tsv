@@ -149,8 +149,8 @@ Intellectual property	ಬೌದ್ಧಿಕ ಆಸ್ತಿ	बौद्धि�
 Data privacy	ದತ್ತಾಂಶ ಗೌಪ್ಯತೆ	डेटा गोपनीयता
 Startup registration	ಸ್ಟಾರ್ಟ್‌ಅಪ್ ನೋಂದಣಿ	स्टार्टअप पंजीकरण
 Taxation	ತೆರಿಗೆ	कराधान
-Proposed monthly pricing	ಪ್ರಸ್ತಾವಿತ ಮಾಸಿಕ ದರಗಳು	प्रस्तावित मासिक शुल्क
-These are proposals. No payments are active.	ಇವು ಪ್ರಸ್ತಾವಗಳು ಮಾತ್ರ. ಯಾವುದೇ ಪಾವತಿ ಜಾರಿಯಲ್ಲಿಲ್ಲ.	ये केवल प्रस्ताव हैं। कोई भुगतान चालू नहीं है।
+Monthly price	ಮಾಸಿಕ ದರ	मासिक शुल्क
+Payments are not open yet.	ಪಾವತಿ ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ.	भुगतान अभी शुरू नहीं हुआ है।
 Citizen Basic	ನಾಗರಿಕ, ಪ್ರಾಥಮಿಕ	नागरिक, बेसिक
 Free	ಉಚಿತ	निःशुल्क
 Topics and consultation checklists	ವಿಷಯಗಳು ಮತ್ತು ಸಮಾಲೋಚನೆಯ ಪರಿಶೀಲನಾ ಪಟ್ಟಿಗಳು	विषय और परामर्श की जाँच-सूचियाँ
@@ -160,13 +160,13 @@ Case studies and mock exams	ಪ್ರಕರಣ ಅಧ್ಯಯನಗಳು ಮ�
 Advocate	ವಕೀಲ	अधिवक्ता
 Case diary, clients and fees	ಪ್ರಕರಣ ದಿನಚರಿ, ಕಕ್ಷಿದಾರರು ಮತ್ತು ಶುಲ್ಕ	मामलों की डायरी, मुवक्किल और फ़ीस
 Advocate Pro	ವಕೀಲ, ಪ್ರೊ	अधिवक्ता, प्रो
-Practice tools plus AI drafting	ವೃತ್ತಿ ಸಾಧನಗಳು ಮತ್ತು AI ಕರಡು ರಚನೆ	वकालत के साधन और AI से मसौदा
+Law library, case diary, clients and fees, and # AI drafts a month	ಕಾನೂನು ಗ್ರಂಥಾಲಯ, ಪ್ರಕರಣ ದಿನಚರಿ, ಕಕ್ಷಿದಾರರು, ಶುಲ್ಕ ಮತ್ತು ತಿಂಗಳಿಗೆ # AI ಕರಡುಗಳು	विधि पुस्तकालय, मामलों की डायरी, मुवक्किल, फ़ीस और महीने में # AI मसौदे
 Law Firm	ಕಾನೂನು ಸಂಸ್ಥೆ	विधि फ़र्म
 Team assignments and reports	ತಂಡಕ್ಕೆ ಕೆಲಸ ಹಂಚಿಕೆ ಮತ್ತು ವರದಿಗಳು	टीम को काम सौंपना और रिपोर्ट
 Enterprise	ದೊಡ್ಡ ಸಂಸ್ಥೆ	बड़ी संस्था
 Custom	ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕಂತೆ	आवश्यकता के अनुसार
 Business workflows and support	ಉದ್ಯಮದ ಕಾರ್ಯವಿಧಾನಗಳು ಮತ್ತು ಬೆಂಬಲ	व्यावसायिक कार्यप्रवाह और सहायता
-Still to be decided: whether plans are charged per person, and whether prices include GST.	ಇನ್ನೂ ನಿರ್ಧರಿಸಬೇಕಿರುವುದು: ದರ ಪ್ರತಿ ವ್ಯಕ್ತಿಗೆ ಅನ್ವಯವಾಗುವುದೇ, ಮತ್ತು ದರದಲ್ಲಿ GST ಸೇರಿದೆಯೇ.	अभी तय होना है: शुल्क प्रति व्यक्ति होगा या नहीं, और उसमें GST शामिल है या नहीं।
+The price is for one person for one month.	ಈ ದರ ಒಬ್ಬ ವ್ಯಕ್ತಿಗೆ ಒಂದು ತಿಂಗಳಿಗೆ.	यह शुल्क एक व्यक्ति के लिए एक महीने का है।
 What we plan to build	ನಾವು ರೂಪಿಸಲು ಯೋಜಿಸಿರುವುದು	हम आगे क्या बनाने वाले हैं
 Phase #, started here	ಹಂತ #, ಇಲ್ಲಿ ಆರಂಭವಾಗಿದೆ	चरण #, यहाँ शुरू हो चुका है
 Law library and advocate desk	ಕಾನೂನು ಗ್ರಂಥಾಲಯ ಮತ್ತು ವಕೀಲರ ಡೆಸ್ಕ್	विधि पुस्तकालय और अधिवक्ता का डेस्क
@@ -512,7 +512,7 @@ See a finished example	ಸಿದ್ಧ ಉದಾಹರಣೆ ನೋಡಿ	तै
 <a>Leave out names and anything that identifies your client.</a> Your text goes to AI Credits and Anthropic, who process it outside India. VakilIQ does not keep it. Phone numbers, emails, PAN and Aadhaar numbers are removed before it is sent, but names are not. <b>Privacy</b>	<a>ಹೆಸರುಗಳನ್ನು ಮತ್ತು ಕಕ್ಷಿದಾರರ ಗುರುತು ತಿಳಿಸುವ ಯಾವುದನ್ನೂ ಬರೆಯಬೇಡಿ.</a> ನಿಮ್ಮ ಪಠ್ಯ AI Credits ಮತ್ತು Anthropic ಗೆ ಹೋಗುತ್ತದೆ; ಅವರು ಅದನ್ನು ಭಾರತದ ಹೊರಗೆ ಸಂಸ್ಕರಿಸುತ್ತಾರೆ. VakilIQ ಅದನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ. ಕಳುಹಿಸುವ ಮೊದಲು ಫೋನ್ ಸಂಖ್ಯೆ, ಇಮೇಲ್, PAN ಮತ್ತು ಆಧಾರ್ ಸಂಖ್ಯೆಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ, ಆದರೆ ಹೆಸರುಗಳನ್ನು ತೆಗೆಯುವುದಿಲ್ಲ. <b>ಗೌಪ್ಯತೆ</b>	<a>नाम और मुवक्किल की पहचान बताने वाली कोई बात न लिखें।</a> आपका पाठ AI Credits और Anthropic के पास जाता है, जो उसे भारत के बाहर संसाधित करते हैं। VakilIQ उसे नहीं रखता। भेजने से पहले फ़ोन नंबर, ईमेल, PAN और आधार नंबर हटा दिए जाते हैं, लेकिन नाम नहीं। <b>गोपनीयता</b>
 I have left out names and confidential details.	ನಾನು ಹೆಸರುಗಳನ್ನು ಮತ್ತು ಗೌಪ್ಯ ವಿವರಗಳನ್ನು ಬರೆದಿಲ್ಲ.	मैंने नाम और गोपनीय विवरण नहीं लिखे हैं।
 Prepare the brief	ಟಿಪ್ಪಣಿ ಸಿದ್ಧಪಡಿಸಿ	ब्रीफ़ तैयार करें
-# of # used today. <a>AI usage</a>	ಇಂದು #2 ರಲ್ಲಿ #1 ಬಳಸಲಾಗಿದೆ. <a>AI ಬಳಕೆ</a>	आज #2 में से #1 का उपयोग हुआ। <a>AI का उपयोग</a>
+# of # used this month. <a>AI usage</a>	ಈ ತಿಂಗಳು #2 ರಲ್ಲಿ #1 ಬಳಸಲಾಗಿದೆ. <a>AI ಬಳಕೆ</a>	इस महीने #2 में से #1 का उपयोग हुआ। <a>AI का उपयोग</a>
 <a>A finished example.</a> The facts are made up. The AI wrote this from them on # December #, and it went through the same checks.	<a>ಸಿದ್ಧ ಉದಾಹರಣೆ.</a> ಸಂಗತಿಗಳು ಕಾಲ್ಪನಿಕ. ಅವುಗಳಿಂದ AI ಇದನ್ನು # ಡಿಸೆಂಬರ್ # ರಂದು ಬರೆದಿದೆ, ಮತ್ತು ಇದು ಅದೇ ಪರಿಶೀಲನೆಗಳಿಗೆ ಒಳಪಟ್ಟಿದೆ.	<a>तैयार उदाहरण।</a> तथ्य काल्पनिक हैं। AI ने इसे # दिसंबर # को उन्हीं से लिखा, और यह उन्हीं जाँचों से गुज़रा है।
 Upload the notice your client received. VakilIQ lists every point in it, you give your client’s answer to each, and it drafts the reply. Nothing is admitted or denied unless your client said so.	ನಿಮ್ಮ ಕಕ್ಷಿದಾರರಿಗೆ ಬಂದ ನೋಟಿಸ್ ಅನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. VakilIQ ಅದರ ಪ್ರತಿ ಅಂಶವನ್ನು ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ, ನೀವು ಪ್ರತಿಯೊಂದಕ್ಕೂ ಕಕ್ಷಿದಾರರ ಉತ್ತರ ಕೊಡುತ್ತೀರಿ, ಅದು ಉತ್ತರದ ಕರಡು ರಚಿಸುತ್ತದೆ. ಕಕ್ಷಿದಾರರು ಹೇಳದ ಹೊರತು ಯಾವುದನ್ನೂ ಒಪ್ಪುವುದೂ ಇಲ್ಲ, ನಿರಾಕರಿಸುವುದೂ ಇಲ್ಲ.	आपके मुवक्किल को मिला नोटिस अपलोड करें। VakilIQ उसका हर बिंदु अलग करके दिखाता है, आप हर बिंदु पर मुवक्किल का उत्तर देते हैं, और वह जवाब का मसौदा बनाता है। मुवक्किल के कहे बिना न कुछ स्वीकार किया जाता है, न नकारा जाता है।
 The notice	ನೋಟಿಸ್	नोटिस
@@ -537,7 +537,7 @@ See exactly what will be sent	ಏನನ್ನು ಕಳುಹಿಸಲಾಗು�
 The words go to AI Credits and Anthropic, who process them outside India. The names above, phone numbers, emails, PAN, Aadhaar and account numbers are removed first. <a>Addresses and names you did not list are not removed.</a> <b>Privacy</b>	ಈ ಪದಗಳು AI Credits ಮತ್ತು Anthropic ಗೆ ಹೋಗುತ್ತವೆ; ಅವರು ಅವನ್ನು ಭಾರತದ ಹೊರಗೆ ಸಂಸ್ಕರಿಸುತ್ತಾರೆ. ಮೇಲಿನ ಹೆಸರುಗಳು, ಫೋನ್ ಸಂಖ್ಯೆ, ಇಮೇಲ್, PAN, ಆಧಾರ್ ಮತ್ತು ಖಾತೆ ಸಂಖ್ಯೆಗಳನ್ನು ಮೊದಲೇ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. <a>ವಿಳಾಸಗಳನ್ನು ಮತ್ತು ನೀವು ಪಟ್ಟಿ ಮಾಡದ ಹೆಸರುಗಳನ್ನು ತೆಗೆಯುವುದಿಲ್ಲ.</a> <b>ಗೌಪ್ಯತೆ</b>	ये शब्द AI Credits और Anthropic के पास जाते हैं, जो इन्हें भारत के बाहर संसाधित करते हैं। ऊपर दिए नाम, फ़ोन नंबर, ईमेल, PAN, आधार और खाता नंबर पहले ही हटा दिए जाते हैं। <a>पते और वे नाम जो आपने नहीं बताए, नहीं हटते।</a> <b>गोपनीयता</b>
 I have checked the words and listed the names to hide.	ನಾನು ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿದ್ದೇನೆ ಮತ್ತು ಮರೆಮಾಡಬೇಕಾದ ಹೆಸರುಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡಿದ್ದೇನೆ.	मैंने शब्द जाँच लिए हैं और छिपाने वाले नाम बता दिए हैं।
 Read the notice	ನೋಟಿಸ್ ಓದಿ	नोटिस पढ़ें
-# of # AI drafts used today.	ಇಂದು #2 ಕರಡುಗಳಲ್ಲಿ #1 AI ಕರಡು ಬಳಸಲಾಗಿದೆ.	आज #2 AI मसौदों में से #1 का उपयोग हुआ।
+# of # AI drafts used this month.	ಈ ತಿಂಗಳು #2 ಕರಡುಗಳಲ್ಲಿ #1 AI ಕರಡು ಬಳಸಲಾಗಿದೆ.	इस महीने #2 AI मसौदों में से #1 का उपयोग हुआ।
 <a>A finished example.</a> The people, the places and the facts are made up. The AI drafted this from them, and it went through the same checks.	<a>ಸಿದ್ಧ ಉದಾಹರಣೆ.</a> ವ್ಯಕ್ತಿಗಳು, ಸ್ಥಳಗಳು ಮತ್ತು ಸಂಗತಿಗಳು ಕಾಲ್ಪನಿಕ. ಅವುಗಳಿಂದ AI ಇದನ್ನು ರಚಿಸಿದೆ, ಮತ್ತು ಇದು ಅದೇ ಪರಿಶೀಲನೆಗಳಿಗೆ ಒಳಪಟ್ಟಿದೆ.	<a>तैयार उदाहरण।</a> लोग, स्थान और तथ्य काल्पनिक हैं। AI ने इसका मसौदा उन्हीं से बनाया, और यह उन्हीं जाँचों से गुज़रा है।
 Download Word file	Word ಕಡತ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ	Word फ़ाइल डाउनलोड करें
 The letter	ಪತ್ರ	पत्र
@@ -639,6 +639,7 @@ Draft the application	ಅರ್ಜಿಯ ಕರಡು ರಚಿಸಿ	आवे�
 How many case studies and replies have been made. What anyone typed is not kept, so it is not shown here.	ಎಷ್ಟು ಪ್ರಕರಣ ಅಧ್ಯಯನಗಳು ಮತ್ತು ಉತ್ತರಗಳನ್ನು ರಚಿಸಲಾಗಿದೆ. ಯಾರು ಏನು ಟೈಪ್ ಮಾಡಿದರು ಎಂಬುದನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದನ್ನು ಇಲ್ಲಿ ತೋರಿಸುವುದಿಲ್ಲ.	कितने मामलों के अध्ययन और जवाब बनाए गए। किसी ने क्या लिखा, यह नहीं रखा जाता, इसलिए यहाँ नहीं दिखाया जाता।
 Loading…	ತೆರೆಯುತ್ತಿದೆ…	खुल रहा है…
 Your use	ನಿಮ್ಮ ಬಳಕೆ	आपका उपयोग
+This month	ಈ ತಿಂಗಳು	इस महीने
 Today	ಇಂದು	आज
 # of #	#2 ರಲ್ಲಿ #1	#2 में से #1
 Last # days	ಕಳೆದ # ದಿನಗಳು	पिछले # दिन
@@ -825,7 +826,8 @@ Your sign-in has ended. Sign in again.	ನಿಮ್ಮ ಸೈನ್ ಇನ್ �
 Confirm your email first, then try again.	ಮೊದಲು ನಿಮ್ಮ ಇಮೇಲ್ ದೃಢೀಕರಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.	पहले अपने ईमेल की पुष्टि करें, फिर कोशिश करें।
 Write a little more. Two or three facts are enough to start.	ಇನ್ನೂ ಸ್ವಲ್ಪ ಬರೆಯಿರಿ. ಆರಂಭಿಸಲು ಎರಡು ಮೂರು ಸಂಗತಿಗಳು ಸಾಕು.	थोड़ा और लिखें। शुरू करने के लिए दो-तीन तथ्य काफ़ी हैं।
 That is too long. Keep the facts under # characters.	ಇದು ತುಂಬಾ ಉದ್ದವಾಗಿದೆ. ಸಂಗತಿಗಳನ್ನು # ಅಕ್ಷರಗಳೊಳಗೆ ಬರೆಯಿರಿ.	यह बहुत लंबा है। तथ्य # अक्षरों के भीतर रखें।
-You have used all your AI drafts for today. More open at midnight.	ಇಂದಿನ ನಿಮ್ಮ ಎಲ್ಲ AI ಕರಡುಗಳನ್ನು ಬಳಸಿದ್ದೀರಿ. ಮಧ್ಯರಾತ್ರಿಯ ನಂತರ ಮತ್ತೆ ಸಿಗುತ್ತವೆ.	आज के आपके सभी AI मसौदे उपयोग हो चुके हैं। आधी रात के बाद और मिलेंगे।
+You have used all your AI drafts for this month. More open next month.	ಈ ತಿಂಗಳ ನಿಮ್ಮ ಎಲ್ಲ AI ಕರಡುಗಳನ್ನು ಬಳಸಿದ್ದೀರಿ. ಮುಂದಿನ ತಿಂಗಳು ಮತ್ತೆ ಸಿಗುತ್ತವೆ.	इस महीने के आपके सभी AI मसौदे उपयोग हो चुके हैं। अगले महीने और मिलेंगे।
+Too many tries today. Try again tomorrow.	ಇಂದು ತುಂಬಾ ಸಲ ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ. ನಾಳೆ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.	आज बहुत बार कोशिश हो चुकी है। कल फिर कोशिश करें।
 Today’s limit for the whole site has been reached. More open at midnight.	ಇಡೀ ಸೈಟ್‌ನ ಇಂದಿನ ಮಿತಿ ಮುಗಿದಿದೆ. ಮಧ್ಯರಾತ್ರಿಯ ನಂತರ ಮತ್ತೆ ಸಿಗುತ್ತವೆ.	पूरी साइट की आज की सीमा पूरी हो गई है। आधी रात के बाद और मिलेंगे।
 AI is switched off at the moment.	ಸದ್ಯ AI ಅನ್ನು ಸ್ಥಗಿತಗೊಳಿಸಲಾಗಿದೆ.	AI अभी बंद है।
 The AI account has run out of credit.	AI ಖಾತೆಯಲ್ಲಿ ಹಣ ಮುಗಿದಿದೆ.	AI खाते में राशि समाप्त हो गई है।
