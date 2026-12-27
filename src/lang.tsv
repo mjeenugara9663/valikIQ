@@ -1590,3 +1590,56 @@ If you cannot sign in, <a>ask us to delete the account</a>.	ನಿಮಗೆ ಸ�
 Who runs VakilIQ	VakilIQ ನಡೆಸುವವರು	VakilIQ कौन चलाता है
 VakilIQ, the website and the app, is run by Manjunatha Jeenugara, India.	VakilIQ ಜಾಲತಾಣ ಮತ್ತು ಆ್ಯಪ್ ಅನ್ನು ಭಾರತದ Manjunatha Jeenugara ನಡೆಸುತ್ತಾರೆ.	VakilIQ की वेबसाइट और ऐप को भारत के Manjunatha Jeenugara चलाते हैं।
 For questions, requests and complaints about your data, write to <a>support@vrisama.in</a>.	ನಿಮ್ಮ ಮಾಹಿತಿಯ ಬಗ್ಗೆ ಪ್ರಶ್ನೆ, ಕೋರಿಕೆ ಮತ್ತು ದೂರುಗಳಿಗೆ <a>support@vrisama.in</a> ಗೆ ಬರೆಯಿರಿ.	अपनी जानकारी के बारे में प्रश्न, अनुरोध और शिकायत के लिए <a>support@vrisama.in</a> पर लिखें।
+Your case	ನಿಮ್ಮ ಪ್ರಕರಣ	आपका मामला
+Tell VakilIQ what happened. It works out what the problem is, asks what is missing, and plans the case from your facts.	ಏನಾಯಿತು ಎಂದು VakilIQ ಗೆ ತಿಳಿಸಿ. ಸಮಸ್ಯೆ ಏನೆಂದು ಅದು ಅರ್ಥಮಾಡಿಕೊಂಡು, ಬಿಟ್ಟುಹೋದದ್ದನ್ನು ಕೇಳಿ, ನಿಮ್ಮ ಸಂಗತಿಗಳಿಂದ ಪ್ರಕರಣದ ಯೋಜನೆ ಮಾಡುತ್ತದೆ.	VakilIQ को बताएँ कि क्या हुआ। वह समस्या समझता है, जो छूटा है वह पूछता है, और आपके तथ्यों से मुकदमे की योजना बनाता है।
+What is missing	ಏನು ಬಿಟ್ಟುಹೋಗಿದೆ	क्या छूटा है
+The plan	ಯೋಜನೆ	योजना
+Put each fact on its own line. Give dates, amounts, who said what, and which papers exist. Include what goes against your client.	ಪ್ರತಿ ಸಂಗತಿಯನ್ನು ಪ್ರತ್ಯೇಕ ಸಾಲಿನಲ್ಲಿ ಬರೆಯಿರಿ. ದಿನಾಂಕ, ಮೊತ್ತ, ಯಾರು ಏನು ಹೇಳಿದರು, ಯಾವ ಕಾಗದಪತ್ರಗಳಿವೆ ಎಂದು ತಿಳಿಸಿ. ನಿಮ್ಮ ಕಕ್ಷಿದಾರರಿಗೆ ವಿರುದ್ಧವಾದದ್ದನ್ನೂ ಸೇರಿಸಿ.	हर तथ्य अलग पंक्ति में लिखें। तारीखें, रकम, किसने क्या कहा और कौन से कागज़ हैं, यह दें। जो आपके मुवक्किल के खिलाफ जाता है, वह भी लिखें।
+What does your client want?	ನಿಮ್ಮ ಕಕ್ಷಿದಾರರಿಗೆ ಏನು ಬೇಕು?	आपका मुवक्किल क्या चाहता है?
+The money, the land, bail, an end to it, a settlement? By when? The best route depends on this.	ಹಣ, ಜಮೀನು, ಜಾಮೀನು, ಇದರ ಅಂತ್ಯ, ರಾಜಿ? ಯಾವಾಗಿನೊಳಗೆ? ಉತ್ತಮ ಮಾರ್ಗ ಇದನ್ನು ಅವಲಂಬಿಸಿದೆ.	पैसा, ज़मीन, जमानत, मामले का अंत, समझौता? कब तक? सबसे अच्छा रास्ता इसी पर निर्भर है।
+The other side	ಎದುರು ಪಕ್ಷ	दूसरा पक्ष
+Read my case	ನನ್ನ ಪ್ರಕರಣ ಓದಿ	मेरा मामला पढ़ें
+The plan counts as one AI draft, with its questions and checks.	ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಪರಿಶೀಲನೆ ಸೇರಿ ಯೋಜನೆಯು ಒಂದು AI ಕರಡು ಎಂದು ಲೆಕ್ಕವಾಗುತ್ತದೆ.	सवालों और जाँच समेत योजना एक AI मसौदा गिनी जाती है।
+General guides	ಸಾಮಾನ್ಯ ಮಾರ್ಗದರ್ಶಿಗಳು	सामान्य मार्गदर्शिकाएँ
+The usual steps for a kind of case. They do not read your facts, and no AI runs.	ಒಂದು ಬಗೆಯ ಪ್ರಕರಣದ ಸಾಮಾನ್ಯ ಹಂತಗಳು. ಇವು ನಿಮ್ಮ ಸಂಗತಿಗಳನ್ನು ಓದುವುದಿಲ್ಲ, ಮತ್ತು AI ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ.	एक तरह के मामले के सामान्य चरण। ये आपके तथ्य नहीं पढ़ते, और कोई AI नहीं चलता।
+Every step for your side, with the time limits and the old and new section numbers.	ನಿಮ್ಮ ಪಕ್ಷದ ಪ್ರತಿ ಹಂತ, ಕಾಲಮಿತಿ ಮತ್ತು ಹಳೆಯ ಹಾಗೂ ಹೊಸ ಕಲಂ ಸಂಖ್ಯೆಗಳೊಂದಿಗೆ.	आपके पक्ष का हर चरण, समय सीमा और पुराने व नए धारा नंबरों के साथ।
+The routes the law gives for a problem, side by side.	ಒಂದು ಸಮಸ್ಯೆಗೆ ಕಾನೂನು ಕೊಡುವ ಮಾರ್ಗಗಳು, ಅಕ್ಕಪಕ್ಕದಲ್ಲಿ.	किसी समस्या के लिए कानून के दिए रास्ते, साथ-साथ।
+Reading the case. This takes about a minute…	ಪ್ರಕರಣವನ್ನು ಓದಲಾಗುತ್ತಿದೆ. ಸುಮಾರು ಒಂದು ನಿಮಿಷ ಬೇಕು…	मामला पढ़ा जा रहा है। लगभग एक मिनट लगेगा…
+Before the plan	ಯೋಜನೆಗೆ ಮೊದಲು	योजना से पहले
+Check that the problem is understood, and answer what you can.	ಸಮಸ್ಯೆ ಸರಿಯಾಗಿ ಅರ್ಥವಾಗಿದೆಯೇ ನೋಡಿ, ಮತ್ತು ಗೊತ್ತಿರುವುದಕ್ಕೆ ಉತ್ತರಿಸಿ.	देखें कि समस्या ठीक समझी गई है, और जो पता हो उसका उत्तर दें।
+The problem, as VakilIQ understands it	VakilIQ ಅರ್ಥಮಾಡಿಕೊಂಡಂತೆ ಸಮಸ್ಯೆ	समस्या, जैसी VakilIQ ने समझी
+Is something wrong or missing?	ಏನಾದರೂ ತಪ್ಪಾಗಿದೆಯೇ ಅಥವಾ ಬಿಟ್ಟುಹೋಗಿದೆಯೇ?	क्या कुछ गलत है या छूट गया है?
+Leave empty if it is right.	ಸರಿಯಾಗಿದ್ದರೆ ಖಾಲಿ ಬಿಡಿ.	सही हो तो खाली छोड़ें।
+The AI’s summary did not pass the checks, so it is not shown.	AI ನ ಸಾರಾಂಶ ಪರಿಶೀಲನೆಯಲ್ಲಿ ಉತ್ತೀರ್ಣವಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ತೋರಿಸಿಲ್ಲ.	AI का सारांश जाँच में पास नहीं हुआ, इसलिए नहीं दिखाया गया।
+What would change the plan	ಯೋಜನೆಯನ್ನು ಬದಲಿಸುವ ಅಂಶಗಳು	किससे योजना बदल सकती है
+Leave a box empty if you do not know. The plan will then say how to find out.	ಗೊತ್ತಿಲ್ಲದಿದ್ದರೆ ಖಾಲಿ ಬಿಡಿ. ಅದನ್ನು ತಿಳಿಯುವುದು ಹೇಗೆ ಎಂದು ಯೋಜನೆ ಹೇಳುತ್ತದೆ.	पता न हो तो खाली छोड़ दें। योजना बताएगी कि कैसे पता करें।
+Nothing important is missing from your facts.	ನಿಮ್ಮ ಸಂಗತಿಗಳಲ್ಲಿ ಮುಖ್ಯವಾದದ್ದು ಯಾವುದೂ ಬಿಟ್ಟುಹೋಗಿಲ್ಲ.	आपके तथ्यों में कोई ज़रूरी बात नहीं छूटी है।
+Make the plan	ಯೋಜನೆ ಮಾಡಿ	योजना बनाएँ
+If you change the facts, the case is read again and that counts as another AI draft.	ಸಂಗತಿಗಳನ್ನು ಬದಲಿಸಿದರೆ, ಪ್ರಕರಣವನ್ನು ಮತ್ತೆ ಓದಲಾಗುತ್ತದೆ ಮತ್ತು ಅದು ಇನ್ನೊಂದು AI ಕರಡು ಎಂದು ಲೆಕ್ಕವಾಗುತ್ತದೆ.	तथ्य बदलने पर मामला फिर से पढ़ा जाता है और वह एक और AI मसौदा गिना जाता है।
+Prepare	ಸಿದ್ಧಪಡಿಸಿ	तैयार करें
+Preparing it from your facts and # sources. This is the longest step…	ನಿಮ್ಮ ಸಂಗತಿಗಳು ಮತ್ತು # ಮೂಲಗಳಿಂದ ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ. ಇದು ಅತಿ ದೀರ್ಘ ಹಂತ…	आपके तथ्यों और # स्रोतों से तैयार हो रहा है। यह सबसे लंबा चरण है…
+Checking every point against your facts and the law…	ಪ್ರತಿ ಅಂಶವನ್ನು ನಿಮ್ಮ ಸಂಗತಿಗಳು ಮತ್ತು ಕಾನೂನಿನೊಂದಿಗೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…	हर बात आपके तथ्यों और कानून से जाँची जा रही है…
+The plan for this case	ಈ ಪ್ರಕರಣದ ಯೋಜನೆ	इस मामले की योजना
+Work through it with your client.	ಇದನ್ನು ನಿಮ್ಮ ಕಕ್ಷಿದಾರರೊಂದಿಗೆ ಚರ್ಚಿಸಿ.	इसे अपने मुवक्किल के साथ देखें।
+Advice in short	ಸಂಕ್ಷಿಪ್ತ ಸಲಹೆ	संक्षेप में सलाह
+What the case turns on	ಪ್ರಕರಣ ಯಾವುದರ ಮೇಲೆ ನಿಂತಿದೆ	मामला किस बात पर टिका है
+Work out each last date yourself, from the papers.	ಪ್ರತಿ ಕೊನೆಯ ದಿನಾಂಕವನ್ನು ಕಾಗದಪತ್ರಗಳಿಂದ ನೀವೇ ಲೆಕ್ಕ ಹಾಕಿ.	हर अंतिम तारीख कागज़ों से स्वयं निकालें।
+Routes	ಮಾರ್ಗಗಳು	रास्ते
+Compared for this client.	ಈ ಕಕ್ಷಿದಾರರಿಗಾಗಿ ಹೋಲಿಸಲಾಗಿದೆ.	इस मुवक्किल के लिए तुलना की गई।
+No route is marked as best. Either the facts are too thin to choose, or it did not pass the checks. See the routes, and “Left out by the checks” below.	ಯಾವ ಮಾರ್ಗವನ್ನೂ ಉತ್ತಮ ಎಂದು ಗುರುತಿಸಿಲ್ಲ. ಆಯ್ಕೆ ಮಾಡಲು ಸಂಗತಿಗಳು ಸಾಲದು, ಅಥವಾ ಅದು ಪರಿಶೀಲನೆಯಲ್ಲಿ ಉತ್ತೀರ್ಣವಾಗಲಿಲ್ಲ. ಕೆಳಗಿನ ಮಾರ್ಗಗಳನ್ನು ಮತ್ತು ಪರಿಶೀಲನೆಯಲ್ಲಿ ಬಿಟ್ಟದ್ದನ್ನು ನೋಡಿ.	कोई रास्ता सबसे अच्छा नहीं बताया गया है। या तो चुनने के लिए तथ्य कम हैं, या वह जाँच में पास नहीं हुआ। नीचे के रास्ते और जाँच में छोड़ी गई बातें देखें।
+What to do, in order	ಏನು ಮಾಡಬೇಕು, ಕ್ರಮವಾಗಿ	क्या करना है, क्रम से
+In the first days	ಮೊದಲ ದಿನಗಳಲ್ಲಿ	पहले कुछ दिनों में
+Before going to court	ನ್ಯಾಯಾಲಯಕ್ಕೆ ಹೋಗುವ ಮೊದಲು	अदालत जाने से पहले
+On filing	ಸಲ್ಲಿಸುವಾಗ	दायर करते समय
+After filing	ಸಲ್ಲಿಸಿದ ನಂತರ	दायर करने के बाद
+At evidence and argument	ಸಾಕ್ಷ್ಯ ಮತ್ತು ವಾದದ ಸಮಯದಲ್ಲಿ	साक्ष्य और बहस के समय
+What must be shown	ಏನನ್ನು ತೋರಿಸಬೇಕು	क्या दिखाना होगा
+What the other side will do	ಎದುರು ಪಕ್ಷ ಏನು ಮಾಡುತ್ತದೆ	दूसरा पक्ष क्या करेगा
+Do not	ಮಾಡಬೇಡಿ	यह न करें
+These can hurt your client’s case.	ಇವು ನಿಮ್ಮ ಕಕ್ಷಿದಾರರ ಪ್ರಕರಣಕ್ಕೆ ಹಾನಿ ಮಾಡಬಹುದು.	ये आपके मुवक्किल के मामले को नुकसान पहुँचा सकते हैं।
+Still to find out	ಇನ್ನೂ ತಿಳಿಯಬೇಕಾದದ್ದು	अभी पता करना है
+The plan can change with the answer.	ಉತ್ತರಕ್ಕೆ ತಕ್ಕಂತೆ ಯೋಜನೆ ಬದಲಾಗಬಹುದು.	उत्तर के अनुसार योजना बदल सकती है।
+The AI was given your facts and # sources from this library. It cannot search the internet from here.	AI ಗೆ ನಿಮ್ಮ ಸಂಗತಿಗಳು ಮತ್ತು ಈ ಗ್ರಂಥಾಲಯದ # ಮೂಲಗಳನ್ನು ಕೊಡಲಾಗಿದೆ. ಇಲ್ಲಿಂದ ಅದು ಇಂಟರ್ನೆಟ್ ಹುಡುಕಲಾರದು.	AI को आपके तथ्य और इस पुस्तकालय के # स्रोत दिए गए। वह यहाँ से इंटरनेट पर खोज नहीं कर सकता।
+A second AI check read each point against your facts and the law, and removed what they did not support.	ಎರಡನೇ AI ಪರಿಶೀಲನೆಯು ಪ್ರತಿ ಅಂಶವನ್ನು ನಿಮ್ಮ ಸಂಗತಿಗಳು ಮತ್ತು ಕಾನೂನಿನೊಂದಿಗೆ ಓದಿ, ಅವು ಬೆಂಬಲಿಸದದ್ದನ್ನು ತೆಗೆದುಹಾಕಿದೆ.	दूसरी AI जाँच ने हर बात को आपके तथ्यों और कानून से मिलाकर पढ़ा, और जिसे वे साबित नहीं करते उसे हटा दिया।
+Use one only after you have checked it yourself.	ನೀವೇ ಪರಿಶೀಲಿಸಿದ ನಂತರ ಮಾತ್ರ ಇವುಗಳನ್ನು ಬಳಸಿ.	इनका उपयोग स्वयं जाँचने के बाद ही करें।
+Case read, no plan yet	ಪ್ರಕರಣ ಓದಲಾಗಿದೆ, ಯೋಜನೆ ಇನ್ನೂ ಇಲ್ಲ	मामला पढ़ा गया, योजना अभी नहीं
