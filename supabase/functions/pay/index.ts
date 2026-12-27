@@ -46,7 +46,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: HEAD });
   try {
     if (req.method !== "POST") throw new Stop("method", 405);
-    if (!ID || !SECRET) throw new Stop("nokey", 503);
+    // Test keys take pretend payments, which would open real accounts for nothing. So only live keys are used. "missing" names a secret, never its value.
+    if (!ID.startsWith("rzp_live_") || !SECRET) return say(503, { error: "nokey", missing: ID.startsWith("rzp_test_") ? "live key, this is a test key" : !ID ? "RAZORPAY_KEY_ID" : !SECRET ? "RAZORPAY_KEY_SECRET" : "RAZORPAY_KEY_ID does not start with rzp_live_" });
     const who = await person(req), b = await req.json().catch(() => null), me = await rpc("pay_open", { who });
     if (b?.step !== "start" && b?.step !== "check") throw new Stop("step");
     const { paid, open } = await check(who, me.links);
