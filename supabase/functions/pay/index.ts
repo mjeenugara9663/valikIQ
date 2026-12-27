@@ -1,0 +1,64 @@
+// Payments by Razorpay. Makes a payment link for the signed-in person, and later asks Razorpay itself whether that link was paid.
+// Nothing the browser says about a payment is trusted. The Razorpay keys are read from the project's secrets and are never sent out or logged.
+const env = (k: string, d = "") => Deno.env.get(k) || d;
+const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", SITE = env("SITE_ORIGIN", "https://vakiliq.vrisama.in"), API = "https://api.razorpay.com/v1";
+const ID = env("RAZORPAY_KEY_ID").trim(), SECRET = env("RAZORPAY_KEY_SECRET").trim();
+const PAISE = 79900, WHAT = "VakilIQ, 30 days"; // ₹799. The same price is written in src/account.js, pay.html and tools/build.py
+const HEAD = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
+const say = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: HEAD });
+class Stop extends Error { constructor(public code: string, public status = 400) { super(code); } }
+
+const rpc = async (fn: string, args: unknown) => {
+  const r = await fetch(`${DBURL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SERVICE, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Stop(j?.code === "P0001" ? j.message : "database", j?.code === "P0001" ? 403 : 502);
+  return j;
+};
+const person = async (req: Request) => {
+  const auth = req.headers.get("Authorization") || "";
+  if (!/^Bearer \S+$/.test(auth)) throw new Stop("signin", 401);
+  const r = await fetch(`${DBURL}/auth/v1/user`, { headers: { apikey: SERVICE, Authorization: auth } });
+  const u = r.ok ? await r.json() : null;
+  if (!u?.id || u.is_anonymous) throw new Stop("signin", 401);
+  return u.id as string;
+};
+const razor = async (path: string, body?: unknown) => {
+  const r = await fetch(API + path, { method: body ? "POST" : "GET", signal: AbortSignal.timeout(15_000), headers: { Authorization: "Basic " + btoa(`${ID}:${SECRET}`), "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) }).catch(() => { throw new Stop("razorpay", 502); });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) { console.error("Razorpay answered", r.status, j?.error?.code || "", String(j?.error?.description || "").slice(0, 200)); throw new Stop(r.status === 401 ? "paykey" : "razorpay", 502); }
+  return j;
+};
+type Link = { id: string; url: string; paise: number; fresh: boolean };
+// Asks Razorpay about each open link of this person. Returns true if one has been paid.
+async function check(who: string, links: Link[]) {
+  let paid = false; const open: Link[] = [];
+  for (const l of links) {
+    const p = await razor(`/payment_links/${l.id}`);
+    if (p.status === "paid" && p.currency === "INR" && p.amount === l.paise && p.amount_paid >= l.paise && p.notes?.user === who) {
+      const list = Array.isArray(p.payments) ? p.payments : p.payments ? [p.payments] : [];
+      await rpc("pay_done", { link: l.id, payment: String(list.find((x: Record<string, unknown>) => x?.status === "captured")?.payment_id || l.id) }); paid = true;
+    } else if (p.status === "expired" || p.status === "cancelled") await rpc("pay_closed", { link: l.id });
+    else open.push(l);
+  }
+  return { paid, open };
+}
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: HEAD });
+  try {
+    if (req.method !== "POST") throw new Stop("method", 405);
+    if (!ID || !SECRET) throw new Stop("nokey", 503);
+    const who = await person(req), b = await req.json().catch(() => null), me = await rpc("pay_open", { who });
+    if (b?.step !== "start" && b?.step !== "check") throw new Stop("step");
+    const { paid, open } = await check(who, me.links);
+    if (b.step === "check" || paid) return say(200, { paid });
+    const again = open.find((l) => l.fresh && l.paise === PAISE); if (again) return say(200, { url: again.url });
+    if (me.today >= 10) throw new Stop("tries", 429);
+    const p = await razor("/payment_links/", { amount: PAISE, currency: "INR", accept_partial: false, description: WHAT, expire_by: Math.floor(Date.now() / 1000) + 86_400, reference_id: crypto.randomUUID(), customer: { name: me.name || "Advocate", email: me.email }, notify: { sms: false, email: false }, reminder_enable: false, notes: { user: who, plan: WHAT }, callback_url: SITE + "/", callback_method: "get" });
+    if (!/^plink_/.test(p.id) || !/^https:\/\//.test(p.short_url)) throw new Stop("razorpay", 502);
+    await rpc("pay_new", { who, link: p.id, link_url: p.short_url, amount: PAISE });
+    return say(200, { url: p.short_url });
+  } catch (e) {
+    if (e instanceof Stop) return say(e.status, { error: e.code });
+    console.error("Pay failed", e instanceof Error ? e.message : ""); return say(500, { error: "razorpay" });
+  }
+});

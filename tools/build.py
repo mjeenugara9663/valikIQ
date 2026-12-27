@@ -48,7 +48,7 @@ if not OFF:
         global b
         assert a in b,a; b=b.replace(a,z)
     if acc:
-        one('AI, sign-up, payments and court connections are off.','AI drafting is on trial. Payments and court connections are off.')
+        one('AI, sign-up, payments and court connections are off.','AI drafting is on trial. Court connections are off.')
         one('<a href="#demo">Desk</a>','<a href="#/case-plan">Case plan</a><a href="#/case-study">Case study</a><a href="#/drafts">Drafts</a><a href="#/training">Training</a><a href="#demo">Desk</a>')
         one('<a href="#/library">Law library</a><a href="#/old-new">Old to new law</a><a href="#/offences">Arrest and bail</a><a href="#/forms">Court forms</a>','<a href="#/library">Law library</a><a href="#/karnataka">Karnataka</a><a href="#/old-new">Old to new law</a>')
         one('<a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>','<a class="lnk" href="#/case-plan">Plan a case, step by step</a> <a class="lnk" href="#/case-study">Prepare a case study</a> <a class="lnk" href="#/drafts">Draft a reply, plaint or application</a> <a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>')

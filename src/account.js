@@ -15,6 +15,15 @@ const planLeft = () => PLAN && PLAN.until ? Math.ceil((Date.parse(PLAN.until) - 
 const planOver = () => !!USER && !!PLAN && PLAN.state !== 'admin' && (PLAN.state === 'ended' || Date.parse(PLAN.until) <= Date.now() + CLOCK);
 /* Inside the phone apps no price and no link to pay is shown: Google and Apple have their own rules for payments. When unsure, treat it as an app. */
 const INAPP = (() => { let a = false; try { a = sessionStorage.getItem('vakiliq-app') === '1'; if (document.referrer.startsWith('android-app://')) { a = true; sessionStorage.setItem('vakiliq-app', '1'); } } catch (e) { } const u = navigator.userAgent; return a || /; wv\)/.test(u) || (/AppleWebKit/.test(u) && !/Safari\/|Chrome/.test(u)) || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; })();
+/* Razorpay. The pay function makes the payment page and asks Razorpay itself whether it was paid. Razorpay sends the person back here with its own words in the address, which are only a sign to go and ask. */
+const PAYURL = SITE.supabaseUrl + '/functions/v1/pay';
+let PAYSEEN = false, PAIDBACK = SB && /[?&]razorpay_payment_link_id=/.test(location.search); if (PAIDBACK) history.replaceState(null, '', location.pathname + '#/plan');
+const PAYWHY = { nokey: 'Payments are not open yet.', signin: 'Your sign-in has ended. Sign in again.', nobody: 'Confirm your email first, then try again.', tries: 'Too many tries today. Try again tomorrow.' };
+async function payCall(step) {
+  const { data } = await SB.auth.getSession(); if (!data.session) throw { say: PAYWHY.signin };
+  let r; try { r = await fetch(PAYURL, { method: 'POST', headers: { Authorization: 'Bearer ' + data.session.access_token, apikey: SITE.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ step }) }); } catch (e) { throw { say: 'We could not reach the payment service. Check your connection and try again.' }; }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw { say: PAYWHY[j.error] || 'The payment service is busy. Try again in a minute.' }; return j;
+}
 const daysTo = n => n === 1 ? '1 day' : n + ' days';
 const planLine = () => !PLAN || PLAN.state === 'admin' ? '' : planOver() ? 'Your free trial or paid days have ended.' : PLAN.state === 'trial' ? 'Your free trial ends in ' + daysTo(planLeft()) + '.' : 'Your paid days end in ' + daysTo(planLeft()) + '.';
 function showPlan() {
@@ -74,12 +83,20 @@ const AV = {
     });
   },
   plan: async () => {
-    if (!USER) return void (location.hash = '#/signin');
+    if (!USER) { setNext('#/plan'); return void (location.hash = '#/signin'); }
     LINKERR = ''; await loadPlan(); showPlan(); const over = planOver(), adm = !!PLAN && PLAN.state === 'admin';
-    const pay = INAPP ? (over ? '<p>This account does not have an active plan.</p>' : '') : '<div class="note"><p><strong>₹799 for 30 days</strong></p><p>Law library, case diary, clients and fees, and AI drafts. It does not renew by itself.</p><p><a class="btn" href="pay.html">Go to the payment page</a></p></div><p>Pay with the same email as this account:</p><p><strong translate="no">' + esc(USER.email) + '</strong></p>';
-    const late = '<p>If you have already paid, we open your account within 1 working day.</p><p><button class="btn small outline" id="again">Check again</button></p><h2>Your desk entries are safe</h2><p>You can download them at any time.</p><div class="actions"><button class="btn small outline" data-csv>Download my desk entries</button></div>';
-    authPage('Your plan', 'Your plan', adm ? 'You are an admin. Your account has no end date.' : planLine() || 'We could not check your plan. Reload the page.', (adm ? '' : pay + (over ? late : '')) + '<p><a class="lnk" href="#/account">Go to my account</a></p><p>Questions? Write to us.</p><p><a class="lnk" href="mailto:support@vrisama.in">support@vrisama.in</a></p>');
-    if ($('#again')) $('#again').onclick = async e => { const t = e.target; t.disabled = true; await loadPlan(); showPlan(); t.disabled = false; if (planOver() || !PLAN) said(t, 'Not open yet'); else location.hash = ''; };
+    const pay = INAPP ? (over ? '<p>This account does not have an active plan.</p>' : '') : '<div class="note"><p><strong>₹799 for 30 days</strong></p><p>Law library, case diary, clients and fees, and AI drafts. It does not renew by itself.</p><p><button class="btn" id="paynow">Pay ₹799</button></p><p>Pay by UPI, card or net banking on Razorpay’s page.</p></div><p>The payment opens this account:</p><p><strong translate="no">' + esc(USER.email) + '</strong></p><p><a class="lnk" href="refunds.html">Refunds</a></p>';
+    const back = PAIDBACK, late = '<p>If you have already paid, press Check again. If your account still does not open, write to us.</p><p><button class="btn small outline" id="again">Check again</button></p><h2>Your desk entries are safe</h2><p>You can download them at any time.</p><div class="actions"><button class="btn small outline" data-csv>Download my desk entries</button></div>';
+    authPage('Your plan', 'Your plan', adm ? 'You are an admin. Your account has no end date.' : planLine() || 'We could not check your plan. Reload the page.', (adm ? '' : '<p id="paymsg" role="status"></p>' + pay + (over || back ? late : '')) + '<p><a class="lnk" href="#/account">Go to my account</a></p><p>Questions? Write to us.</p><p><a class="lnk" href="mailto:support@vrisama.in">support@vrisama.in</a></p>');
+    if ($('#again')) $('#again').onclick = async e => { const t = e.target; t.disabled = true; const r = await payCall('check').catch(() => ({})); await loadPlan(); showPlan(); t.disabled = false; if (r.paid) return opened(); if (planOver() || !PLAN) said(t, 'Not open yet'); else location.hash = ''; };
+    if (adm) return;
+    const tell = t => { const m = $('#paymsg'); if (m) m.textContent = t; }, opened = async () => { PAIDBACK = false; PAYSEEN = true; await loadPlan(); await V.plan(); tell('Payment received. Your account is open.'); };
+    if ($('#paynow')) $('#paynow').onclick = async e => { const t = e.target; t.disabled = true; tell('Opening the payment page.'); try { const r = await payCall('start'); if (r.paid) return void await opened(); location.href = r.url; } catch (er) { t.disabled = false; tell(er.say || 'The payment service is busy. Try again in a minute.'); } };
+    if (back) { PAIDBACK = false; tell('Checking your payment with Razorpay.');
+      for (let i = 0; i < 4; i++) { const r = await payCall('check').catch(() => ({})); if (!location.hash.startsWith('#/plan')) { if (r.paid) { await loadPlan(); showPlan(); } return; } if (r.paid) return void await opened(); await new Promise(z => setTimeout(z, 3000)); }
+      tell('Razorpay has not confirmed the payment yet. Wait a few minutes, then press Check again.'); }
+    else if (PAYSEEN) PAYSEEN = false;
+    else { const r = await payCall('check').catch(() => ({})); if (r.paid && location.hash.startsWith('#/plan')) await opened(); }
   },
   forgot: async () => {
     authPage('Reset your password', 'Reset your password', 'Enter your email and we will send you a link.', '<form id="fo" class="aform">' + fld('Email', 'email', 'email', 'username', ' required') + '<button class="btn">Send the link</button>' + MSG + '</form><p><a class="lnk" href="#/signin">Back to sign in</a></p>');

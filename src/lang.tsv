@@ -1,7 +1,7 @@
 // English, Kannada, Hindi, with a tab between. # is a number (#2 is the second one), {} is filled in by the site, <a>…</a> is the first link or bold part.
 // The Kannada and Hindi were written by AI and read line by line by an AI reviewer for each language (tools/language-review.md). They still need a reading by lawyers who practise in those languages.
 Skip to content	ಮುಖ್ಯ ಭಾಗಕ್ಕೆ ಹೋಗಿ	मुख्य भाग पर जाएँ
-Preview. The law text and court pages are real and sourced. AI drafting is on trial. Payments and court connections are off. <a>Sources and limits</a>	ಇದು ಪೂರ್ವವೀಕ್ಷಣೆ. ಕಾನೂನಿನ ಪಠ್ಯ ಮತ್ತು ನ್ಯಾಯಾಲಯದ ಪುಟಗಳು ನೈಜವಾಗಿದ್ದು, ಮೂಲಸಹಿತ ಇವೆ. AI ಕರಡು ರಚನೆ ಪ್ರಾಯೋಗಿಕ ಹಂತದಲ್ಲಿದೆ. ಪಾವತಿ ಮತ್ತು ನ್ಯಾಯಾಲಯದ ಸಂಪರ್ಕ ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ. <a>ಮೂಲಗಳು ಮತ್ತು ಮಿತಿಗಳು</a>	यह पूर्वावलोकन है। कानून का पाठ और न्यायालय के पृष्ठ वास्तविक हैं और स्रोत सहित हैं। AI से मसौदा बनाना परीक्षण पर है। भुगतान और न्यायालय से जुड़ाव अभी चालू नहीं हैं। <a>स्रोत और सीमाएँ</a>
+Preview. The law text and court pages are real and sourced. AI drafting is on trial. Court connections are off. <a>Sources and limits</a>	ಇದು ಪೂರ್ವವೀಕ್ಷಣೆ. ಕಾನೂನಿನ ಪಠ್ಯ ಮತ್ತು ನ್ಯಾಯಾಲಯದ ಪುಟಗಳು ನೈಜವಾಗಿದ್ದು, ಮೂಲಸಹಿತ ಇವೆ. AI ಕರಡು ರಚನೆ ಪ್ರಾಯೋಗಿಕ ಹಂತದಲ್ಲಿದೆ. ನ್ಯಾಯಾಲಯದ ಸಂಪರ್ಕ ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ. <a>ಮೂಲಗಳು ಮತ್ತು ಮಿತಿಗಳು</a>	यह पूर्वावलोकन है। कानून का पाठ और न्यायालय के पृष्ठ वास्तविक हैं और स्रोत सहित हैं। AI से मसौदा बनाना परीक्षण पर है। न्यायालय से जुड़ाव अभी चालू नहीं है। <a>स्रोत और सीमाएँ</a>
 VakilIQ home	VakilIQ ಮುಖಪುಟ	VakilIQ मुखपृष्ठ
 Main	ಮುಖ್ಯ ಪಟ್ಟಿ	मुख्य सूची
 Karnataka	ಕರ್ನಾಟಕ	कर्नाटक
@@ -551,10 +551,18 @@ Free trial	ಉಚಿತ ಪ್ರಯೋಗ	निःशुल्क परीक
 These # days	ಈ # ದಿನಗಳು	ये # दिन
 ₹# for # days	#2 ದಿನಗಳಿಗೆ ₹#1	#2 दिनों के लिए ₹#1
 Law library, case diary, clients and fees, and AI drafts. It does not renew by itself.	ಕಾನೂನು ಗ್ರಂಥಾಲಯ, ಪ್ರಕರಣ ದಿನಚರಿ, ಕಕ್ಷಿದಾರರು, ಶುಲ್ಕ ಮತ್ತು AI ಕರಡುಗಳು. ಇದು ತಾನಾಗಿ ನವೀಕರಣವಾಗುವುದಿಲ್ಲ.	विधि पुस्तकालय, मामलों की डायरी, मुवक्किल, फ़ीस और AI मसौदे। इसका नवीनीकरण अपने आप नहीं होता।
-Go to the payment page	ಪಾವತಿ ಪುಟಕ್ಕೆ ಹೋಗಿ	भुगतान पृष्ठ पर जाएँ
-Pay with the same email as this account:	ಈ ಖಾತೆಯ ಇಮೇಲ್ ಬಳಸಿಯೇ ಪಾವತಿಸಿ:	इसी खाते के ईमेल से भुगतान करें:
+Pay ₹#	₹# ಪಾವತಿಸಿ	₹# का भुगतान करें
+Pay by UPI, card or net banking on Razorpay’s page.	Razorpay ಪುಟದಲ್ಲಿ UPI, ಕಾರ್ಡ್ ಅಥವಾ ನೆಟ್ ಬ್ಯಾಂಕಿಂಗ್ ಮೂಲಕ ಪಾವತಿಸಿ.	Razorpay के पृष्ठ पर UPI, कार्ड या नेट बैंकिंग से भुगतान करें।
+The payment opens this account:	ಈ ಪಾವತಿಯಿಂದ ತೆರೆಯುವ ಖಾತೆ:	इस भुगतान से यह खाता खुलेगा:
+Refunds	ಹಣ ಮರುಪಾವತಿ	धन वापसी
+If you have already paid, press Check again. If your account still does not open, write to us.	ನೀವು ಈಗಾಗಲೇ ಪಾವತಿಸಿದ್ದರೆ, ‘ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ’ ಒತ್ತಿ. ಆಗಲೂ ಖಾತೆ ತೆರೆಯದಿದ್ದರೆ, ನಮಗೆ ಬರೆಯಿರಿ.	यदि आप भुगतान कर चुके हैं, तो ‘फिर जाँचें’ दबाएँ। फिर भी खाता न खुले, तो हमें लिखें।
+Payment received. Your account is open.	ಪಾವತಿ ಬಂದಿದೆ. ನಿಮ್ಮ ಖಾತೆ ತೆರೆದಿದೆ.	भुगतान मिल गया। आपका खाता खुल गया है।
+Opening the payment page.	ಪಾವತಿ ಪುಟ ತೆರೆಯುತ್ತಿದೆ.	भुगतान पृष्ठ खुल रहा है।
+Checking your payment with Razorpay.	ನಿಮ್ಮ ಪಾವತಿಯನ್ನು Razorpay ಜೊತೆ ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇವೆ.	Razorpay से आपके भुगतान की जाँच हो रही है।
+Razorpay has not confirmed the payment yet. Wait a few minutes, then press Check again.	Razorpay ಇನ್ನೂ ಪಾವತಿಯನ್ನು ದೃಢಪಡಿಸಿಲ್ಲ. ಕೆಲವು ನಿಮಿಷ ಕಾಯ್ದು, ‘ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ’ ಒತ್ತಿ.	Razorpay ने अभी भुगतान की पुष्टि नहीं की है। कुछ मिनट रुककर ‘फिर जाँचें’ दबाएँ।
+The payment service is busy. Try again in a minute.	ಪಾವತಿ ಸೇವೆ ಕಾರ್ಯನಿರತವಾಗಿದೆ. ಒಂದು ನಿಮಿಷದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.	भुगतान सेवा व्यस्त है। एक मिनट बाद फिर कोशिश करें।
+We could not reach the payment service. Check your connection and try again.	ಪಾವತಿ ಸೇವೆಯನ್ನು ತಲುಪಲು ಆಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.	भुगतान सेवा से संपर्क नहीं हो सका। अपना इंटरनेट देखें और फिर कोशिश करें।
 This account does not have an active plan.	ಈ ಖಾತೆಗೆ ಸಕ್ರಿಯ ಯೋಜನೆ ಇಲ್ಲ.	इस खाते में कोई चालू प्लान नहीं है।
-If you have already paid, we open your account within # working day.	ನೀವು ಈಗಾಗಲೇ ಪಾವತಿಸಿದ್ದರೆ, # ಕೆಲಸದ ದಿನದೊಳಗೆ ನಿಮ್ಮ ಖಾತೆ ತೆರೆಯುತ್ತೇವೆ.	यदि आप भुगतान कर चुके हैं, तो हम # कार्य दिवस में आपका खाता खोल देंगे।
 Check again	ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ	फिर जाँचें
 Not open yet	ಇನ್ನೂ ತೆರೆದಿಲ್ಲ	अभी नहीं खुला
 Your desk entries are safe	ನಿಮ್ಮ ಡೆಸ್ಕ್ ನಮೂದುಗಳು ಸುರಕ್ಷಿತವಾಗಿವೆ	आपके डेस्क की प्रविष्टियाँ सुरक्षित हैं
