@@ -1,5 +1,5 @@
--- AI drafts are limited by the calendar month in India, not by the day. Each person gets 30 a month.
-alter table private.ai_settings add column person_month int not null default 30 check (person_month between 0 and 500);
+-- AI drafts are limited by the calendar month in India, not by the day. Each paying person gets 20.
+alter table private.ai_settings add column person_month int not null default 20 check (person_month between 0 and 500);
 
 create function private.india_month() returns timestamptz language sql stable set search_path = '' as $$
   select date_trunc('month', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata'

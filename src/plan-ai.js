@@ -46,7 +46,7 @@ async function plSubmit(kind, R, btn, m, build, first, done) {
   try { R.out = await plRun(kind, R, f, tag, first, (n, t) => { m.className = 'fmsg prog'; m.innerHTML = '<ol>' + ['Find the law', 'Prepare', 'Check'].map((x, i) => '<li class="' + (i + 1 < n ? 'ok' : i + 1 === n ? 'now' : '') + '">' + x + '</li>').join('') + '</ol><p>' + t + '…</p>'; }); REPBUSY = false; done(); }
   catch (x) { console.error(x); REPBUSY = false; btn.disabled = false; m.className = 'fmsg note warn'; m.textContent = x.say || AIWHY.busy; }
 }
-const plUsed = () => SB.rpc('ai_mine').then(r => { if (!r.error && $('#csu')) $('#csu').innerHTML = r.data.on ? r.data.used + ' of ' + r.data.limit + ' AI drafts used this month.' : AIWHY.off; });
+const plUsed = () => SB.rpc('ai_mine').then(r => { if (!r.error && $('#csu')) $('#csu').innerHTML = r.data.on ? aiUsed(r.data) : AIWHY.off; });
 /* ---------- cross-examination and argument ---------- */
 const NEWX = () => ({ kind: 'cross', side: AISIDES[0], date: '', state: 'Karnataka', text: '', wit: '', old: '', client: '', sender: '', adv: '', others: '', out: null }); let XR = NEWX();
 const XFIRST = ['E:142', 'E:143', 'E:146', 'E:148', 'E:149', 'E:151', 'E:152', 'E:155', 'E:157', 'E:158', 'E:104', 'E:63'].map(fref);
