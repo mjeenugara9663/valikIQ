@@ -73,7 +73,7 @@ if not OFF:
     w('app.js',app); shutil.copy('vendor/supabase.js',S+'/supabase.js')
     import hashlib; ver=hashlib.sha256(app.encode()+open(S+'/style.css','rb').read()).hexdigest()[:10]
     csp="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' "+st['supabaseUrl']+"; media-src 'self' blob: "+st['supabaseUrl']+"; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'"
-    w('index.html',f'''<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="{csp}">{meta}<link rel="canonical" href="{st['siteUrl']}/"><link rel="stylesheet" href="style.css?v={ver}"></head><body{' class="out"' if LOCK else ''}>
+    w('index.html',f'''<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="{csp}">{meta}<link rel="canonical" href="{st['siteUrl']}/"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v={ver}"></head><body{' class="out"' if LOCK else ''}>
 {b}
 <script src="supabase.js?v={ver}"></script><script src="app.js?v={ver}"></script></body></html>''')
     for f in os.listdir(S+'/data'):
