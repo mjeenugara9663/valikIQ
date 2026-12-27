@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Opens the app on an emulator, takes pictures, and fails if it does not start or if it crashes.
-# usage: phone.sh   (needs one running emulator, and out/app-debug.apk)
+# usage: phone.sh   (needs one running emulator, and out/app-test.apk)
 set -u
 mkdir -p shots; P=in.vrisama.vakiliq; SITE=https://vakiliq.vrisama.in; bad=0
 say() { echo "$*" | tee -a shots/result.txt; echo "::notice title=Phone test::$*"; } # shows on the run's summary page
@@ -11,7 +11,7 @@ adb shell dumpsys package com.android.chrome | grep -m1 versionName | { read -r 
 # Until the site's link file is live, tell this test browser to trust the site. A real phone checks the link file instead.
 adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-digital-asset-link-verification-for-url=\"$SITE\"' > /data/local/tmp/chrome-command-line"
 adb shell am set-debug-app --persistent com.android.chrome
-adb install -r out/app-debug.apk || { say "FAIL install"; exit 1; }
+adb install -r out/app-test.apk || { say "FAIL install"; exit 1; }
 adb logcat -c
 adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 0-splash 1; shot 1-start 14; say "start: $(top)"
