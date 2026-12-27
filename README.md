@@ -15,6 +15,9 @@ Visitors see a short landing page. Everything else needs a signed-in account.
 | `tools/build.py` | Builds the website, or one offline file with `--offline` |
 | `tools/unpack.py` | Unlocks `data/*.bin` so the site can be rebuilt |
 | `tools/build_data.py` | Packs the Open Laws India dataset |
+| `android/` | The Android app. It opens this website full screen (a Trusted Web Activity). `.github/workflows/android.yml` builds it and opens it on a test phone |
+| `.well-known/assetlinks.json` | Tells Android that the app and this website belong together. It must hold the fingerprint of every key that signs the app |
+| `offline.html`, `sw.js`, `manifest.webmanifest`, `icons/`, `delete-account.html` | The no-internet page, the app icons, and the public page Google Play links to for deleting an account |
 | `tools/official/` | The scripts that read the Gazette PDFs and section tables. Kept as a record of how it was done |
 
 ## Build it again

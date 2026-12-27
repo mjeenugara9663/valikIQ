@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.vrisama.vakiliq",
+      "sha256_cert_fingerprints": [
+        "44:FE:E2:8B:7F:55:C7:9D:70:74:5B:10:43:FC:56:5D:EF:76:97:20:1F:54:46:47:D1:78:21:A7:69:43:91:02"
+      ]
+    }
+  }
+]
