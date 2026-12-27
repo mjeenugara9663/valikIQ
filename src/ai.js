@@ -3,7 +3,7 @@
 const AIURL = SITE.supabaseUrl + '/functions/v1/ai-help', CUT = '2024-07-01';
 const AIWHY = {
   signin: 'Your sign-in has ended. Sign in again.', nobody: 'Confirm your email first, then try again.', short: 'Write a little more. Two or three facts are enough to start.', long: 'That is too long. Keep the facts under 8,000 characters.',
-  person_limit: 'You have used all your AI drafts for these 30 days. More open when you pay for the next 30 days.', trial_limit: 'You have used all the AI drafts in your free trial.', ended: 'Your free trial or paid days have ended.', tries_limit: 'Too many tries today. Try again tomorrow.', everyone_limit: 'Today’s limit for the whole site has been reached. More open at midnight.', off: 'AI is switched off at the moment.',
+  person_limit: 'You have used all your AI drafts for these 30 days. More open when you pay for the next 30 days.', trial_limit: 'You have used all your free AI drafts.', ended: 'Your free trial or paid days have ended.', tries_limit: 'Too many tries today. Try again tomorrow.', everyone_limit: 'Today’s limit for the whole site has been reached. More open at midnight.', off: 'AI is switched off at the moment.',
   credit: 'The AI account has run out of credit.', key: 'The AI account refused the request.', nokey: 'AI is not connected yet.', busy: 'The AI service is busy. Try again in a minute.', slow: 'The AI took too long. Try again.', unread: 'The AI’s answer came back incomplete. Try again.', expired: 'This took too long and has expired. Start again.'
 };
 async function aiCall(body) {
@@ -201,7 +201,7 @@ AV['case-study'] = async show => {
   if (AIBUSY) { msg.className = 'fmsg note'; msg.textContent = 'Your brief is still being prepared. It will open here when it is ready.'; } draw(); left().catch(() => { });
 };
 const AIST = { finding: 'Stopped while finding sections', found: 'Stopped before writing', writing: 'Stopped while writing', done: 'Written, second check not finished', checking: 'Written, second check not finished', checked: 'Finished', failed: 'Did not work, not counted' }, rs = n => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const aiUsed = d => d.used + ' of ' + d.limit + (d.state === 'trial' ? ' AI drafts used in your free trial.' : d.state === 'paid' ? ' AI drafts used in these 30 days.' : ' AI drafts used this month.');
+const aiUsed = d => d.used + ' of ' + d.limit + (d.state === 'trial' ? ' AI drafts used in your free trial.' : d.state === 'promo' ? ' AI drafts used in these free days.' : d.state === 'paid' ? ' AI drafts used in these 30 days.' : ' AI drafts used this month.');
 AV['ai-usage'] = async () => {
   page('AI usage', '<div class="wrap body adminw">' + aiTabs('ai-usage') + '<h1 tabindex="-1">AI usage</h1><p>How many case studies and replies have been made. What anyone typed is not kept, so it is not shown here.</p><div id="us"><p>Loading…</p></div></div>');
   const box = $('#us'), stat = l => '<div class="stats four">' + l.map(([a, b]) => '<div><small>' + a + '</small><b>' + b + '</b></div>').join('') + '</div>';
