@@ -3,7 +3,7 @@
 // What people type is not stored or logged here. Only the number of tokens and the cost are kept.
 const env = (k: string, d = "") => Deno.env.get(k) || d;
 const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", KEY = env("AICREDITS_API_KEY").trim(), API = env("AI_BASE_URL", "https://api.aicredits.in/v1"), SITE = env("SITE_ORIGIN", "https://vakiliq.vrisama.in");
-const FIND = env("AI_FIND_MODEL", "anthropic/claude-opus-5.5"), WRITE = env("AI_WRITE_MODEL", "anthropic/claude-opus-5.5");
+const FIND = env("AI_FIND_MODEL", "anthropic/claude-sonnet-5.6"), WRITE = env("AI_WRITE_MODEL", "anthropic/claude-sonnet-5.6");
 // Rupees for a million tokens in and out, as listed on aicredits.in in December 2026. They move with the dollar rate.
 const PRICE: Record<string, [number, number]> = { "anthropic/claude-haiku-5.5": [9.76, 48.8], "anthropic/claude-sonnet-5.6": [195.2, 976.02], "anthropic/claude-opus-5.5": [386.73, 1933.64], "anthropic/claude-opus-5.6": [390.41, 1952.05] };
 const HEAD = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };

@@ -1,5 +1,5 @@
--- AI drafts are limited by the calendar month in India, not by the day. Each person gets 10 a month.
-alter table private.ai_settings add column person_month int not null default 10 check (person_month between 0 and 500);
+-- AI drafts are limited by the calendar month in India, not by the day. Each person gets 30 a month.
+alter table private.ai_settings add column person_month int not null default 30 check (person_month between 0 and 500);
 
 create function private.india_month() returns timestamptz language sql stable set search_path = '' as $$
   select date_trunc('month', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata'
@@ -16,7 +16,7 @@ begin
   select count(*) filter (where status <> 'failed'), count(*) filter (where at >= private.india_day()) into mine, tries from private.ai_runs where user_id = who and at >= private.india_month();
   select count(*) filter (where status <> 'failed') into alln from private.ai_runs where at >= private.india_day();
   if mine >= s.person_month then raise exception 'person_limit' using errcode = 'P0001'; end if;
-  if tries >= 30 then raise exception 'tries_limit' using errcode = 'P0001'; end if; -- failed tries are not counted above, but cannot go on all day
+  if tries >= 60 then raise exception 'tries_limit' using errcode = 'P0001'; end if; -- failed tries are not counted above, but cannot go on all day
   if alln >= s.everyone_day then raise exception 'everyone_limit' using errcode = 'P0001'; end if;
   insert into private.ai_runs (user_id) values (who) returning id into r;
   return r;
