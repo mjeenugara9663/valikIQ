@@ -1,0 +1,70 @@
+import XCTest
+
+/// Walks through the app and takes the App Store pictures. The library pages come from the copy of the site that test/site.sh makes,
+/// because the live library needs an account. testLiveSite opens the real website.
+final class PhoneTests: XCTestCase {
+    let app = XCUIApplication()
+    override func setUp() { continueAfterFailure = false }
+    private func start(_ site: String?, _ more: [String] = []) {
+        app.launchArguments = (site.map { ["-site", $0] } ?? []) + more; app.launch()
+        addUIInterruptionMonitor(withDescription: "notifications") { a in let b = a.buttons["Allow"]; if b.exists { b.tap(); return true }; return false }
+    }
+    private func picture(_ name: String) { let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a) }
+    private func text(_ s: String) -> XCUIElement { app.webViews.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", s)).firstMatch }
+    private func wait(_ e: XCUIElement, _ what: String, _ t: TimeInterval = 40) { if !e.waitForExistence(timeout: t) { picture("FAIL " + what); XCTFail("Not shown: " + what) } }
+    private func tab(_ n: String) { app.tabBars.buttons[n].firstMatch.tap() }
+
+    private func add(_ name: String, _ court: String, _ no: String) {
+        app.buttons["Add a hearing"].tap()
+        let f = app.textFields["Case name"]; wait(f, "hearing form"); f.tap(); f.typeText(name)
+        app.textFields["Court"].tap(); app.textFields["Court"].typeText(court)
+        app.textFields["Case or CNR number"].tap(); app.textFields["Case or CNR number"].typeText(no)
+    }
+
+    func testLibraryHearingsAndCopies() {
+        start("http://localhost:8123/index.html")
+        wait(text("Often used"), "library"); picture("1-library")
+        XCTAssertFalse(app.webViews.buttons["Menu"].exists, "the website's own header should be hidden")
+        let q = app.webViews.searchFields.firstMatch; wait(q, "search box"); q.tap(); q.typeText("498A\n")
+        wait(text("Results for"), "search results"); sleep(2); picture("2-search")
+        let hit = app.webViews.links.containing(NSPredicate(format: "label CONTAINS[c] 'cruelty'")).firstMatch; wait(hit, "a result"); hit.tap()
+        wait(app.buttons["Back"], "back button"); sleep(3); picture("3-section")
+
+        app.buttons["Page options"].tap(); app.buttons["Save a copy to read offline"].tap()
+        wait(app.alerts.firstMatch, "saved message", 20); XCTAssertTrue(app.alerts.firstMatch.label.hasPrefix("Saved."), app.alerts.firstMatch.label); app.alerts.buttons["OK"].tap()
+
+        tab("Hearings"); wait(app.staticTexts["No coming hearings"], "empty hearings")
+        add("Sample v. Example", "City Civil Court, Bengaluru", "OS 101/2026"); picture("5-hearing-form")
+        app.buttons["Save"].tap(); sleep(2)
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]; if allow.waitForExistence(timeout: 8) { allow.tap() }
+        add("State v. Sample", "Magistrate Court, Mysuru", "CC 202/2026"); app.buttons["Save"].tap()
+        wait(app.staticTexts["State v. Sample"], "second hearing"); sleep(1); picture("4-hearings")
+        app.buttons["Bring in dates from my desk"].tap(); wait(app.alerts.firstMatch, "desk message")
+        XCTAssertEqual(app.alerts.firstMatch.label, "There are no new coming dates in your desk."); app.alerts.buttons["OK"].tap()
+
+        tab("More"); wait(app.buttons["My account"], "more"); picture("6-more")
+        app.buttons.containing(NSPredicate(format: "label CONTAINS 'Saved copies'")).firstMatch.tap()
+        let copy = app.buttons.containing(NSPredicate(format: "label CONTAINS 'cruelty'")).firstMatch; wait(copy, "saved copy"); copy.tap()
+        wait(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'The law may have changed'")).firstMatch, "copy"); sleep(2); picture("7-saved-copy")
+
+        tab("Library"); tab("Library"); wait(text("Often used"), "library again")
+        app.terminate(); start("http://localhost:8123/index.html"); tab("Hearings"); wait(app.staticTexts["State v. Sample"], "hearing kept after closing")
+    }
+
+    func testQuestionBeforeAI() {
+        start("http://localhost:8123/index.html"); wait(text("Often used"), "library")
+        tab("More"); let c = app.buttons["Case study"].firstMatch; wait(c, "case study"); c.tap()
+        wait(app.alerts["Send your words to an AI service?"], "AI question"); picture("8-ai-question")
+        app.alerts.buttons["Don’t allow"].tap(); wait(text("Often used"), "back on the library after saying no")
+    }
+
+    func testNoInternet() {
+        start("http://localhost:9/index.html"); wait(app.staticTexts["No internet"], "offline screen"); picture("9-offline")
+    }
+
+    func testLiveSite() {
+        start(nil); wait(text("Sign in to open the law library"), "live sign-in"); picture("10-live-signin")
+        tab("More"); let p = app.buttons["Privacy"].firstMatch; if !p.isHittable { app.swipeUp() }; p.tap(); wait(text("What we keep"), "live privacy page"); picture("11-live-privacy")
+        tab("More"); app.swipeDown(); app.buttons["Training"].firstMatch.tap(); wait(text("Sign in"), "training asks to sign in")
+    }
+}

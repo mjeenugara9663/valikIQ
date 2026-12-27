@@ -1,0 +1,427 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		667345E2185582F4234176E1 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595;
+			proxyType = 1;
+			remoteGlobalIDString = 823A00A0F418AFE826068773;
+			remoteInfo = VakilIQ;
+		};
+		DBE207482CCF8FBAB67E5BF5 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595;
+			proxyType = 1;
+			remoteGlobalIDString = 823A00A0F418AFE826068773;
+			remoteInfo = VakilIQ;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		62E2DCC7298599C0DB8FB701 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = VakilIQ.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A8A13C3845F28F2EF49E6C61 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = VakilIQTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		C92E892AE0C7ADC6D2C0C979 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = VakilIQUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		707A1B8AA6F495C9BF6658C2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		762148E8341A1392ABC83F97 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VakilIQ;
+			sourceTree = "<group>";
+		};
+		B52CB86FAC9F6D989284F061 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VakilIQTests;
+			sourceTree = "<group>";
+		};
+		DB5E6D76A45C6D896A456207 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VakilIQUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4892866ACEF018A7BD986831 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		010FD8BA0C60E25ECD5AAD9A = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		83E56974393F4D42328A7940 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		F82C06BF29B68F0EB5A72E1D = {
+			isa = PBXGroup;
+			children = (
+				62E2DCC7298599C0DB8FB701,
+				A8A13C3845F28F2EF49E6C61,
+				C92E892AE0C7ADC6D2C0C979,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FAD58DE7366495DB4650CFEF = {
+			isa = PBXGroup;
+			children = (
+				707A1B8AA6F495C9BF6658C2,
+				762148E8341A1392ABC83F97,
+				B52CB86FAC9F6D989284F061,
+				DB5E6D76A45C6D896A456207,
+				F82C06BF29B68F0EB5A72E1D,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		823A00A0F418AFE826068773 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1F4B61ADF18C328C586CEDF1;
+			buildPhases = (
+				094074A2852DA4A22E50406F,
+				4892866ACEF018A7BD986831,
+				123885465A6D65827815E345,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				762148E8341A1392ABC83F97,
+			);
+			name = VakilIQ;
+			productName = VakilIQ;
+			productReference = 62E2DCC7298599C0DB8FB701;
+			productType = "com.apple.product-type.application";
+		};
+		95D04A08FF0F23A475E76793 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 62F0177BE30D4B5A8D846E8F;
+			buildPhases = (
+				48A8E8AD086FE5DF65D42F0A,
+				010FD8BA0C60E25ECD5AAD9A,
+				7A1F0C8D8F9370AA5226DB9F,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				20FC5C2A184C07D5382AA9E7,
+			);
+			fileSystemSynchronizedGroups = (
+				B52CB86FAC9F6D989284F061,
+			);
+			name = VakilIQTests;
+			productName = VakilIQTests;
+			productReference = A8A13C3845F28F2EF49E6C61;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		49A92DDCCA195AFA66B1ECA8 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AD3898E53C72C21CD07ED7BF;
+			buildPhases = (
+				8955C0FB6CAD7517BA8A98B1,
+				83E56974393F4D42328A7940,
+				4EAD18921AD178D5D24F7D1D,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C26A8B059847FDE80E5C8D0E,
+			);
+			fileSystemSynchronizedGroups = (
+				DB5E6D76A45C6D896A456207,
+			);
+			name = VakilIQUITests;
+			productName = VakilIQUITests;
+			productReference = C92E892AE0C7ADC6D2C0C979;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2600;
+			};
+			buildConfigurationList = 2CA666E9AB7FD185F98B8152;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = FAD58DE7366495DB4650CFEF;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F82C06BF29B68F0EB5A72E1D;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				823A00A0F418AFE826068773,
+				95D04A08FF0F23A475E76793,
+				49A92DDCCA195AFA66B1ECA8,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		123885465A6D65827815E345 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A1F0C8D8F9370AA5226DB9F = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4EAD18921AD178D5D24F7D1D = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		094074A2852DA4A22E50406F = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		48A8E8AD086FE5DF65D42F0A = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8955C0FB6CAD7517BA8A98B1 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		20FC5C2A184C07D5382AA9E7 = {
+			isa = PBXTargetDependency;
+			target = 823A00A0F418AFE826068773;
+			targetProxy = 667345E2185582F4234176E1;
+		};
+		C26A8B059847FDE80E5C8D0E = {
+			isa = PBXTargetDependency;
+			target = 823A00A0F418AFE826068773;
+			targetProxy = DBE207482CCF8FBAB67E5BF5;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		AF35ABE220BCBBA74A4F3DC9 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = in.vrisama.vakiliq;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		EA09BDF6A39812A1C14FE095 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = in.vrisama.vakiliq;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		3AD3B89C0214C5260844AC56 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = in.vrisama.vakiliq.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VakilIQ.app/VakilIQ";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		C7DC309B42E3D7AB7BBEF658 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = in.vrisama.vakiliq.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VakilIQ.app/VakilIQ";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		BC98CB4C38589668BE523CDF = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = in.vrisama.vakiliq.uitests;
+				TEST_TARGET_NAME = VakilIQ;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		5AC868BCB709C8E24E69B614 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = in.vrisama.vakiliq.uitests;
+				TEST_TARGET_NAME = VakilIQ;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		F76F2F5070883F96D43CA7E8 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4E275D5B35DE93CBAFEFB34F = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1F4B61ADF18C328C586CEDF1 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AF35ABE220BCBBA74A4F3DC9,
+				EA09BDF6A39812A1C14FE095,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		62F0177BE30D4B5A8D846E8F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3AD3B89C0214C5260844AC56,
+				C7DC309B42E3D7AB7BBEF658,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AD3898E53C72C21CD07ED7BF = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC98CB4C38589668BE523CDF,
+				5AC868BCB709C8E24E69B614,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		2CA666E9AB7FD185F98B8152 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F76F2F5070883F96D43CA7E8,
+				4E275D5B35DE93CBAFEFB34F,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595;
+}

@@ -1,0 +1,62 @@
+name: iPhone app
+# Tests the app in ios/ on an iPhone simulator. A tag such as ios-v1.0.0 also sends it to App Store Connect (TestFlight),
+# once the repository has the variable APPLE_TEAM_ID and the secrets ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8.
+on:
+  push:
+    branches: [ios-app]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+    tags: ['ios-v*']
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref_type == 'branch'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: |
+          xcodebuild -version; xcrun simctl list devicetypes | grep iPhone | tail -12
+          bash ios/test/site.sh "$RUNNER_TEMP/site"
+          (cd "$RUNNER_TEMP/site" && nohup python3 -m http.server 8123 >/dev/null 2>&1 &)
+          # only the test build may open a page from this computer
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' ios/Info.plist
+      - working-directory: ios
+        run: |
+          set -o pipefail
+          T=$(xcrun simctl list devicetypes | grep -oE 'iPhone 1[67] Pro Max' | sort | tail -1); echo "Simulator: $T"
+          ID=$(xcrun simctl create Phone "$T"); xcrun simctl boot $ID; xcrun simctl bootstatus $ID
+          xcrun simctl status_bar $ID override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcodebuild test -project VakilIQ.xcodeproj -scheme VakilIQ -destination "id=$ID" -parallel-testing-enabled NO -resultBundlePath ../out/r.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out.log | grep -E "error:|warning:|Test Case|\*\* " || { tail -40 ../out.log; exit 1; }
+      - if: always()
+        run: |
+          mkdir -p shots; cp out.log shots/ || true
+          xcrun xcresulttool export attachments --path out/r.xcresult --output-path shots || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: phone, path: shots }
+  archive:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env: { TEAM: "${{ vars.APPLE_TEAM_ID }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: ios
+        run: |
+          set -o pipefail
+          V=(); [[ "$GITHUB_REF_TYPE" = tag ]] && V=(MARKETING_VERSION="${GITHUB_REF_NAME#ios-v}")
+          xcodebuild archive -project VakilIQ.xcodeproj -scheme VakilIQ -destination generic/platform=iOS -archivePath ../a.xcarchive CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER "${V[@]}" | grep -E "error:|warning:|\*\* "
+          A=../a.xcarchive/Products/Applications/VakilIQ.app; plutil -p $A/Info.plist; ls $A; du -sh $A
+      # Apple's cloud signing signs the archive here, so no certificate is kept anywhere
+      - if: github.ref_type == 'tag'
+        env: { KEY: "${{ secrets.ASC_KEY_P8 }}", KID: "${{ secrets.ASC_KEY_ID }}", ISS: "${{ secrets.ASC_ISSUER_ID }}" }
+        run: |
+          [ -n "$KEY" ] && [ -n "$KID" ] && [ -n "$ISS" ] && [ -n "$TEAM" ] || { echo "::error::Add APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 first"; exit 1; }
+          umask 077; printf '%s\n' "$KEY" > "$RUNNER_TEMP/k.p8"
+          cat > "$RUNNER_TEMP/x.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$TEAM</string><key>signingStyle</key><string>automatic</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath a.xcarchive -exportOptionsPlist "$RUNNER_TEMP/x.plist" -exportPath out -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/k.p8" -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/k.p8"
