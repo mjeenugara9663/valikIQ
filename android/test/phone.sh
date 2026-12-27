@@ -23,7 +23,7 @@ adb shell input keyevent KEYCODE_BACK; shot 3-back 4; say "back: $(top)"
 adb shell am force-stop com.android.chrome; adb shell am force-stop $P; adb shell svc wifi disable; adb shell svc data disable; sleep 4
 adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; shot 4-offline 10; say "offline: $(top)"
 adb logcat -d > shots/logcat.txt
-crash=$(grep -A14 "FATAL EXCEPTION" shots/logcat.txt | grep -A14 "Process: $P" | cut -c1-200 | head -8 | tr '\n' '|')
+crash=$(grep -A60 "FATAL EXCEPTION" shots/logcat.txt | grep -A60 "Process: $P" | grep -E "Process:|Exception|Error|Caused by" | cut -c1-400 | head -8 | tr '\n' '|')
 [ -n "$crash" ] && { say "FAIL the app crashed: $crash"; bad=1; }
 # the site runs in Chrome's activity inside this app's own task, so look for the app's name on the task that is on screen
 grep -q "^start: .*\(CustomTab\|TrustedWeb\|$P\)" shots/result.txt || { say "FAIL the site did not open in the app"; bad=1; }
