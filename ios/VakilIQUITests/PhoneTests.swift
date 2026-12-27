@@ -44,7 +44,7 @@ final class PhoneTests: XCTestCase {
 
         tab("More"); wait(app.buttons["My account"], "more"); picture("6-more")
         app.buttons.containing(NSPredicate(format: "label CONTAINS 'Saved copies'")).firstMatch.tap()
-        let copy = app.buttons.containing(NSPredicate(format: "label CONTAINS 'cruelty'")).firstMatch; wait(copy, "saved copy"); copy.tap()
+        let copy = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Bharatiya'")).firstMatch; wait(copy, "saved copy"); copy.tap()
         wait(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'The law may have changed'")).firstMatch, "copy"); sleep(2); picture("7-saved-copy")
 
         tab("Library"); tab("Library"); wait(text("Often used"), "library again")
@@ -59,7 +59,7 @@ final class PhoneTests: XCTestCase {
     }
 
     func testNoInternet() {
-        start("http://localhost:9/index.html"); wait(app.staticTexts["No internet"], "offline screen"); picture("9-offline")
+        start("http://localhost:8199/index.html"); wait(app.staticTexts["No internet"], "offline screen"); picture("9-offline")
     }
 
     func testLiveSite() {

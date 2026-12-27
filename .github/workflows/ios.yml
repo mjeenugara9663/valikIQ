@@ -33,6 +33,13 @@ jobs:
         run: |
           mkdir -p shots; cp out.log shots/ || true
           xcrun xcresulttool export attachments --path out/r.xcresult --output-path shots || true
+          # the pictures, in the log as text too
+          python3 - <<'P' || true
+          import base64, json
+          for t in json.load(open('shots/manifest.json')):
+              for a in t['attachments']:
+                  if a['exportedFileName'].endswith('.png'): print('PIC', a['suggestedHumanReadableName'].split('_')[0].replace(' ', '-'), base64.b64encode(open('shots/' + a['exportedFileName'], 'rb').read()).decode())
+          P
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: phone, path: shots }

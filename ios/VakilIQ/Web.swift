@@ -191,7 +191,8 @@ extension Web: WKNavigationDelegate {
     func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { failed(e) }
     private func failed(_ e: Error) {
         let c = e as NSError
-        if c.domain == NSURLErrorDomain && c.code != NSURLErrorCancelled { offline = true }
+        // a cancelled load, and a load that became a download or left the app, are not failures
+        if !(c.domain == NSURLErrorDomain && c.code == NSURLErrorCancelled) && !(c.domain == "WebKitErrorDomain" && c.code == 102) { offline = true }
         sync()
     }
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
@@ -213,7 +214,7 @@ extension Web: WKUIDelegate {
         if let u = a.request.url, u.scheme != "about" { Self.openOutside(u) }
         return nil
     }
-    func webView(_ w: WKWebView, requestMediaCapturePermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, type: WKMediaCaptureType) async -> WKPermissionDecision {
+    func webView(_ w: WKWebView, decideMediaCapturePermissionsFor o: WKSecurityOrigin, initiatedBy f: WKFrameInfo, type: WKMediaCaptureType) async -> WKPermissionDecision {
         f.isMainFrame && o.host == Self.site.host ? .grant : .deny // iOS itself still asks the person first
     }
     private func dialog(_ m: String, _ buttons: [(String, UIAlertAction.Style, () -> Void)]) {
