@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="judgments" android:enabled="true" android:icon="@drawable/ic_shortcut" android:shortcutShortLabel="@string/s_judgments">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="in.vrisama.vakiliq" android:targetClass="in.vrisama.vakiliq.LauncherActivity" android:data="https://vakiliq.vrisama.in/#/judgments" />
+    </shortcut>
+    <shortcut android:shortcutId="oldnew" android:enabled="true" android:icon="@drawable/ic_shortcut" android:shortcutShortLabel="@string/s_oldnew">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="in.vrisama.vakiliq" android:targetClass="in.vrisama.vakiliq.LauncherActivity" android:data="https://vakiliq.vrisama.in/#/old-new" />
+    </shortcut>
+    <shortcut android:shortcutId="drafts" android:enabled="true" android:icon="@drawable/ic_shortcut" android:shortcutShortLabel="@string/s_drafts">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="in.vrisama.vakiliq" android:targetClass="in.vrisama.vakiliq.LauncherActivity" android:data="https://vakiliq.vrisama.in/#/drafts" />
+    </shortcut>
+    <shortcut android:shortcutId="library" android:enabled="true" android:icon="@drawable/ic_shortcut" android:shortcutShortLabel="@string/s_library">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="in.vrisama.vakiliq" android:targetClass="in.vrisama.vakiliq.LauncherActivity" android:data="https://vakiliq.vrisama.in/#/library" />
+    </shortcut>
+</shortcuts>

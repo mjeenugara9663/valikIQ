@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">VakilIQ</string>
+    <string name="host" translatable="false">vakiliq.vrisama.in</string>
+    <string name="launch_url" translatable="false">https://vakiliq.vrisama.in/</string>
+    <string name="file_provider" translatable="false">in.vrisama.vakiliq.fileprovider</string>
+    <!-- says that this app and the site belong together. The site says the same in /.well-known/assetlinks.json -->
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://vakiliq.vrisama.in\"}}]</string>
+    <string name="s_library">Law library</string>
+    <string name="s_judgments">Judgments</string>
+    <string name="s_oldnew">Old to new law</string>
+    <string name="s_drafts">Drafts</string>
+</resources>
