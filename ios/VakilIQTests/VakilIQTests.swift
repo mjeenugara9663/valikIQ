@@ -25,10 +25,10 @@ import XCTest
         XCTAssertEqual(p.count, 60); XCTAssertEqual(p.first?.at, at(1, 18)); XCTAssertEqual(p, p.sorted { $0.at < $1.at })
     }
     func testDeskDatesAreNotAddedTwiceAndAreKept() {
-        let f = temp(), s = Hearings(file: f)
+        let f = temp(), s = Hearings(file: f, reminds: false)
         let d = [Web.DeskDate(name: "X v. Y", next: "2099-01-05", court: "City Civil Court", no: "OS 1/2026"), Web.DeskDate(name: "Old", next: "2020-01-05", court: nil, no: nil), Web.DeskDate(name: "Bad", next: "soon", court: nil, no: nil)]
         XCTAssertEqual(s.bring(d), 1); XCTAssertEqual(s.bring(d), 0)
-        XCTAssertEqual(Hearings(file: f).next.map(\.court), ["City Civil Court"])
+        XCTAssertEqual(Hearings(file: f, reminds: false).next.map(\.court), ["City Civil Court"])
         XCTAssertFalse(s.failed)
     }
     func testSavedCopies() throws {

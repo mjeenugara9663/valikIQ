@@ -23,8 +23,9 @@ struct Hearing: Codable, Identifiable, Equatable {
     @Published private(set) var list: [Hearing] = []
     @Published var failed = false
     private let file: URL
-    init(file: URL = URL.applicationSupportDirectory.appendingPathComponent("hearings.json")) {
-        self.file = file
+    private let reminds: Bool
+    init(file: URL = URL.applicationSupportDirectory.appendingPathComponent("hearings.json"), reminds: Bool = true) {
+        self.file = file; self.reminds = reminds
         if let d = try? Data(contentsOf: file), let l = try? JSONDecoder().decode([Hearing].self, from: d) { list = l }
     }
     var next: [Hearing] { list.filter { !$0.isPast }.sorted { $0.date < $1.date } }
@@ -52,7 +53,7 @@ struct Hearing: Codable, Identifiable, Equatable {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(list).write(to: file, options: [.atomic, .completeFileProtection]); failed = false
         } catch { failed = true }
-        Task { await Reminders.refresh(list) }
+        if reminds { Task { await Reminders.refresh(list) } }
     }
 }
 
@@ -139,7 +140,8 @@ struct HearingsView: View {
                     if !s.isEmpty { Text(s).font(.subheadline).foregroundStyle(.secondary) }
                 }
             }
-        }.accessibilityElement(children: .combine)
+            .contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityElement(children: .combine)
     }
     private func bring() {
         Task {

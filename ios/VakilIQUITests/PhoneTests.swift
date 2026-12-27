@@ -6,7 +6,7 @@ final class PhoneTests: XCTestCase {
     let app = XCUIApplication()
     override func setUp() { continueAfterFailure = false }
     private func start(_ site: String?, _ more: [String] = []) {
-        app.launchArguments = (site.map { ["-site", $0] } ?? []) + more; app.launch()
+        app.launchArguments = (site.map { ["-site", $0] } ?? []) + ["-AppleLanguages", "(en-IN)", "-AppleLocale", "en_IN"] + more; app.launch()
         addUIInterruptionMonitor(withDescription: "notifications") { a in let b = a.buttons["Allow"]; if b.exists { b.tap(); return true }; return false }
     }
     private func picture(_ name: String) { let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a) }
@@ -37,18 +37,19 @@ final class PhoneTests: XCTestCase {
         add("Sample v. Example", "City Civil Court, Bengaluru", "OS 101/2026"); picture("5-hearing-form")
         app.buttons["Save"].tap(); sleep(2)
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]; if allow.waitForExistence(timeout: 8) { allow.tap() }
-        add("State v. Sample", "Magistrate Court, Mysuru", "CC 202/2026"); app.buttons["Save"].tap()
-        wait(app.staticTexts["State v. Sample"], "second hearing"); sleep(1); picture("4-hearings")
-        app.buttons["Bring in dates from my desk"].tap(); wait(app.alerts.firstMatch, "desk message")
-        XCTAssertEqual(app.alerts.firstMatch.label, "There are no new coming dates in your desk."); app.alerts.buttons["OK"].tap()
+        for said in ["2 dates added.", "There are no new coming dates in your desk."] { // the second time, nothing is added twice
+            app.buttons["Bring in dates from my desk"].tap(); wait(app.alerts.firstMatch, "desk message")
+            XCTAssertEqual(app.alerts.firstMatch.label, said); app.alerts.buttons["OK"].tap()
+        }
+        wait(app.buttons.containing(NSPredicate(format: "label CONTAINS 'State v. Sample'")).firstMatch, "a hearing from the desk"); sleep(1); picture("4-hearings")
 
         tab("More"); wait(app.buttons["My account"], "more"); picture("6-more")
         app.buttons.containing(NSPredicate(format: "label CONTAINS 'Saved copies'")).firstMatch.tap()
-        let copy = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Bharatiya'")).firstMatch; wait(copy, "saved copy"); copy.tap()
+        let copy = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Section 498A'")).firstMatch; wait(copy, "saved copy"); copy.tap()
         wait(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'The law may have changed'")).firstMatch, "copy"); sleep(2); picture("7-saved-copy")
 
         tab("Library"); tab("Library"); wait(text("Often used"), "library again")
-        app.terminate(); start("http://localhost:8123/index.html"); tab("Hearings"); wait(app.staticTexts["State v. Sample"], "hearing kept after closing")
+        app.terminate(); start("http://localhost:8123/index.html"); tab("Hearings"); wait(app.buttons.containing(NSPredicate(format: "label CONTAINS 'State v. Sample'")).firstMatch, "hearing kept after closing")
     }
 
     func testQuestionBeforeAI() {
@@ -63,8 +64,8 @@ final class PhoneTests: XCTestCase {
     }
 
     func testLiveSite() {
-        start(nil); wait(text("Sign in to open the law library"), "live sign-in"); picture("10-live-signin")
-        tab("More"); let p = app.buttons["Privacy"].firstMatch; if !p.isHittable { app.swipeUp() }; p.tap(); wait(text("What we keep"), "live privacy page"); picture("11-live-privacy")
+        start(nil); wait(text("Sign in to open the law library"), "live sign-in", 120); picture("10-live-signin")
+        tab("More"); let p = app.buttons["Privacy"].firstMatch; if !p.isHittable { app.swipeUp() }; p.tap(); wait(text("What we keep"), "live privacy page", 90); picture("11-live-privacy")
         tab("More"); app.swipeDown(); app.buttons["Training"].firstMatch.tap(); wait(text("Sign in"), "training asks to sign in")
     }
 }

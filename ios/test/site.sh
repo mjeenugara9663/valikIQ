@@ -9,6 +9,8 @@ python3 - "$1" <<'P'
 import re, sys, zlib, pathlib
 d = pathlib.Path(sys.argv[1]); a = d / 'app.js'
 s, n = re.subn(r'(?m)^const SITE = .*$', 'const SITE = {"supabaseUrl":"","supabaseKey":"","lock":false,"v":"test","lv":"test"};', a.read_text('utf-8')); assert n == 1
-a.write_text(s, 'utf-8')
+# two made-up matters in the desk, with coming dates
+seed = '''localStorage.setItem('vakiliq-desk', JSON.stringify({ matters: [[4, 'State v. Sample', 'Magistrate Court, Mysuru', 'CC 202/2026'], [11, 'Model Traders v. Specimen', 'Commercial Court, Bengaluru', 'COM OS 303/2026']].map(([d, name, court, no]) => ({ name, court, no, next: new Date(Date.now() + d * 864e5).toISOString().slice(0, 10) })) }));\n'''
+a.write_text(seed + s, 'utf-8')
 (d / 'data/official.bin').write_bytes(zlib.compress(b'{"c":{},"s":[],"f":[],"n":[],"o":[],"m":[],"cert":{}}'))
 P
