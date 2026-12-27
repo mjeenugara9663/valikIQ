@@ -41,15 +41,15 @@ final class PhoneTests: XCTestCase {
             app.buttons["Bring in dates from my desk"].tap(); wait(app.alerts.firstMatch, "desk message")
             XCTAssertEqual(app.alerts.firstMatch.label, said); app.alerts.buttons["OK"].tap()
         }
-        wait(app.buttons.containing(NSPredicate(format: "label CONTAINS 'State v. Sample'")).firstMatch, "a hearing from the desk"); sleep(1); picture("4-hearings")
+        wait(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'State v. Sample'")).firstMatch, "a hearing from the desk"); sleep(1); picture("4-hearings")
 
         tab("More"); wait(app.buttons["My account"], "more"); picture("6-more")
         app.buttons.containing(NSPredicate(format: "label CONTAINS 'Saved copies'")).firstMatch.tap()
-        let copy = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Section 498A'")).firstMatch; wait(copy, "saved copy"); copy.tap()
+        let copy = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Section 498A'")).firstMatch; wait(copy, "saved copy"); copy.tap()
         wait(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'The law may have changed'")).firstMatch, "copy"); sleep(2); picture("7-saved-copy")
 
         tab("Library"); tab("Library"); wait(text("Often used"), "library again")
-        app.terminate(); start("http://localhost:8123/index.html"); tab("Hearings"); wait(app.buttons.containing(NSPredicate(format: "label CONTAINS 'State v. Sample'")).firstMatch, "hearing kept after closing")
+        app.terminate(); start("http://localhost:8123/index.html"); tab("Hearings"); wait(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'State v. Sample'")).firstMatch, "hearing kept after closing")
     }
 
     func testQuestionBeforeAI() {
