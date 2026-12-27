@@ -4,7 +4,7 @@ const env = (k: string, d = "") => Deno.env.get(k) || d;
 const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", SITE = env("SITE_ORIGIN", "https://vakiliq.vrisama.in"), API = "https://api.razorpay.com/v1";
 const ID = env("RAZORPAY_KEY_ID").trim(), SECRET = env("RAZORPAY_KEY_SECRET").trim();
 const PAISE = 79900, WHAT = "VakilIQ, 30 days"; // ₹799. The same price is written in src/account.js, pay.html and tools/build.py
-const HEAD = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
+const HEAD = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
 const say = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: HEAD });
 class Stop extends Error { constructor(public code: string, public status = 400) { super(code); } }
 
@@ -42,12 +42,25 @@ async function check(who: string, links: Link[]) {
   }
   return { paid, open };
 }
+// Test keys take pretend payments, which would open real accounts for nothing. So only live keys are used. This names a missing secret, never its value.
+function missing() {
+  const why = ID.startsWith("rzp_test_") ? "live key, this is a test key" : !ID ? "RAZORPAY_KEY_ID" : !SECRET ? "RAZORPAY_KEY_SECRET" : !ID.startsWith("rzp_live_") ? "RAZORPAY_KEY_ID does not start with rzp_live_" : "";
+  if (why) console.error("Razorpay keys:", why, "Names saved:", Object.keys(Deno.env.toObject()).filter((k) => /r[az]+o?r?p/i.test(k)).map((k) => JSON.stringify(k.slice(0, 22))).join(" ") || "none like it");
+  return why;
+}
+// Asks Razorpay whether it accepts the keys, at most once in a minute. Reads nothing about any payment.
+let seen = { at: 0, why: "" };
+async function ready() {
+  const none = missing(); if (none) return none;
+  if (Date.now() - seen.at > 60_000) seen = { at: Date.now(), why: await razor("/payments?count=1").then(() => "", (e) => e instanceof Stop ? e.code : "razorpay") };
+  return seen.why;
+}
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: HEAD });
   try {
+    if (req.method === "GET") { const why = await ready(); return say(200, { ready: !why, why }); }
     if (req.method !== "POST") throw new Stop("method", 405);
-    // Test keys take pretend payments, which would open real accounts for nothing. So only live keys are used. "missing" names a secret, never its value.
-    if (!ID.startsWith("rzp_live_") || !SECRET) return say(503, { error: "nokey", missing: ID.startsWith("rzp_test_") ? "live key, this is a test key" : !ID ? "RAZORPAY_KEY_ID" : !SECRET ? "RAZORPAY_KEY_SECRET" : "RAZORPAY_KEY_ID does not start with rzp_live_" });
+    const none = missing(); if (none) return say(503, { error: "nokey", missing: none });
     const who = await person(req), b = await req.json().catch(() => null), me = await rpc("pay_open", { who });
     if (b?.step !== "start" && b?.step !== "check") throw new Stop("step");
     const { paid, open } = await check(who, me.links);
