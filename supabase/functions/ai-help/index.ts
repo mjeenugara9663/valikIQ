@@ -3,7 +3,8 @@
 // What people type is not stored or logged here. Only the number of tokens and the cost are kept.
 const env = (k: string, d = "") => Deno.env.get(k) || d;
 const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", KEY = env("AICREDITS_API_KEY").trim(), API = env("AI_BASE_URL", "https://api.aicredits.in/v1"), SITE = env("SITE_ORIGIN", "https://vakiliq.vrisama.in");
-const FIND = env("AI_FIND_MODEL", "anthropic/claude-sonnet-5.6"), WRITE = env("AI_WRITE_MODEL", "anthropic/claude-sonnet-5.6"), PLAN = env("AI_PLAN_MODEL", WRITE);
+// WRITE does the drafts and the law check, PLAN the case plan. The small jobs can go to a cheaper model: FIND lists sections, READ reads a notice or plaint, START asks the case questions.
+const WRITE = env("AI_WRITE_MODEL", "anthropic/claude-sonnet-5.6"), PLAN = env("AI_PLAN_MODEL", WRITE), FIND = env("AI_FIND_MODEL", WRITE), READ = env("AI_READ_MODEL", WRITE), START = env("AI_START_MODEL", PLAN);
 // Rupees for a million tokens in and out, as listed on aicredits.in in December 2026. They move with the dollar rate.
 const PRICE: Record<string, [number, number]> = { "anthropic/claude-haiku-5.5": [9.76, 48.8], "anthropic/claude-sonnet-5.6": [195.2, 976.02], "anthropic/claude-opus-5.5": [386.73, 1933.64], "anthropic/claude-opus-5.6": [390.41, 1952.05] };
 const HEAD = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
@@ -50,7 +51,7 @@ Rules:
 12. "search": up to 4 short phrases for searching a judgments website. Words only. No case names.
 13. "dates": only dates or times that the fact lines give, in order.
 14. Do not predict who will win and do not give a chance of success.
-15. Plain English. Each text is one or two sentences, at most 40 words. Give every field in the tool, including "ask" and "search". A list may be empty only if there is truly nothing for it.
+15. Plain English. Each text is one or two short sentences, at most 30 words. Give every field in the tool, including "ask" and "search". A list may be empty only if there is truly nothing for it.
 ${FACTS_RULE}`;
 // The site is made first for Karnataka. When the advocate says the matter is there, the State's own Acts are listed too.
 const STATE_RULE = (b: Record<string, unknown>) => b.state === "Karnataka" ? `\nThe matter is in Karnataka. Also list the sections of Karnataka State Acts that bear on it, for example on rent, court fees and valuation of suits, stamps, land reforms, granted land, apartments, co-operative societies, municipal bodies or the police. Give their full title with the year, such as Karnataka Rent Act, 1999. The rule about being sure of a section number applies to them too.` : "";
@@ -76,7 +77,7 @@ Rules:
 4. Write as the advocate to the sender's side: "My client denies that ...". Be firm and polite. No threats, insults or exaggeration. Each paragraph is one to four sentences, at most 90 words. Do not number them. Do not write the opening, a general denial, a reservation of rights or the closing: the program adds these. Do not mention F or S numbers in "point".
 5. An admission is serious. Admit only what the client's answer says is correct, and nothing more. Keep to the client's words: do not add whose document something is, what it proves, or any other detail the lines do not give.
 6. If a time limit or condition in the law depends on a date or fact the notice does not give, do not say it was missed. Say that the notice does not show it was met, and that my client puts the sender to proof of it.
-7. In "why", tell the advocate, in at most 40 words, why the paragraph says this. It is not part of the letter.
+7. In "why", tell the advocate, in at most 25 words, why the paragraph says this. It is not part of the letter.
 8. Use no number, amount, date or month that is not in the lines or the source. Do not work out a deadline date.
 9. "caution": for the advocate only: conditions, time limits, risky admissions, and proof to keep before sending. Each rests on a source and quote, or on fact lines. At most 6.
 10. "open": what to ask the client before this is sent, most important first. At most 8.
@@ -101,7 +102,7 @@ Rules:
 8. "reliefs": what is asked of the court, one thing to each, worded so that the court can order it: only what the lines say the client wants. Give the source that allows it. At most 6. Do not add costs or a general prayer: the program adds these.
 9. "interim": ${what === "plaint" ? "only if the lines ask for an order until the suit is decided: the paragraphs of the application for a temporary injunction, showing what is in danger, why it cannot wait, and the harm. Each rests on fact lines, and on a source where law is stated. At most 6. Otherwise leave it empty." : "leave it empty, unless the lines ask for protection until the application is decided."}
 10. "papers": documents that the lines name or point to, and what each shows. At most 10.
-11. In "why", tell the advocate, in at most 40 words, why the item is there. It is not part of the draft.
+11. In "why", tell the advocate, in at most 25 words, why the item is there. It is not part of the draft.
 12. Use no number, amount, date or month that is not in the lines or the source. Do not work out a deadline date.
 13. "caution": for the advocate only: steps that must come first, time limits, court fee and valuation, exceptions, weak points. Each rests on a source and quote, or on fact lines. At most 8.
 14. "open": what to ask the client before this is filed, most important first. At most 10.
@@ -121,7 +122,7 @@ Rules:
 9. "avoid": questions or subjects the advocate should leave alone, because the lines show the answer will hurt, or a source forbids it. At most 6.
 10. "open": what to ask the client before the hearing, most important first. At most 8.
 11. "summary": what the advocate's side should try to establish, in one or two sentences, from the lines only.
-12. Use no number, amount, date or month that is not in the lines or the source. Use marks such as [Client], [Other side] and [Person 1] exactly as they appear. Do not say who will win and give no chance of success. Plain English. Each text is at most 45 words. Do not mention F or S numbers in "point". Give every field in the tool.
+12. Use no number, amount, date or month that is not in the lines or the source. Use marks such as [Client], [Other side] and [Person 1] exactly as they appear. Do not say who will win and give no chance of success. Plain English. Each text is at most 30 words. Do not mention F or S numbers in "point". Give every field in the tool.
 ${FACTS_RULE}`;
 const OPINION_SYS = `You are a senior advocate in India writing a legal opinion for a client. You get numbered lines (F1, F2): the kind of matter, what the client asks, a timeline of who did what to whom and when, gaps that a program found in that timeline, and other facts. You also get sources (S1, S2) with the words of the law. Call opinion_notes.
 
@@ -162,11 +163,11 @@ Rules:
 10. "reply": the strongest moves and arguments the other side has in this case, put candidly, and in "answer" how to meet each from the lines or the source. Leave "answer" empty if there is none. At most 5.
 11. "avoid": mistakes that would hurt this client, because of a line or a source. At most 4.
 12. "open": what is still not known and would change the plan. "why" says how the plan would change. At most 5.
-13. Use no number, amount, date, month or period that is not in the lines or the source. Do not work out a deadline date. Use marks such as [Client], [Other side] and [Person 1] exactly as they appear. Do not say who will win and give no chance of success. Never suggest hiding a paper, changing a document, or telling a witness what to say. Plain English. Each text is at most 45 words. Do not mention F or S numbers in any text except "working". Give every field in the tool.
+13. Use no number, amount, date, month or period that is not in the lines or the source. Do not work out a deadline date. Use marks such as [Client], [Other side] and [Person 1] exactly as they appear. Do not say who will win and give no chance of success. Never suggest hiding a paper, changing a document, or telling a witness what to say. Plain English. Each text is at most 35 words. Do not mention F or S numbers in any text except "working". Give every field in the tool.
 ${FACTS_RULE}`;
 const CHECK_SYS = `You are a strict checker of legal notes in India. Each item has a claim, the reasoning, the fact lines it relies on, and words quoted from a section, with the full section given as a source. Call verdicts with one entry for every item.
 
-Set "ok" to true only if the quoted words, read in their section, together with those fact lines, really support the claim and the reasoning. Set it to false if the item adds a fact, a rule, a time limit or a conclusion that they do not give, gets wrong who must do something or when, treats an allegation as proved, leaves out a condition in the section that changes the answer, or applies a section that does not fit these facts. If you are not sure, set it to false. "Marked shown" means only that the client's facts directly support that thing, not that it is proved. A question for the court or the client passes if it really arises from the quoted words or the fact lines. Something the other side will say passes if the quoted words or the fact lines give them that argument. A paper or witness passes if the fact lines name it or point to it. An item may be a paragraph of a reply to a legal notice. It passes only if the client's own answer in the fact lines, or the quoted words, support every statement it makes for the client. An admission passes only if the client's answer admits exactly that. It may also be a paragraph of a plaint, a written statement or an application to a court. A statement of fact there passes only if the fact lines give every part of it. A relief passes if the fact lines say the client wants it and nothing in the quoted words rules it out. An item may be a question for a witness. It passes if it can fairly be asked from the fact lines, states no disputed fact as proved, and is not insulting. It need not be answered by the lines. A point for argument passes if the fact lines and the quoted words support it as an argument for that side. A short answer in a legal opinion passes only if it keeps every condition the section and the missing facts put on it. A next step or a risk passes if the fact lines or the quoted words raise it. In a case plan, a route passes only if the quoted words open or close it on these fact lines. A step need not be named in a source, but any law it states must be in the quoted words. A time limit passes only if the event it runs from and the length are as in the quoted words. Do not use anything you remember about the law. In "reason", say why in at most 20 words.
+Set "ok" to true only if the quoted words, read in their section, together with those fact lines, really support the claim and the reasoning. Set it to false if the item adds a fact, a rule, a time limit or a conclusion that they do not give, gets wrong who must do something or when, treats an allegation as proved, leaves out a condition in the section that changes the answer, or applies a section that does not fit these facts. If you are not sure, set it to false. "Marked shown" means only that the client's facts directly support that thing, not that it is proved. A question for the court or the client passes if it really arises from the quoted words or the fact lines. Something the other side will say passes if the quoted words or the fact lines give them that argument. A paper or witness passes if the fact lines name it or point to it. An item may be a paragraph of a reply to a legal notice. It passes only if the client's own answer in the fact lines, or the quoted words, support every statement it makes for the client. An admission passes only if the client's answer admits exactly that. It may also be a paragraph of a plaint, a written statement or an application to a court. A statement of fact there passes only if the fact lines give every part of it. A relief passes if the fact lines say the client wants it and nothing in the quoted words rules it out. An item may be a question for a witness. It passes if it can fairly be asked from the fact lines, states no disputed fact as proved, and is not insulting. It need not be answered by the lines. A point for argument passes if the fact lines and the quoted words support it as an argument for that side. A short answer in a legal opinion passes only if it keeps every condition the section and the missing facts put on it. A next step or a risk passes if the fact lines or the quoted words raise it. In a case plan, a route passes only if the quoted words open or close it on these fact lines. A step need not be named in a source, but any law it states must be in the quoted words. A time limit passes only if the event it runs from and the length are as in the quoted words. Do not use anything you remember about the law. If "ok" is false, say why in "reason" in at most 20 words. If "ok" is true, leave "reason" empty.
 ${FACTS_RULE}`;
 const str = { type: "string" }, obj = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false }), arr = (items: unknown) => ({ type: "array", items });
 const nums = { type: "array", items: { type: "integer" }, description: "Numbers of the fact lines relied on. Empty if none." };
@@ -214,8 +215,8 @@ const TOOLS = {
   }),
   verdicts: obj({ verdicts: arr(obj({ item: { type: "string" }, ok: { type: "boolean" }, reason: str })) }),
 };
-async function ask(model: string, system: string, user: string, tool: keyof typeof TOOLS, max: number) {
-  const stop = AbortSignal.timeout(140_000);
+async function ask(model: string, system: string, user: string, tool: keyof typeof TOOLS, max: number, wait = 140_000) {
+  const stop = AbortSignal.timeout(wait);
   let r: Response;
   try {
     r = await fetch(`${API}/chat/completions`, { method: "POST", signal: stop, headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model, max_tokens: max, messages: [{ role: "system", content: system }, { role: "user", content: user }], tools: [{ type: "function", function: { name: tool, description: "Return the answer.", parameters: TOOLS[tool] } }], tool_choice: { type: "function", function: { name: tool } } }) });
@@ -229,6 +230,15 @@ async function ask(model: string, system: string, user: string, tool: keyof type
   const end = j?.choices?.[0]?.finish_reason, missing = out && typeof out === "object" ? TOOLS[tool].required.filter((k: string) => !(k in (out as Record<string, unknown>))) : [];
   if (!out || typeof out !== "object" || missing.length) { console.error("AI answer incomplete", end, missing.join(" "), tout); out = null; }
   return { out, cost };
+}
+// A small job. If the cheaper model is not allowed on the key, fails or answers badly, the main model does the job, so the advocate sees no error. Both costs are counted.
+async function small(model: string, main: string, system: string, user: string, tool: keyof typeof TOOLS, max: number) {
+  if (model === main) return ask(main, system, user, tool, max);
+  let spent = { t_in: 0, t_out: 0, cost: 0 };
+  try { const a = await ask(model, system, user, tool, max, 45_000); if (a.out) return a; spent = a.cost; } catch (e) { if (!(e instanceof Stop) || e.code === "credit") throw e; }
+  console.error("Small job given to the main model", tool);
+  const b = await ask(main, system, user, tool, max, 95_000);
+  return { out: b.out, cost: { t_in: spent.t_in + b.cost.t_in, t_out: spent.t_out + b.cost.t_out, cost: spent.cost + b.cost.cost } };
 }
 const text = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, max) : "";
 function brief(b: Record<string, unknown>, max = 8000) {
@@ -244,7 +254,7 @@ async function work(who: string, b: Record<string, unknown>) {
     const written = b.kind === "written", notice = text(b.notice, 60_000); if (notice.length < 80) throw new Stop("short"); if (notice.length > (written ? 40_000 : 24_000)) throw new Stop("long");
     const run = await rpc("ai_open", { who, what: written ? "written" : "reply" });
     try {
-      const { out, cost } = await ask(FIND, (written ? PLAINT_READ_SYS : READ_SYS) + STATE_RULE(b), `<${written ? "plaint" : "notice"}>\n${notice}\n</${written ? "plaint" : "notice"}>`, "notice_read", 16000);
+      const { out, cost } = await small(READ, WRITE, (written ? PLAINT_READ_SYS : READ_SYS) + STATE_RULE(b), `<${written ? "plaint" : "notice"}>\n${notice}\n</${written ? "plaint" : "notice"}>`, "notice_read", 16000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
       return { run, read: out };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run, new_status: "failed", t_in: 0, t_out: 0, cost: 0 }); throw e; }
@@ -254,7 +264,7 @@ async function work(who: string, b: Record<string, unknown>) {
   if (b.step === "find") {
     const run = drafts || plans ? await rpc("ai_open", { who, what: kind }) : await rpc("ai_start", { who });
     try {
-      const { out, cost } = plan ? await ask(PLAN, PLAN_FIND_SYS + STATE_RULE(b), facts, "plan_start", 6000) : await ask(FIND, FIND_SYS + STATE_RULE(b), facts, "pick_sections", 5000);
+      const { out, cost } = plan ? await small(START, PLAN, PLAN_FIND_SYS + STATE_RULE(b), facts, "plan_start", 6000) : await small(FIND, WRITE, FIND_SYS + STATE_RULE(b), facts, "pick_sections", 5000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
       return { run, sections: (out.sections || []).slice(0, 24).map((s: Record<string, unknown>) => ({ act: text(s?.act, 160), section: text(String(s?.section ?? ""), 20) })), words: (out.words || []).slice(0, 6).map((w: unknown) => text(w, 60)), ...(plan ? { problem: text(out.problem, 900), guide: text(out.guide, 20), questions: (out.questions || []).slice(0, 5).map((q: Record<string, unknown>) => ({ point: text(q?.point, 400), why: text(q?.why, 300) })).filter((q: { point: string }) => q.point) } : {}) };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run, new_status: "failed", t_in: 0, t_out: 0, cost: 0 }); throw e; }

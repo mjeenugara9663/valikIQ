@@ -36,7 +36,10 @@ const aiClean = t => t.replace(/\d{1,3}\s?\[/g, '').replace(/[\[\]]/g, '').repla
 /* first: rules of the CPC (such as 7-1) and sections (such as A1963-47:38) that this kind of draft always needs. last: sections to add after those the AI asked for */
 async function aiSources(found, date, first = [], last = []) {
   const refs = [], add = r => { if (r && !refs.includes(r)) refs.push(r); }, crim = new Set(OLDS.concat(NEWS)); let old = 0;
-  const pick = r => { const [id] = R(r); if (!crim.has(id)) return add(r); const m = mapFor(r); if (OLDS.includes(id)) { old = 1; if (!date || date < CUT) add(r); m.forEach(x => add(x.nr)); if (date >= CUT && !m.some(x => x.nr)) add(r); } else { add(r); if (date && date < CUT) m.forEach(x => add(x.or)); } };
+  const pick = r => { const [id] = R(r); if (!crim.has(id)) return add(r); const m = mapFor(r);
+    /* the Penal Code alone governs an offence before the change, so its new twin in the BNS is not sent */
+    if (date && date < CUT) { if (id === OLDS[0]) { old = 1; return add(r); } const o = id === NEWS[0] ? m.filter(x => x.or) : []; if (o.length) return o.forEach(x => add(x.or)); }
+    if (OLDS.includes(id)) { old = 1; if (!date || date < CUT) add(r); m.forEach(x => add(x.nr)); if (date >= CUT && !m.some(x => x.nr)) add(r); } else { add(r); if (date && date < CUT) m.forEach(x => add(x.or)); } };
   first = first.slice(); first.filter(r => r.includes(':')).forEach(add);
   /* an article of the Limitation Act's Schedule is not a section of that Act */
   const art = s => { const m = /limitation/i.test(s.act) && /(art|sch)[^\d]*(\d{1,3})/i.exec(s.section); return m && limr('L' + +m[2]) ? 'L' + +m[2] : ''; };
@@ -44,11 +47,16 @@ async function aiSources(found, date, first = [], last = []) {
   const rom = x => /^\d+$/.test(x) ? +x : [...x.toUpperCase()].reduce((n, c, i, l) => { const v = { I: 1, V: 5, X: 10, L: 50 }, a = v[c], b = v[l[i + 1]] || 0; return n + (a < b ? -a : a); }, 0);
   const rule = s => { const m = /\bO(?:rder|\.)?\s*(\d+|[IVXL]+)\W*r(?:ule|\.)?\s*(\d+[A-Z]?)/i.exec(s.section), k = m && rom(m[1]) + '-' + m[2].toUpperCase(); return k && /civil procedure|\bcpc\b/i.test(s.act) && cpcr(k) ? k : ''; };
   found.sections.forEach(s => { const lk = art(s) || rule(s); if (lk) { if (!first.includes(lk)) first.push(lk); return; } const id = aiAct(s.act), e = id && aiSec(id, s.section); if (e) pick(id + ':' + e.slug); }); last.forEach(add);
+  const must = new Set(first.concat(last, ['A2023-45:358', 'A2023-46:531']));
   const cr = refs.some(r => crim.has(R(r)[0])); if (cr && (!date || date < CUT)) ['A2023-45:358', 'A2023-46:531'].forEach(add);
   const acts = new Set(refs.map(r => R(r)[0])), top = refs.length;
-  found.words.forEach(w => { let n = 0; for (const e of search(w, 12).secs) { if (n >= 2 || refs.length >= top + 8) break; if (e.w || ACT[e.id].rep || !(acts.has(e.id) || (acts.size < 3 && KEY_ACTS.includes(e.id)))) continue; const r = e.id + ':' + e.slug; if (!refs.includes(r)) { refs.push(r); n++; } } });
+  found.words.forEach(w => { let n = 0; for (const e of search(w, 12).secs) { if (n >= 2 || refs.length >= top + 4) break; if (e.w || ACT[e.id].rep || !(acts.has(e.id) || (acts.size < 3 && KEY_ACTS.includes(e.id)))) continue; const r = e.id + ':' + e.slug; if (!refs.includes(r)) { refs.push(r); n++; } } });
   const out = []; let size = 0; first.filter(r => !r.includes(':')).forEach(k => { const r = cpcr(k); size += r.t.length; out.push({ id: 'S' + (out.length + 1), r: k, name: r.name, words: r.h + '\n' + r.t }); });
-  for (const r of refs.slice(0, 34)) { const s = await getSec(r); if (!s || !s.text.trim()) continue; const words = (s.auto ? '' : s.h + '\n') + aiClean(s.text).slice(0, 7000); if (size + words.length > 62000) continue; size += words.length; out.push({ id: 'S' + (out.length + 1), ref: r, name: (SHORT[s.id] || s.act.title) + ', ' + unit(s.id).toLowerCase() + ' ' + s.n, words }); }
+  /* sections every draft of this kind needs keep their place. The rest go in, most useful first, until there is enough */
+  let room = 48000 - size; const got = []; for (const r of refs.slice(0, 34).concat(refs.slice(34).filter(x => must.has(x)))) { const s = await getSec(r); if (!s || !s.text.trim()) continue; const words = (s.auto ? '' : s.h + '\n') + aiClean(s.text).slice(0, 7000); got.push({ ref: r, name: (SHORT[s.id] || s.act.title) + ', ' + unit(s.id).toLowerCase() + ' ' + s.n, words }); if (must.has(r)) room -= words.length; }
+  /* a draft with many fixed rules still gets room for the sections found for its own facts. Never more than the 62,000 letters sent before */
+  room = Math.min(Math.max(room, 20000), room + 14000);
+  for (const g of got) { if (!must.has(g.ref)) { if (g.words.length > room) continue; room -= g.words.length; } out.push({ id: 'S' + (out.length + 1), ...g }); }
   const used = new Set(out.map(x => x.ref)); JUDGMENTS.filter(j => j.points.length > 1 && j.laws.some(l => used.has(l))).slice(0, 2).forEach(j => out.push({ id: 'S' + (out.length + 1), j: j.id, name: 'VakilIQ’s note on ' + j.name + ', ' + j.court + ', ' + j.cite, words: j.points.map(p => p[0]).join('\n') }));
   return out;
 }

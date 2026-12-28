@@ -40,6 +40,20 @@ The law files in `data/` are encrypted. After someone signs in, the database giv
 
 Limits: this repository is public, so its older commits hold unlocked copies, and the page images, judgment summaries and code can be read here. Moving to a private repository closes that.
 
+## Which AI model does which job
+
+Set these as secrets of the Supabase function `ai-help`. Without them every job uses `anthropic/claude-sonnet-5.6`. A model must also be allowed on the AICredits key.
+
+| Secret | Job |
+|---|---|
+| `AI_WRITE_MODEL` | Drafts and the law check |
+| `AI_PLAN_MODEL` | The case plan |
+| `AI_START_MODEL` | The questions before a case plan |
+| `AI_FIND_MODEL` | Listing the sections to read |
+| `AI_READ_MODEL` | Reading a notice or plaint |
+
+The last three are small jobs and can use `anthropic/claude-haiku-5.5`. If the cheaper model fails or is refused, the main model does the job.
+
 ## Accounts and admins
 
 Accounts use Supabase. Use only the publishable key in `settings.json`, never the secret key. Admins are listed in the table `private.admins`, and an admin can add or remove others on the site's Admin page. The database checks admin rights on every call.
