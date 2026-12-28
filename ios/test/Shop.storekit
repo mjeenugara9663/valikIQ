@@ -1,0 +1,38 @@
+{
+  "identifier" : "8F1D2A10",
+  "nonRenewingSubscriptions" : [
+    {
+      "displayPrice" : "499",
+      "familyShareable" : false,
+      "internalID" : "6A0E1C22",
+      "localizations" : [
+        {
+          "description" : "Library, desk and AI drafts for 30 days",
+          "displayName" : "VakilIQ, 30 days",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "in.vrisama.vakiliq.days30",
+      "referenceName" : "30 days",
+      "type" : "NonRenewingSubscription"
+    }
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "IND",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

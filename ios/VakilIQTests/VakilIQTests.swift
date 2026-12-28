@@ -1,3 +1,5 @@
+import StoreKit
+import StoreKitTest
 import XCTest
 @testable import VakilIQ
 
@@ -36,5 +38,17 @@ import XCTest
         try s.add(title: "Section 35", pdf: Data("x".utf8)); let c = s.list[0]
         XCTAssertEqual(Saved(dir: dir).list.map(\.title), ["Section 35"])
         s.remove(c); XCTAssertFalse(FileManager.default.fileExists(atPath: s.url(c).path)); XCTAssertTrue(Saved(dir: dir).list.isEmpty)
+    }
+    /// Buys the plan in a pretend App Store, with the page of test/site.sh that acts as an account without days
+    func testBuyingThePlanAddsDaysOnce() async throws {
+        let store = try SKTestSession(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../test/Shop.storekit").standardizedFileURL)
+        store.resetToDefaultState(); store.clearTransactions(); store.disableDialogs = true
+        let found = try await Product.products(for: [Plan.id]); XCTAssertEqual(found.map(\.price), [499])
+        let plan = Plan.shared
+        for _ in 0..<60 { await plan.look(); if plan.account?.state == "ended" { break }; try await Task.sleep(for: .seconds(2)) }
+        XCTAssertEqual(plan.account?.state, "ended", "the page did not open: \(Web.site)")
+        await plan.buy(); XCTAssertEqual(plan.note, "Payment received. 30 days were added to your account."); XCTAssertEqual(plan.account?.state, "paid")
+        var left = 0; for await _ in StoreKit.Transaction.unfinished { left += 1 }; XCTAssertEqual(left, 0)
+        XCTAssertEqual(store.allTransactions().count, 1)
     }
 }

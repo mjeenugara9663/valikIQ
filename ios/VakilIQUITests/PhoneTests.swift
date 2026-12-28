@@ -15,6 +15,9 @@ final class PhoneTests: XCTestCase {
     private func wait(_ e: XCUIElement, _ what: String, _ t: TimeInterval = 40) { if !e.waitForExistence(timeout: t) { picture("FAIL " + what); XCTFail("Not shown: " + what) } }
     private func tab(_ n: String) { app.tabBars.buttons[n].firstMatch.tap() }
 
+    /// A row on the More screen, which is longer than the phone
+    private func row(_ n: String) -> XCUIElement { let b = app.buttons[n].firstMatch; for _ in 0..<4 where !(b.exists && b.isHittable) { app.swipeUp() }; wait(b, n, 10); return b }
+
     private func add(_ name: String, _ court: String, _ no: String) {
         app.buttons["Add a hearing"].tap()
         let f = app.textFields["Case name"]; wait(f, "hearing form"); f.tap(); f.typeText(name)
@@ -26,7 +29,8 @@ final class PhoneTests: XCTestCase {
         start("http://localhost:8123/index.html")
         wait(text("Often used"), "library"); picture("1-library")
         XCTAssertFalse(app.webViews.buttons["Menu"].exists, "the website's own header should be hidden")
-        let q = app.webViews.searchFields.firstMatch; wait(q, "search box"); q.tap(); q.typeText("498A\n")
+        let q = app.webViews.searchFields.firstMatch; wait(q, "search box")
+        for _ in 0..<3 where !text("Results for").exists { q.tap(); _ = app.keyboards.firstMatch.waitForExistence(timeout: 20); q.typeText("498A"); app.typeText("\n"); _ = text("Results for").waitForExistence(timeout: 30) } // a slow computer can lose the first letters
         wait(text("Results for"), "search results"); sleep(2); picture("2-search")
         let hit = app.webViews.links.containing(NSPredicate(format: "label CONTAINS[c] 'cruelty'")).firstMatch; wait(hit, "a result"); hit.tap()
         wait(app.buttons["Back"], "back button"); sleep(3); picture("3-section")
@@ -55,7 +59,7 @@ final class PhoneTests: XCTestCase {
 
     func testQuestionBeforeAI() {
         start("http://localhost:8123/index.html"); wait(text("Often used"), "library")
-        tab("More"); let c = app.buttons["Case study"].firstMatch; wait(c, "case study"); c.tap()
+        tab("More"); row("Case study").tap()
         let send = app.webViews.buttons["Prepare the brief"]; wait(send, "the test page"); send.tap()
         wait(app.alerts["Send your words to an AI service?"], "AI question"); picture("8-ai-question")
         app.alerts.buttons["Don’t allow"].tap(); wait(text("Answer 403"), "nothing sent after a no")
@@ -64,10 +68,9 @@ final class PhoneTests: XCTestCase {
     }
 
     func testBuyingThePlan() throws {
-        // a pretend App Store with the plan in it, only for this test
-        let shop = #"{"identifier":"8F1D2A10","nonRenewingSubscriptions":[{"displayPrice":"499","familyShareable":false,"internalID":"6A0E1C22","localizations":[{"description":"VakilIQ for 30 days","displayName":"VakilIQ, 30 days","locale":"en_US"}],"productID":"in.vrisama.vakiliq.days30","referenceName":"30 days","type":"NonRenewingSubscription"}],"products":[],"settings":{"_locale":"en_US","_storefront":"IND"},"subscriptionGroups":[],"version":{"major":3,"minor":0}}"#
-        let f = FileManager.default.temporaryDirectory.appendingPathComponent("Shop.storekit"); try shop.write(to: f, atomically: true, encoding: .utf8)
-        let store = try SKTestSession(contentsOf: f); store.resetToDefaultState(); store.clearTransactions(); store.disableDialogs = true
+        // a pretend App Store with the plan in it. The same purchase is also tested without the screens, in VakilIQTests.
+        let store = try SKTestSession(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../test/Shop.storekit").standardizedFileURL)
+        store.resetToDefaultState(); store.clearTransactions(); store.disableDialogs = true
         start("http://localhost:8123/index.html?plan=1")
         let see = app.buttons["See the 30-day plan"]; wait(see, "plan button"); picture("12-plan-page"); see.tap()
         let buy = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Buy 30 days for'")).firstMatch; wait(buy, "price"); XCTAssertTrue(buy.label.contains("499"), buy.label); picture("13-plan"); buy.tap()
@@ -82,8 +85,8 @@ final class PhoneTests: XCTestCase {
 
     func testLiveSite() {
         start(nil); wait(text("Sign in to open the law library"), "live sign-in", 120); picture("10-live-signin")
-        tab("More"); let p = app.buttons["Privacy"].firstMatch; if !p.isHittable { app.swipeUp() }; p.tap(); wait(text("What we keep"), "live privacy page", 90); picture("11-live-privacy")
+        tab("More"); row("Privacy").tap(); wait(text("What we keep"), "live privacy page", 90); picture("11-live-privacy")
         wait(text("The iPhone app"), "the iPhone part of Privacy", 20); XCTAssertFalse(app.webViews.links["Price"].exists, "prices must not show in the app")
-        tab("More"); app.swipeDown(); app.buttons["Training"].firstMatch.tap(); wait(text("Sign in"), "training asks to sign in")
+        tab("More"); row("Training").tap(); wait(text("Sign in"), "training asks to sign in")
     }
 }

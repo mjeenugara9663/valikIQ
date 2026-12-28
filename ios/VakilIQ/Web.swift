@@ -7,6 +7,7 @@ import SafariServices
     static let shared = Web()
     static let site: URL = {
         #if DEBUG
+        if let s = ProcessInfo.processInfo.environment["TEST_SITE"], let u = URL(string: s) { return u }
         if let i = CommandLine.arguments.firstIndex(of: "-site"), CommandLine.arguments.count > i + 1, let u = URL(string: CommandLine.arguments[i + 1]) { return u }
         #endif
         return URL(string: "https://vakiliq.com/")!
