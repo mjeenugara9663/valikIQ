@@ -13,6 +13,7 @@ Visitors see a short landing page. Everything else needs a signed-in account.
 | `settings.json` | Supabase address and public key, the site address, and `lockLibrary` |
 | `supabase/migrations/` | Database tables and access rules |
 | `tools/build.py` | Builds the website, or one offline file with `--offline` |
+| `tools/build_public.py` | Builds the pages open to Google: the section tables, `robots.txt` and `sitemap.xml`. Needs no key |
 | `tools/unpack.py` | Unlocks `data/*.bin` so the site can be rebuilt |
 | `tools/build_data.py` | Packs the Open Laws India dataset |
 | `tools/official/` | The scripts that read the Gazette PDFs and section tables. Kept as a record of how it was done |
