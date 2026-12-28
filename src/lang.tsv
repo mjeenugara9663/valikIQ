@@ -1655,3 +1655,57 @@ You can make # AI plans in # days. A plan is counted when the AI has read your c
 If you change the facts, the case is read again and that counts as another AI plan.	ಸಂಗತಿಗಳನ್ನು ಬದಲಿಸಿದರೆ, ಪ್ರಕರಣವನ್ನು ಮತ್ತೆ ಓದಲಾಗುತ್ತದೆ ಮತ್ತು ಅದು ಇನ್ನೊಂದು AI ಯೋಜನೆ ಎಂದು ಲೆಕ್ಕವಾಗುತ್ತದೆ.	तथ्य बदलने पर मामला फिर से पढ़ा जाता है और वह एक और AI योजना गिना जाता है।
 You have used your AI plans for this period. The standard plan is still open, and more AI plans open with your next # days.	ಈ ಅವಧಿಯ ನಿಮ್ಮ AI ಯೋಜನೆಗಳು ಮುಗಿದಿವೆ. ಸಾಮಾನ್ಯ ಯೋಜನೆ ಈಗಲೂ ತೆರೆದಿದೆ, ಮತ್ತು ಮುಂದಿನ # ದಿನಗಳೊಂದಿಗೆ ಇನ್ನಷ್ಟು AI ಯೋಜನೆಗಳು ಸಿಗುತ್ತವೆ.	इस अवधि की आपकी AI योजनाएँ पूरी हो गईं। मानक योजना अब भी खुली है, और अगले # दिनों के साथ और AI योजनाएँ मिलेंगी।
 <a>The AI plan, cross-examination and legal opinion use AI on your facts.</a> It is given only the sections listed under the answer, and it is told to copy the words it relies on.	<a>AI ಯೋಜನೆ, ಪಾಟೀ ಸವಾಲು ಮತ್ತು ಕಾನೂನು ಅಭಿಪ್ರಾಯಕ್ಕೆ ನಿಮ್ಮ ಸಂಗತಿಗಳ ಮೇಲೆ AI ಬಳಸಲಾಗುತ್ತದೆ.</a> ಉತ್ತರದ ಕೆಳಗೆ ಪಟ್ಟಿ ಮಾಡಿದ ಕಲಂಗಳನ್ನು ಮಾತ್ರ ಅದಕ್ಕೆ ಕೊಡಲಾಗುತ್ತದೆ, ಮತ್ತು ತಾನು ಆಧರಿಸುವ ಪದಗಳನ್ನು ನಕಲಿಸಲು ಅದಕ್ಕೆ ಹೇಳಲಾಗಿದೆ.	<a>AI योजना, जिरह और कानूनी राय में आपके तथ्यों पर AI का उपयोग होता है।</a> उसे केवल उत्तर के नीचे दी गई धाराएँ दी जाती हैं, और उसे कहा गया है कि जिन शब्दों पर वह टिका है उन्हें ज्यों का त्यों लिखे।
+By case	ಪ್ರಕರಣವಾರು	मामले के अनुसार
+Not in a case	ಯಾವುದೇ ಪ್ರಕರಣಕ್ಕೆ ಸೇರಿಲ್ಲ	किसी मामले में नहीं
+Add a case under My cases, and keep its files and notes together there.	‘ನನ್ನ ಪ್ರಕರಣಗಳು’ ವಿಭಾಗದಲ್ಲಿ ಪ್ರಕರಣ ಸೇರಿಸಿ, ಅದರ ಕಡತಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಅಲ್ಲಿ ಒಟ್ಟಿಗೆ ಇರಿಸಿ.	‘मेरे मामले’ में मामला जोड़ें और उसकी फ़ाइलें और नोट वहाँ एक साथ रखें।
+No files yet	ಇನ್ನೂ ಕಡತಗಳಿಲ್ಲ	अभी कोई फ़ाइल नहीं
+# file	# ಕಡತ	# फ़ाइल
+# files	# ಕಡತಗಳು	# फ़ाइलें
+# note	# ಟಿಪ್ಪಣಿ	# नोट
+# notes	# ಟಿಪ್ಪಣಿಗಳು	# नोट
+# file, # note	# ಕಡತ, # ಟಿಪ್ಪಣಿ	# फ़ाइल, # नोट
+# file, # notes	# ಕಡತ, # ಟಿಪ್ಪಣಿಗಳು	# फ़ाइल, # नोट
+# files, # note	# ಕಡತಗಳು, # ಟಿಪ್ಪಣಿ	# फ़ाइलें, # नोट
+# files, # notes	# ಕಡತಗಳು, # ಟಿಪ್ಪಣಿಗಳು	# फ़ाइलें, # नोट
+Add files	ಕಡತಗಳನ್ನು ಸೇರಿಸಿ	फ़ाइलें जोड़ें
+PDF, Word, Excel, text or photos. Up to # MB each.	PDF, Word, Excel, ಪಠ್ಯ ಕಡತ ಅಥವಾ ಫೋಟೋಗಳು. ಪ್ರತಿಯೊಂದೂ ಗರಿಷ್ಠ # MB.	PDF, Word, Excel, टेक्स्ट फ़ाइल या फ़ोटो। हर एक अधिकतम # MB।
+Keep your own copy of every file. Files here are not backed up.	ಪ್ರತಿ ಕಡತದ ನಿಮ್ಮದೇ ಪ್ರತಿಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳಿ. ಇಲ್ಲಿರುವ ಕಡತಗಳಿಗೆ ಬ್ಯಾಕಪ್ ಇಲ್ಲ.	हर फ़ाइल की अपनी प्रति रखें। यहाँ रखी फ़ाइलों का बैकअप नहीं होता।
+No files in this case yet.	ಈ ಪ್ರಕರಣದಲ್ಲಿ ಇನ್ನೂ ಕಡತಗಳಿಲ್ಲ.	इस मामले में अभी कोई फ़ाइल नहीं है।
+No notes in this case yet.	ಈ ಪ್ರಕರಣದಲ್ಲಿ ಇನ್ನೂ ಟಿಪ್ಪಣಿಗಳಿಲ್ಲ.	इस मामले में अभी कोई नोट नहीं है।
+Notes and drafts	ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಕರಡುಗಳು	नोट और मसौदे
+Delete this case	ಈ ಪ್ರಕರಣವನ್ನು ಅಳಿಸಿ	यह मामला मिटाएँ
+Used # KB of # MB.	#2 MB ಪೈಕಿ #1 KB ಬಳಕೆಯಾಗಿದೆ.	#2 MB में से #1 KB इस्तेमाल हुआ।
+Used # MB of # MB.	#2 MB ಪೈಕಿ #1 MB ಬಳಕೆಯಾಗಿದೆ.	#2 MB में से #1 MB इस्तेमाल हुआ।
+# file added.	# ಕಡತ ಸೇರಿಸಲಾಗಿದೆ.	# फ़ाइल जोड़ी गई।
+# files added.	# ಕಡತಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ.	# फ़ाइलें जोड़ी गईं।
+Move	ಸ್ಥಳಾಂತರಿಸಿ	दूसरे मामले में रखें
+Move to a case	ಪ್ರಕರಣಕ್ಕೆ ಸ್ಥಳಾಂತರಿಸಿ	किसी मामले में रखें
+Which case is this for?	ಇದು ಯಾವ ಪ್ರಕರಣಕ್ಕೆ?	यह किस मामले के लिए है?
+Files could not be opened. Reload the page.	ಕಡತಗಳನ್ನು ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಪುಟವನ್ನು ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ.	फ़ाइलें नहीं खुल सकीं। पेज फिर से लोड करें।
+This case is not on your desk	ಈ ಪ್ರಕರಣ ನಿಮ್ಮ ಡೆಸ್ಕ್‌ನಲ್ಲಿ ಇಲ್ಲ	यह मामला आपके डेस्क पर नहीं है
+Open my cases	ನನ್ನ ಪ್ರಕರಣಗಳನ್ನು ತೆರೆಯಿರಿ	मेरे मामले खोलें
+Open my case files	ನನ್ನ ಪ್ರಕರಣಗಳ ಕಡತಗಳನ್ನು ತೆರೆಯಿರಿ	मेरे मामलों की फ़ाइलें खोलें
+You can still open, download and delete your files.	ನಿಮ್ಮ ಕಡತಗಳನ್ನು ನೀವು ಈಗಲೂ ತೆರೆಯಬಹುದು, ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು ಮತ್ತು ಅಳಿಸಬಹುದು.	आप अब भी अपनी फ़ाइलें खोल, डाउनलोड और मिटा सकते हैं।
+The file cannot be brought back.	ಕಡತವನ್ನು ಮರಳಿ ಪಡೆಯಲಾಗುವುದಿಲ್ಲ.	फ़ाइल वापस नहीं लाई जा सकती।
+The note cannot be brought back.	ಟಿಪ್ಪಣಿಯನ್ನು ಮರಳಿ ಪಡೆಯಲಾಗುವುದಿಲ್ಲ.	नोट वापस नहीं लाया जा सकता।
+Notes stay in Documents.	ಟಿಪ್ಪಣಿಗಳು ‘ದಾಖಲೆಗಳು’ ವಿಭಾಗದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.	नोट ‘दस्तावेज़’ में बने रहेंगे।
+This also deletes the files in this case. They cannot be brought back. Notes stay in Documents.	ಇದು ಈ ಪ್ರಕರಣದ ಕಡತಗಳನ್ನೂ ಅಳಿಸುತ್ತದೆ. ಅವುಗಳನ್ನು ಮರಳಿ ಪಡೆಯಲಾಗುವುದಿಲ್ಲ. ಟಿಪ್ಪಣಿಗಳು ‘ದಾಖಲೆಗಳು’ ವಿಭಾಗದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.	इससे इस मामले की फ़ाइलें भी मिट जाएँगी। वे वापस नहीं लाई जा सकतीं। नोट ‘दस्तावेज़’ में बने रहेंगे।
+This type of file cannot be added. Use PDF, Word, Excel, text or a photo.	ಈ ಬಗೆಯ ಕಡತವನ್ನು ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ. PDF, Word, Excel, ಪಠ್ಯ ಕಡತ ಅಥವಾ ಫೋಟೋ ಬಳಸಿ.	इस प्रकार की फ़ाइल नहीं जोड़ी जा सकती। PDF, Word, Excel, टेक्स्ट फ़ाइल या फ़ोटो इस्तेमाल करें।
+The file is larger than # MB.	ಕಡತ # MB ಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ.	फ़ाइल # MB से बड़ी है।
+The file is empty.	ಕಡತ ಖಾಲಿ ಇದೆ.	फ़ाइल खाली है।
+The upload stopped. Check your connection and try again.	ಅಪ್‌ಲೋಡ್ ನಿಂತುಹೋಯಿತು. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.	अपलोड रुक गया। इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।
+The upload did not work. Try again.	ಅಪ್‌ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.	अपलोड नहीं हुआ। फिर कोशिश करें।
+There is no room for this file. Delete files you no longer need.	ಈ ಕಡತಕ್ಕೆ ಸ್ಥಳವಿಲ್ಲ. ನಿಮಗೆ ಬೇಡವಾದ ಕಡತಗಳನ್ನು ಅಳಿಸಿ.	इस फ़ाइल के लिए जगह नहीं है। जिन फ़ाइलों की ज़रूरत नहीं, उन्हें मिटाएँ।
+Your space is full. Delete files you no longer need.	ನಿಮ್ಮ ಸ್ಥಳ ತುಂಬಿದೆ. ನಿಮಗೆ ಬೇಡವಾದ ಕಡತಗಳನ್ನು ಅಳಿಸಿ.	आपकी जगह भर गई है। जिन फ़ाइलों की ज़रूरत नहीं, उन्हें मिटाएँ।
+Adding files is switched off for now.	ಕಡತ ಸೇರಿಸುವುದನ್ನು ಸದ್ಯಕ್ಕೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ.	फ़ाइलें जोड़ना फ़िलहाल बंद है।
+VakilIQ has no room for more files right now. Write to support@vrisama.in.	VakilIQ ನಲ್ಲಿ ಸದ್ಯಕ್ಕೆ ಹೆಚ್ಚಿನ ಕಡತಗಳಿಗೆ ಸ್ಥಳವಿಲ್ಲ. support@vrisama.in ಗೆ ಬರೆಯಿರಿ.	VakilIQ में अभी और फ़ाइलों के लिए जगह नहीं है। support@vrisama.in पर लिखें।
+Your case files could not be deleted. Try again.	ನಿಮ್ಮ ಪ್ರಕರಣಗಳ ಕಡತಗಳನ್ನು ಅಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.	आपके मामलों की फ़ाइलें मिटाई नहीं जा सकीं। फिर कोशिश करें।
+Did not open. Try again	ತೆರೆಯಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ	नहीं खुला। फिर कोशिश करें
+Case files	ಪ್ರಕರಣಗಳ ಕಡತಗಳು	मामलों की फ़ाइलें
+Files you add to a case are kept with Supabase in a private store. Other users and the VakilIQ admin page cannot open them. The people who run VakilIQ can reach the store when they need to fix or support the service. Files are not backed up, so keep your own copy. Deleting a file, its case or your account deletes the file.	ನೀವು ಪ್ರಕರಣಕ್ಕೆ ಸೇರಿಸುವ ಕಡತಗಳನ್ನು Supabase ನ ಖಾಸಗಿ ಸಂಗ್ರಹದಲ್ಲಿ ಇಡಲಾಗುತ್ತದೆ. ಬೇರೆ ಬಳಕೆದಾರರಾಗಲಿ, VakilIQ ನ ಅಡ್ಮಿನ್ ಪುಟದ ಮೂಲಕವಾಗಲಿ ಅವುಗಳನ್ನು ತೆರೆಯಲಾಗುವುದಿಲ್ಲ. ಸೇವೆಯನ್ನು ಸರಿಪಡಿಸಲು ಅಥವಾ ನೆರವು ನೀಡಲು ಅಗತ್ಯವಾದಾಗ VakilIQ ನಡೆಸುವವರು ಆ ಸಂಗ್ರಹವನ್ನು ನೋಡಬಹುದು. ಕಡತಗಳಿಗೆ ಬ್ಯಾಕಪ್ ಇಲ್ಲ, ಆದ್ದರಿಂದ ನಿಮ್ಮದೇ ಪ್ರತಿಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳಿ. ಕಡತವನ್ನು, ಅದರ ಪ್ರಕರಣವನ್ನು ಅಥವಾ ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಳಿಸಿದರೆ ಕಡತವೂ ಅಳಿಯುತ್ತದೆ.	मामले में जोड़ी गई फ़ाइलें Supabase के निजी संग्रह में रखी जाती हैं। दूसरे उपयोगकर्ता या VakilIQ का एडमिन पेज उन्हें नहीं खोल सकता। सेवा ठीक करने या सहायता देने की ज़रूरत होने पर VakilIQ चलाने वाले उस संग्रह तक पहुँच सकते हैं। फ़ाइलों का बैकअप नहीं होता, इसलिए अपनी प्रति रखें। फ़ाइल, उसका मामला या अपना खाता मिटाने पर फ़ाइल भी मिट जाती है।
+Files	ಕಡತಗಳು	फ़ाइलें
+Open	ತೆರೆಯಿರಿ	खोलें
+Edit case details	ಪ್ರಕರಣದ ವಿವರ ತಿದ್ದಿ	मामले का विवरण बदलें
+Download the whole case	ಇಡೀ ಪ್ರಕರಣವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ	पूरा मामला डाउनलोड करें
+Getting file # of #.	#2 ಕಡತಗಳ ಪೈಕಿ #1ನೇ ಕಡತವನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ.	#2 में से फ़ाइल #1 ली जा रही है।
+The case could not be downloaded. Check your connection and try again.	ಪ್ರಕರಣವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.	मामला डाउनलोड नहीं हो सका। इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।
