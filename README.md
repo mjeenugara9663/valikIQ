@@ -17,6 +17,10 @@ Visitors see a short landing page. Everything else needs a signed-in account.
 | `tools/build_data.py` | Packs the Open Laws India dataset |
 | `tools/official/` | The scripts that read the Gazette PDFs and section tables. Kept as a record of how it was done |
 
+## Case files
+
+Files that lawyers add to a case are in the private storage bucket `casefiles`. The limits are in the table `private.case_settings`: MB for each person, and MB for everyone together. Raise `total_mb` only when the Supabase plan has the room. Supabase's database backups do not include these files.
+
 ## Build it again
 
 You need Python 3 with the `cryptography` package.
