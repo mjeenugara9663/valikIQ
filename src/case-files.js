@@ -41,13 +41,35 @@ const pickCase = () => new Promise(yes => {
   const m = $('#modal'); let v = ''; $$('[data-pick]', m).forEach(b => b.onclick = () => { v = b.dataset.pick; m.close(); }); m.addEventListener('close', () => yes(v), { once: true });
 });
 const noteRow = o => '<div class="entry"><span><strong translate="no">' + esc(o.name) + '</strong><small>' + (o.ref ? '<a class="lnk" href="' + esc(o.ref) + '">Open in the library</a>' : '<button class="lnk" data-read="' + own.list('files').indexOf(o) + '">Read</button>') + '</small></span><span class="rowb">' + (own.list('matters').length && !planOver() ? '<button class="lnk" data-move="' + o._id + '">Move</button>' : '') + '<button class="lnk" data-delnote="' + o._id + '">Delete</button></span></div>';
+/* a plain ZIP, without squeezing: papers are mostly PDFs and photos, which do not get smaller. files: [{ name, data: Uint8Array, at: Date }] */
+const CRCT = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
+const crc32 = u => { let c = -1; for (let i = 0; i < u.length; i++) c = CRCT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+function zipOf(files) {
+  const out = [], dir = []; let at = 0;
+  const rec = (sig, l) => { const b = new DataView(new ArrayBuffer(l.reduce((n, x) => n + x[0], 4))); b.setUint32(0, sig, true); let p = 4; l.forEach(([n, v]) => { n === 2 ? b.setUint16(p, v, true) : b.setUint32(p, v, true); p += n; }); return new Uint8Array(b.buffer); };
+  files.forEach(f => {
+    const nm = new TextEncoder().encode(f.name), t = f.at, n = f.data.length, mid = [[2, 0x800], [2, 0], [2, t.getHours() << 11 | t.getMinutes() << 5 | t.getSeconds() >> 1], [2, t.getFullYear() - 1980 << 9 | t.getMonth() + 1 << 5 | t.getDate()], [4, crc32(f.data)], [4, n], [4, n], [2, nm.length], [2, 0]];
+    dir.push(rec(0x02014b50, [[2, 20], [2, 20], ...mid, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]]), nm); const h = rec(0x04034b50, [[2, 20], ...mid]); out.push(h, nm, f.data); at += h.length + nm.length + n;
+  });
+  const dn = dir.reduce((n, x) => n + x.length, 0); return new Blob([...out, ...dir, rec(0x06054b50, [[2, 0], [2, 0], [2, files.length], [2, files.length], [4, dn], [4, at], [2, 0]])], { type: 'application/zip' });
+}
+/* everything in one case: its details, papers and notes. Stops if any file does not arrive, so a lawyer never takes a part for the whole */
+async function caseZip(m, on) {
+  const safe = t => String(t).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').replace(/^[. ]+|[. ]+$/g, '').slice(0, 120) || 'File', root = safe(m.name), seen = new Set(), l = [], txt = t => new TextEncoder().encode('\ufeff' + t.replace(/\r?\n/g, '\r\n'));
+  const put = (dir, name, data, at) => { const e = cfExt(name), base = safe(e ? name.slice(0, -e.length - 1) : name), x = e ? '.' + e : ''; let k = dir + base + x, i = 2; while (seen.has(k.toLowerCase())) k = dir + base + ' (' + i++ + ')' + x; seen.add(k.toLowerCase()); l.push({ name: root + '/' + k, data, at }); };
+  put('', 'Case details.txt', txt([['Case', m.name], ['Court', m.court], ['Case or CNR number', m.no], ['Stage', m.stage], ['Next date', m.next && dt(m.next)]].filter(x => x[1]).map(x => x.join(': ')).join('\n')), new Date());
+  const fs = CFS.of(m._id); for (let i = 0; i < fs.length; i++) { on(i, fs.length); const r = await SB.storage.from('casefiles').download(fs[i].path); if (r.error) throw r.error; put('Files/', fs[i].name, new Uint8Array(await r.data.arrayBuffer()), new Date(fs[i].made)); }
+  notesOf(m._id).forEach(o => put('Notes/', safe(o.name) + '.txt', txt(o.name + '\n\n' + (o.text || '') + (o.ref ? HOMEURL() + o.ref : '')), new Date()));
+  return [root + '.zip', zipOf(l)];
+}
 AV['my-case'] = async id => {
   const m = caseOf(id); if (!m) return page('Case', '<div class="wrap body"><h1 tabindex="-1">This case is not on your desk</h1><p><a class="lnk" href="#demo" data-panel="1">Open my cases</a></p></div>');
   const over = planOver(), here = location.hash, info = [['Court', m.court], ['Case or CNR number', m.no], ['Stage', m.stage], ['Next date', m.next && dt(m.next)]].filter(x => x[1]);
   page('Case', '<div class="wrap body trw"><p class="crumb">' + (over ? '<a href="#/my-cases">My cases</a>' : '<a href="#demo" data-panel="1">My cases</a>') + '</p><h1 tabindex="-1" translate="no">' + esc(m.name) + '</h1>' + (info.length ? '<dl class="facts">' + info.map(([a, b]) => '<dt>' + a + '</dt><dd translate="no">' + esc(b) + '</dd>').join('') + '</dl>' : '') +
+    (over ? '' : '<details class="add" id="ced"><summary>Edit case details</summary><form id="cef" class="aform">' + F.matters[1].map(([n, l, t, q]) => '<label>' + l + '<input name="' + n + '" type="' + t + '" value="' + esc(m[n] || '') + '"' + (q ? ' required' : '') + '></label>').join('') + '<button class="btn small">Save</button></form></details>') +
     '<h2>Files</h2><div id="cfl"></div>' + (!CFS.ok ? '<div class="note warn">Files could not be opened. Reload the page.</div>' : over ? '' : '<div id="cfa"><label class="btn cfb">Add files<input id="cfi" class="vh" type="file" multiple accept="' + Object.keys(CFTYPES).map(x => '.' + x).join(',') + '"></label><p class="muted">PDF, Word, Excel, text or photos. Up to 25 MB each.</p></div><div id="cfm" role="status" aria-live="polite"></div><p class="muted" id="cfr"></p><p class="muted">Keep your own copy of every file. Files here are not backed up.</p><p class="muted">What you add is saved to your account, and only you can see it here. This is a preview, so do not enter confidential client details yet.</p>') +
     '<h2>Notes and drafts</h2><div id="cnl"></div>' + (over ? '' : '<details class="add"><summary>Add a note</summary><form id="cnf" class="aform"><label>Title<input name="name" required maxlength="200"></label><label>Note<textarea name="text" rows="5"></textarea></label><button class="btn small">Save</button></form></details>') +
-    '<div class="actions cfd"><button class="btn small outline" id="cdel">Delete this case</button></div></div>');
+    '<div class="actions cfd"><button class="btn small outline" id="czip">Download the whole case</button><button class="btn small outline" id="cdel">Delete this case</button></div><p class="muted" id="czm" role="status"></p></div>');
   const live = () => location.hash === here && !!$('#cfl'), msg = (t, bad) => { if (live() && $('#cfm')) $('#cfm').innerHTML = t ? '<div class="note' + (bad ? ' warn' : '') + '">' + t + '</div>' : ''; };
   const draw = () => {
     if (!live()) return; const l = CFS.of(id), n = notesOf(id);
@@ -68,6 +90,12 @@ AV['my-case'] = async id => {
     /* the new tab has to open at the press itself, or the browser blocks it */
     const w = act === 'open' && !INAPP ? window.open('', '_blank') : null; if (w) w.opener = null;
     try { const u = await CFS.url(f, act === 'down'); if (w) w.location.replace(u); else location.href = u; } catch (x) { console.error(x); if (w) w.close(); said(b, 'Did not open. Try again'); }
+  };
+  if ($('#cef')) $('#cef').onsubmit = async e => { e.preventDefault(); const b = $('button', e.target), d = Object.fromEntries(new FormData(e.target)); b.disabled = true; try { await cloud.set(m, d); panel(pn, 1); if (location.hash === here) await AV['my-case'](id); $('#live').textContent = 'Saved'; } catch (x) { console.error(x); b.disabled = false; said(b, 'Not saved. Try again'); } };
+  $('#czip').onclick = async e => {
+    const b = e.target, say = t => { if (live() && $('#czm')) $('#czm').textContent = t; }; b.disabled = true;
+    try { if (!CFS.ok) await CFS.load(); if (!CFS.ok) throw new Error('no list'); const [n, z] = await caseZip(m, (i, all) => say('Getting file ' + (i + 1) + ' of ' + all + '.')), a = document.createElement('a'); a.href = URL.createObjectURL(z); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); say(''); }
+    catch (x) { console.error(x); say('The case could not be downloaded. Check your connection and try again.'); } b.disabled = false;
   };
   $('#cdel').onclick = () => { const n = CFS.of(id).length; cfAsk('Delete “' + esc(m.name) + '”?', n ? 'This also deletes the files in this case. They cannot be brought back. Notes stay in Documents.' : 'Notes stay in Documents.', async () => { await own.del('matters', own.list('matters').indexOf(m)); panel(pn, 1); location.hash = over ? '#/my-cases' : '#demo'; }); };
 };
