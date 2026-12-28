@@ -3,7 +3,7 @@
 const env = (k: string, d = "") => Deno.env.get(k) || d;
 const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", SITE = env("SITE_ORIGIN", "https://vakiliq.vrisama.in"), API = "https://api.razorpay.com/v1";
 const ID = env("RAZORPAY_KEY_ID").trim(), SECRET = env("RAZORPAY_KEY_SECRET").trim();
-const PAISE = 79900, WHAT = "VakilIQ, 30 days"; // ₹799. The same price is written in src/account.js, pay.html and tools/build.py
+const PAISE = 79900, WHAT = "VakilIQ, 30 days"; // ₹799. The same price is written in src/account.js, pay.html, plans.html and tools/build.py
 const HEAD = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
 const say = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: HEAD });
 class Stop extends Error { constructor(public code: string, public status = 400) { super(code); } }

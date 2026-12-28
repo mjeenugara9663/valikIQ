@@ -27,12 +27,12 @@ async function payCall(step) {
 /* Promo codes. The database checks the code, and that this account has not used one before. Not shown inside the phone apps. */
 const PROMO = '<h2>Promo code</h2><form id="pc" class="aform"><label>Enter your code<input id="pcode" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" translate="no"></label><button class="btn small outline">Use this code</button><p id="pcm" role="status"></p></form>';
 const PROMOWHY = { wrong: 'That code is not right. Check it and try again.', used: 'That code has already been used.', expired: 'That code has expired.', once: 'This account has already used a promo code.', tries: 'Too many tries today. Try again tomorrow.' };
+if (INAPP) document.querySelectorAll('#pricing,.price').forEach(x => x.hidden = true); // the stores have their own payment rules
 const promoShow = c => 'VAKIL-' + c.slice(0, 5) + '-' + c.slice(5);
 const daysTo = n => n === 1 ? '1 day' : n + ' days';
 const planLine = () => !PLAN || PLAN.state === 'admin' ? '' : planOver() ? 'Your free trial or paid days have ended.' : PLAN.state === 'trial' ? 'Your free trial ends in ' + daysTo(planLeft()) + '.' : PLAN.state === 'promo' ? 'Your free days end in ' + daysTo(planLeft()) + '.' : 'Your paid days end in ' + daysTo(planLeft()) + '.';
 function showPlan() {
   let b = $('#planbar'); const on = !!USER && !!PLAN && PLAN.state !== 'admin' && !planOver() && planLeft() <= 7;
-  if (INAPP && $('#pricing')) $('#pricing').hidden = true;
   if (!b) { b = document.createElement('div'); b.id = 'planbar'; b.className = 'prev'; b.hidden = true; $('.prev').after(b); }
   b.hidden = !on; b.innerHTML = on ? '<div class="wrap"><span>' + planLine() + '</span> <a href="#/plan">Your plan</a></div>' : '';
 }
