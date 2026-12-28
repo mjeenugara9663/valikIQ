@@ -13,6 +13,7 @@ struct MoreView: View {
             List {
                 Section {
                     page("My account", "person.crop.circle", "#/account")
+                    page("My cases", "folder", "#/my-cases")
                     page("My desk", "tray.full", "#demo")
                     NavigationLink { SavedView() } label: { HStack { Label("Saved copies", systemImage: "arrow.down.doc"); Spacer(); Text("\(saved.list.count)").foregroundStyle(.secondary) } }
                 }
@@ -34,7 +35,7 @@ struct MoreView: View {
                     Toggle(isOn: $ai) { Label("Allow AI drafts", systemImage: "sparkles") }
                     if !Hidden.all.isEmpty { Button { Hidden.all = []; note = "Hidden trainings can be opened again." } label: { Label("Show hidden trainings", systemImage: "eye") } }
                     Button(role: .destructive) { wiping = true } label: { Label("Delete hearings and copies from this iPhone", systemImage: "trash").foregroundStyle(.red) }
-                } header: { Text("Settings") } footer: { Text("AI drafts send the words you type to AI Credits and Anthropic, outside India, when you press the button on a draft page.") }
+                } header: { Text("Settings") } footer: { Text("AI drafts send the words you type or add to AI Credits and Anthropic, outside India, when you press the button on a page that uses AI.") }
                 Section {
                     page("Sources and limits", "checkmark.seal", "#/sources")
                     page("Privacy", "hand.raised", "#/privacy")

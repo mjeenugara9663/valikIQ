@@ -2,14 +2,14 @@ import SwiftUI
 import WebKit
 import SafariServices
 
-/// The one web view of the app. It shows vakiliq.vrisama.in without the website's own header, because the app has native ones.
+/// The one web view of the app. It shows vakiliq.com without the website's own header, because the app has native ones.
 @MainActor final class Web: NSObject, ObservableObject {
     static let shared = Web()
     static let site: URL = {
         #if DEBUG
         if let i = CommandLine.arguments.firstIndex(of: "-site"), CommandLine.arguments.count > i + 1, let u = URL(string: CommandLine.arguments[i + 1]) { return u }
         #endif
-        return URL(string: "https://vakiliq.vrisama.in/")!
+        return URL(string: "https://vakiliq.com/")!
     }()
 
     @Published var title = "VakilIQ"
@@ -28,14 +28,22 @@ import SafariServices
     let view: WKWebView
     private var watch: [NSKeyValueObservation] = []
     private var files: [ObjectIdentifier: URL] = [:]
+    private var waiting: [CheckedContinuation<Bool, Never>] = []
 
-    /// Pages that send what people type to an AI service
-    static let aiPages: Set<String> = ["case-study", "plaint", "application", "written-statement", "reply-notice", "cross-examination", "legal-opinion"]
+    /// Pages for drafts, shown under the Case tools tab
+    static let draftPages: Set<String> = ["case-study", "plaint", "application", "written-statement", "reply-notice", "cross-examination", "legal-opinion"]
 
     private static let script = """
     (() => {
       const post = m => webkit.messageHandlers.app.postMessage(m);
       window.print = () => post('print');
+      // every request to the AI service waits here until the person has allowed it in the app, whichever page it comes from
+      const send = window.fetch.bind(window);
+      window.fetch = async (u, o) => {
+        const to = String(u && u.url || u), how = String(o && o.method || u && u.method || 'GET').toUpperCase();
+        if (how === 'POST' && to.includes('/functions/v1/ai-help') && !(await webkit.messageHandlers.mayUseAI.postMessage(''))) return new Response('{"error":"off"}', { status: 403, headers: { 'Content-Type': 'application/json' } });
+        return send(u, o);
+      };
       // speech is left to the keyboard's own microphone key
       for (const k of ['SpeechRecognition', 'webkitSpeechRecognition']) try { Object.defineProperty(window, k, { value: undefined }); } catch (e) { }
       const css = '.prev,header.top,#products,#pricing,#roadmap,#early,footer nav{display:none!important}html{-webkit-text-size-adjust:100%}input,select,textarea{font-size:16px!important}';
@@ -51,6 +59,7 @@ import SafariServices
         view = WKWebView(frame: .zero, configuration: c)
         super.init()
         c.userContentController.add(Relay(self), name: "app")
+        c.userContentController.addScriptMessageHandler(AIRelay(self), contentWorld: .page, name: "mayUseAI")
         view.navigationDelegate = self; view.uiDelegate = self
         view.allowsBackForwardNavigationGestures = true
         view.isOpaque = false; view.backgroundColor = UIColor(Brand.paper); view.scrollView.backgroundColor = UIColor(Brand.paper)
@@ -78,7 +87,7 @@ import SafariServices
         switch t {
         case .library: return ["library", "law", "search", "catalogue", "forms", "cpc-rules", "record", "old-new", "compare", "offences", "karnataka", "limitation"].contains(page)
         case .judgments: return ["judgments", "judgment", "case", "ilr", "page-images"].contains(page)
-        case .plan: return ["case-plan", "case-flow", "case-route"].contains(page) || Self.aiPages.contains(page)
+        case .plan: return ["case-plan", "case-flow", "case-route"].contains(page) || Self.draftPages.contains(page)
         default: return false
         }
     }
@@ -93,7 +102,6 @@ import SafariServices
         route = f.hasPrefix("/") ? String(f.dropFirst()) : ""
         sync()
         if let id = trainingID, Hidden.has(id) { ask = .hidden; return }
-        if Self.aiPages.contains(page), !UserDefaults.standard.bool(forKey: "aiConsent") { ask = .ai }
     }
     /// Someone said no on a question about this page, so leave it
     func leave() { if view.canGoBack { view.goBack() } else { open("#/library") } }
@@ -145,6 +153,16 @@ import SafariServices
         do { try Saved.shared.add(title: title, pdf: pdf()); notice = "Saved. Open it from More, Saved copies, even without internet." } catch { notice = "This page could not be saved. Check that your iPhone has free space." }
     }
 
+    /// Asks once, before anything is sent. A no holds only for that request, so the person can change their mind.
+    fileprivate func mayUseAI() async -> Bool {
+        if UserDefaults.standard.bool(forKey: "aiConsent") { return true }
+        return await withCheckedContinuation { waiting.append($0); ask = .ai }
+    }
+    func answerAI(_ yes: Bool) {
+        if yes { UserDefaults.standard.set(true, forKey: "aiConsent") }
+        let w = waiting; waiting = []; w.forEach { $0.resume(returning: yes) }
+    }
+
     fileprivate func message(_ m: String) { if m == "print" { printPage() } }
 
     static var top: UIViewController? {
@@ -171,6 +189,15 @@ private final class Relay: NSObject, WKScriptMessageHandler {
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
         guard m.frameInfo.isMainFrame, m.frameInfo.securityOrigin.host == Web.site.host, let s = m.body as? String else { return }
         web?.message(s)
+    }
+}
+
+private final class AIRelay: NSObject, WKScriptMessageHandlerWithReply {
+    weak var web: Web?
+    init(_ w: Web) { web = w }
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) async -> (Any?, String?) {
+        guard m.frameInfo.isMainFrame, m.frameInfo.securityOrigin.host == Web.site.host, let web else { return (false, nil) }
+        return (await web.mayUseAI(), nil)
     }
 }
 
@@ -267,9 +294,9 @@ struct WebScreen: View {
             }
         }
         .alert("Send your words to an AI service?", isPresented: asks(.ai)) {
-            Button("Allow") { UserDefaults.standard.set(true, forKey: "aiConsent") }
-            Button("Don’t allow", role: .cancel) { web.leave() }
-        } message: { Text("When you press the button on this page, the facts you typed go to AI Credits (aicredits.in) and Anthropic, who process them outside India to write the draft. Leave out names and anything that identifies your client. You can change this in More.") }
+            Button("Allow") { web.answerAI(true) }
+            Button("Don’t allow", role: .cancel) { web.answerAI(false) }
+        } message: { Text("What you typed on this page, and the words of any paper you added, go to AI Credits (aicredits.in) and Anthropic, who process them outside India. Leave out names and anything that identifies your client. Nothing is sent if you say no. You can change this in More.") }
         .alert("You have hidden this training", isPresented: asks(.hidden)) { Button("OK") { web.leave() } } message: { Text("You can show it again from More, Settings.") }
         .alert("Report and hide this training?", isPresented: $reporting) {
             Button("Report and hide", role: .destructive) { if let id = web.trainingID { Hidden.all.append(id); Report.send(page: web.route); web.open("#/training") } }

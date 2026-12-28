@@ -2,11 +2,12 @@
 // This function checks who is asking, checks the daily limit, and passes the request to the AI service with the secret key.
 // What people type is not stored or logged here. Only the number of tokens and the cost are kept.
 const env = (k: string, d = "") => Deno.env.get(k) || d;
-const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", KEY = env("AICREDITS_API_KEY").trim(), API = env("AI_BASE_URL", "https://api.aicredits.in/v1"), SITE = env("SITE_ORIGIN", "https://vakiliq.vrisama.in");
-const FIND = env("AI_FIND_MODEL", "anthropic/claude-opus-5.5"), WRITE = env("AI_WRITE_MODEL", "anthropic/claude-opus-5.5");
+const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", KEY = env("AICREDITS_API_KEY").trim(), API = env("AI_BASE_URL", "https://api.aicredits.in/v1"), SITES = env("SITE_ORIGIN", "https://vakiliq.com,https://vakiliq.vrisama.in").split(",").map((s) => s.trim()).filter(Boolean);
+const FIND = env("AI_FIND_MODEL", "anthropic/claude-sonnet-5.6"), WRITE = env("AI_WRITE_MODEL", "anthropic/claude-sonnet-5.6"), PLAN = env("AI_PLAN_MODEL", WRITE);
 // Rupees for a million tokens in and out, as listed on aicredits.in in December 2026. They move with the dollar rate.
 const PRICE: Record<string, [number, number]> = { "anthropic/claude-haiku-5.5": [9.76, 48.8], "anthropic/claude-sonnet-5.6": [195.2, 976.02], "anthropic/claude-opus-5.5": [386.73, 1933.64], "anthropic/claude-opus-5.6": [390.41, 1952.05] };
-const HEAD = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
+const siteOf = (req: Request) => { const o = req.headers.get("Origin") || ""; return SITES.includes(o) ? o : SITES[0]; }; // the real site first, then the test site
+const HEAD = { "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
 const say = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: HEAD });
 class Stop extends Error { constructor(public code: string, public status = 400) { super(code); } }
 
@@ -137,9 +138,36 @@ Rules:
 9. Use no number, amount, date, month or period that is not in the lines or the source. Do not work out a deadline date. What someone says in the lines is a claim, not a proved fact.
 10. Use marks such as [Client], [Other side] and [Person 1] exactly as they appear. Do not say who will win and give no chance of success. Plain English for a client to read. Each text is at most 60 words. Do not mention F or S numbers in "point" or "answer". Give every field in the tool.
 ${FACTS_RULE}`;
+// Case plan. First call: understand the problem, find the law and ask what is missing. Second call: the plan for this one case.
+const PLAN_FIND_SYS = FIND_SYS.replace("Call pick_sections.", "Before a plan is made, you also show that you have understood the problem, and ask what is missing. Call plan_start.") + `
+
+Also give:
+- "problem": what has really happened and what the dispute turns on, in two or three plain sentences, for this case only. Not a list of the facts, and not a general description of this kind of case. If the facts point to a different problem from the one the client complains of, say so. State no law here, and use no number, amount, date or name that is not in the facts.
+- "questions": at most 5 questions whose answers would change this plan: which route is open, what must be done first, whether a time limit has passed, or whether the main thing can be proved. Ask only what the facts do not already say. Tie each to something in these facts. No general questions that would fit any case. State no law in a question, and use no number, amount, date or name that is not in the facts. In "why", say in at most 25 words what each answer would change. If nothing important is missing, give an empty list.
+- In "sections", for a rule in the First Schedule of the CPC write the act as CPC and the section as Order 37 rule 2. Cover every route this client could take, not only the first one that comes to mind, and the time limit for each.
+- "guide": the one kind of case that fits best, or "none".`;
+const PLAN_SYS = `You are a senior advocate in India. A junior has brought you one client's problem and asks: what should we do? You get the advocate's side, the date of the event if known, numbered lines (F1, F2) with the facts, what the client wants and the answers to your questions, and sources (S1, S2) with the words of the law. Work out a plan for this case and call plan_notes.
+
+A plan that would fit another client with the same kind of case is a failure. Every item must turn on something particular in these lines: a date, a paper, a gap, what someone said or did, what this client wants. Leave out the usual steps that anyone would know unless a line makes them matter here. Say which route you would take and why the others are worse for this client.
+
+Rules:
+1. Facts come only from the lines. Do not add, assume or improve a fact, a date, a paper or a motive. What someone says is a claim, not a proved fact. If a question was not answered, plan for both answers or make finding out a step.
+2. Law comes only from the sources. Do not use anything you remember about the law or decided cases. Do not name a case, judgment, Act or section that is not in the sources. An item that states law gives one source, and in "quote" 5 to 40 words in a row copied exactly from it, with no dots or changes of your own. A program deletes the item if the quote is not there. Items that rest only on facts leave source and quote empty and state no law.
+3. "working": think here first, in at most 200 words, in short notes. What does the client really need? What decides the case? Which dates matter against today's date? What is the weakest point? What would the other side do next? This is not shown to anyone.
+4. "summary": your advice in two or three sentences: what to do, in what order, and why that suits this client.
+5. "core": the one to three points on which this case will be won or lost. "why" shows it from the lines.
+6. "routes": the ways open to this client. "fit" is "best" for the one you recommend, "also" for one that can run with it or be kept in reserve, "no" for one that looks tempting but is wrong here. Give exactly one "best", unless the lines are too thin to choose. "get" is what this client would get from it. "why" is the reason in this case. Each needs a source and quote. At most 5.
+7. "clock": time limits and conditions that must be met first. "point" says what must be done and the event it runs from, in the words of the source. "why" compares it with the dates in the lines. Each needs a source and quote. At most 5.
+8. "steps": what to do, in the order to do it. "when" is one of now, before, file, after, hearing: now is the first days, before is before going to court, file is on filing, after is once it is filed, hearing is at evidence and argument. "point" is one action that can be done, naming the paper, the person or the office from the lines. "why" is why it comes there in this case. "fallback" is what to do if it fails or is refused, or empty. "tool" is the draft it needs: notice_reply, plaint, application, written, cross, or none. At most 10.
+9. "proof": the things that must be shown. "state" is "shown", "disputed" or "missing" on the lines. "fix" is how to prove it or close the gap, from papers and people the lines name or point to. At most 7.
+10. "reply": the strongest moves and arguments the other side has in this case, put candidly, and in "answer" how to meet each from the lines or the source. Leave "answer" empty if there is none. At most 5.
+11. "avoid": mistakes that would hurt this client, because of a line or a source. At most 4.
+12. "open": what is still not known and would change the plan. "why" says how the plan would change. At most 5.
+13. Use no number, amount, date, month or period that is not in the lines or the source. Do not work out a deadline date. Use marks such as [Client], [Other side] and [Person 1] exactly as they appear. Do not say who will win and give no chance of success. Never suggest hiding a paper, changing a document, or telling a witness what to say. Plain English. Each text is at most 45 words. Do not mention F or S numbers in any text except "working". Give every field in the tool.
+${FACTS_RULE}`;
 const CHECK_SYS = `You are a strict checker of legal notes in India. Each item has a claim, the reasoning, the fact lines it relies on, and words quoted from a section, with the full section given as a source. Call verdicts with one entry for every item.
 
-Set "ok" to true only if the quoted words, read in their section, together with those fact lines, really support the claim and the reasoning. Set it to false if the item adds a fact, a rule, a time limit or a conclusion that they do not give, gets wrong who must do something or when, treats an allegation as proved, leaves out a condition in the section that changes the answer, or applies a section that does not fit these facts. If you are not sure, set it to false. "Marked shown" means only that the client's facts directly support that thing, not that it is proved. A question for the court or the client passes if it really arises from the quoted words or the fact lines. Something the other side will say passes if the quoted words or the fact lines give them that argument. A paper or witness passes if the fact lines name it or point to it. An item may be a paragraph of a reply to a legal notice. It passes only if the client's own answer in the fact lines, or the quoted words, support every statement it makes for the client. An admission passes only if the client's answer admits exactly that. It may also be a paragraph of a plaint, a written statement or an application to a court. A statement of fact there passes only if the fact lines give every part of it. A relief passes if the fact lines say the client wants it and nothing in the quoted words rules it out. An item may be a question for a witness. It passes if it can fairly be asked from the fact lines, states no disputed fact as proved, and is not insulting. It need not be answered by the lines. A point for argument passes if the fact lines and the quoted words support it as an argument for that side. A short answer in a legal opinion passes only if it keeps every condition the section and the missing facts put on it. A next step or a risk passes if the fact lines or the quoted words raise it. Do not use anything you remember about the law. In "reason", say why in at most 20 words.
+Set "ok" to true only if the quoted words, read in their section, together with those fact lines, really support the claim and the reasoning. Set it to false if the item adds a fact, a rule, a time limit or a conclusion that they do not give, gets wrong who must do something or when, treats an allegation as proved, leaves out a condition in the section that changes the answer, or applies a section that does not fit these facts. If you are not sure, set it to false. "Marked shown" means only that the client's facts directly support that thing, not that it is proved. A question for the court or the client passes if it really arises from the quoted words or the fact lines. Something the other side will say passes if the quoted words or the fact lines give them that argument. A paper or witness passes if the fact lines name it or point to it. An item may be a paragraph of a reply to a legal notice. It passes only if the client's own answer in the fact lines, or the quoted words, support every statement it makes for the client. An admission passes only if the client's answer admits exactly that. It may also be a paragraph of a plaint, a written statement or an application to a court. A statement of fact there passes only if the fact lines give every part of it. A relief passes if the fact lines say the client wants it and nothing in the quoted words rules it out. An item may be a question for a witness. It passes if it can fairly be asked from the fact lines, states no disputed fact as proved, and is not insulting. It need not be answered by the lines. A point for argument passes if the fact lines and the quoted words support it as an argument for that side. A short answer in a legal opinion passes only if it keeps every condition the section and the missing facts put on it. A next step or a risk passes if the fact lines or the quoted words raise it. In a case plan, a route passes only if the quoted words open or close it on these fact lines. A step need not be named in a source, but any law it states must be in the quoted words. A time limit passes only if the event it runs from and the length are as in the quoted words. Do not use anything you remember about the law. In "reason", say why in at most 20 words.
 ${FACTS_RULE}`;
 const str = { type: "string" }, obj = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false }), arr = (items: unknown) => ({ type: "array", items });
 const nums = { type: "array", items: { type: "integer" }, description: "Numbers of the fact lines relied on. Empty if none." };
@@ -173,6 +201,17 @@ const TOOLS = {
   opinion_notes: obj({
     subject: str, answers: arr(obj({ point: { type: "string", description: "The question asked" }, answer: { type: "string", description: "The short answer, with its conditions" }, state: { type: "string", enum: ["yes", "depends", "no"] }, ...LAW })),
     points: arr(obj({ point: str, ...LAW })), risks: arr(obj({ point: str, ...LAW })), steps: arr(obj({ point: str, ...LAW })), open: arr(obj({ point: str, why: str, facts: nums })),
+  }),
+  plan_start: obj({
+    problem: { type: "string", description: "What this case really turns on, in two or three sentences" }, sections: arr(obj({ act: str, section: str })), words: { type: "array", items: str, description: "Up to 6 short phrases of 1 to 3 words to search section headings with" },
+    questions: arr(obj({ point: { type: "string", description: "The question" }, why: { type: "string", description: "What the answer would change" } })), guide: { type: "string", enum: ["police", "complaint", "cheque", "suit", "summary", "divorce", "mutual", "maintenance", "violence", "consumer", "accident", "none"] },
+  }),
+  plan_notes: obj({
+    working: { type: "string", description: "Short notes to think with. Not shown." }, summary: str, core: arr(obj({ point: str, ...LAW })),
+    routes: arr(obj({ point: { type: "string", description: "The route" }, fit: { type: "string", enum: ["best", "also", "no"] }, get: { type: "string", description: "What this client gets from it" }, ...LAW })), clock: arr(obj({ point: str, ...LAW })),
+    steps: arr(obj({ point: { type: "string", description: "One action" }, when: { type: "string", enum: ["now", "before", "file", "after", "hearing"] }, fallback: str, tool: { type: "string", enum: ["notice_reply", "plaint", "application", "written", "cross", "none"] }, ...LAW })),
+    proof: arr(obj({ point: { type: "string", description: "One thing that must be shown" }, state: { type: "string", enum: ["shown", "disputed", "missing"] }, fix: { type: "string", description: "How to prove it or close the gap" }, ...LAW })),
+    reply: arr(obj({ point: str, answer: str, ...LAW })), avoid: arr(obj({ point: str, ...LAW })), open: arr(obj({ point: str, why: str, facts: nums })),
   }),
   verdicts: obj({ verdicts: arr(obj({ item: { type: "string" }, ok: { type: "boolean" }, reason: str })) }),
 };
@@ -211,14 +250,14 @@ async function work(who: string, b: Record<string, unknown>) {
       return { run, read: out };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run, new_status: "failed", t_in: 0, t_out: 0, cost: 0 }); throw e; }
   }
-  const kind = ["reply", "written", "plaint", "application", "cross", "opinion"].includes(String(b.kind)) ? String(b.kind) : "case", answers = kind === "reply" || kind === "written", drafts = kind === "plaint" || kind === "application", plans = kind === "cross" || kind === "opinion";
-  const facts = (kind === "plaint" ? "Drafting: a plaint in a civil suit.\n" : kind === "application" ? "Drafting: an application or complaint to a criminal court.\n" : kind === "cross" ? "Preparing: cross-examination of witnesses and argument.\n" : kind === "opinion" ? "Preparing: a legal opinion for a client.\n" : "") + brief(b, kind === "written" ? 30_000 : kind === "case" ? 8000 : 16_000);
+  const kind = ["reply", "written", "plaint", "application", "cross", "opinion", "plan"].includes(String(b.kind)) ? String(b.kind) : "case", answers = kind === "reply" || kind === "written", drafts = kind === "plaint" || kind === "application", plan = kind === "plan", plans = kind === "cross" || kind === "opinion" || plan;
+  const facts = (kind === "plaint" ? "Drafting: a plaint in a civil suit.\n" : kind === "application" ? "Drafting: an application or complaint to a criminal court.\n" : kind === "cross" ? "Preparing: cross-examination of witnesses and argument.\n" : kind === "opinion" ? "Preparing: a legal opinion for a client.\n" : plan ? "Preparing: a plan for this case.\n" : "") + brief(b, kind === "written" ? 30_000 : kind === "case" ? 8000 : 16_000);
   if (b.step === "find") {
     const run = drafts || plans ? await rpc("ai_open", { who, what: kind }) : await rpc("ai_start", { who });
     try {
-      const { out, cost } = await ask(FIND, FIND_SYS + STATE_RULE(b), facts, "pick_sections", 5000);
+      const { out, cost } = plan ? await ask(PLAN, PLAN_FIND_SYS + STATE_RULE(b), facts, "plan_start", 6000) : await ask(FIND, FIND_SYS + STATE_RULE(b), facts, "pick_sections", 5000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
-      return { run, sections: (out.sections || []).slice(0, 24).map((s: Record<string, unknown>) => ({ act: text(s?.act, 160), section: text(String(s?.section ?? ""), 20) })), words: (out.words || []).slice(0, 6).map((w: unknown) => text(w, 60)) };
+      return { run, sections: (out.sections || []).slice(0, 24).map((s: Record<string, unknown>) => ({ act: text(s?.act, 160), section: text(String(s?.section ?? ""), 20) })), words: (out.words || []).slice(0, 6).map((w: unknown) => text(w, 60)), ...(plan ? { problem: text(out.problem, 900), guide: text(out.guide, 20), questions: (out.questions || []).slice(0, 5).map((q: Record<string, unknown>) => ({ point: text(q?.point, 400), why: text(q?.why, 300) })).filter((q: { point: string }) => q.point) } : {}) };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run, new_status: "failed", t_in: 0, t_out: 0, cost: 0 }); throw e; }
   }
   if (b.step === "write" || b.step === "check") {
@@ -228,11 +267,12 @@ async function work(who: string, b: Record<string, unknown>) {
     const items = check && Array.isArray(b.items) ? b.items.slice(0, 60).map((x) => `Item ${text(x?.id, 8)}\nClaim: ${text(x?.claim, 900)}\nReasoning: ${text(x?.why, 600)}\nFact lines: ${text(x?.facts, 80) || "none"}\nQuoted from ${text(x?.source, 8) || "no source"}: ${text(x?.quote, 500)}`) : [];
     if (check && !items.length) throw new Stop("body");
     if (await rpc("ai_next", { who, run: b.run, step: b.step }) !== true) throw new Stop("expired", 409);
-    const undo = check ? "done" : answers ? "found" : "failed";
+    const undo = check ? "done" : answers || plan ? "found" : "failed"; // a plan that failed can be written again without asking the questions again
     try {
-      const { out, cost } = check ? await ask(WRITE, CHECK_SYS, `${given}\n\nItems to check:\n\n${items.join("\n\n")}`, "verdicts", 10000) : answers ? await ask(WRITE, kind === "written" ? WRITTEN_SYS : REPLY_SYS, given, "reply_notice", 18000) : drafts ? await ask(WRITE, draftSys(kind), given, "court_draft", 18000) : kind === "cross" ? await ask(WRITE, CROSS_SYS, given, "cross_notes", 18000) : kind === "opinion" ? await ask(WRITE, OPINION_SYS, given, "opinion_notes", 18000) : await ask(WRITE, WRITE_SYS, given, "case_notes", 18000);
+      const { out, cost } = check ? await ask(WRITE, CHECK_SYS, `${given}\n\nItems to check:\n\n${items.join("\n\n")}`, "verdicts", 10000) : answers ? await ask(WRITE, kind === "written" ? WRITTEN_SYS : REPLY_SYS, given, "reply_notice", 18000) : drafts ? await ask(WRITE, draftSys(kind), given, "court_draft", 18000) : kind === "cross" ? await ask(WRITE, CROSS_SYS, given, "cross_notes", 18000) : plan ? await ask(PLAN, PLAN_SYS, given, "plan_notes", 16000) : kind === "opinion" ? await ask(WRITE, OPINION_SYS, given, "opinion_notes", 18000) : await ask(WRITE, WRITE_SYS, given, "case_notes", 18000);
       await rpc("ai_log", { run: b.run, new_status: out ? (check ? "checked" : "done") : undo, t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
-      return check ? { verdicts: out.verdicts || [] } : { notes: out, model: WRITE };
+      if (plan) delete out.working;
+      return check ? { verdicts: out.verdicts || [] } : { notes: out, model: plan ? PLAN : WRITE };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run: b.run, new_status: undo, t_in: 0, t_out: 0, cost: 0 }); throw e; }
   }
   throw new Stop("step");
@@ -243,7 +283,8 @@ async function ready() {
   if (Date.now() - seen.at > 300_000) { const r = await fetch(`${API}/credits`, { headers: { Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(8000) }).catch(() => null); if (r) await r.body?.cancel(); seen = { at: Date.now(), why: !r || r.status >= 500 ? "busy" : r.status === 402 ? "credit" : r.status === 401 || r.status === 403 ? "key" : "" }; }
   return seen.why;
 }
-Deno.serve(async (req) => {
+Deno.serve(async (req) => { const r = await answer(req); r.headers.set("Access-Control-Allow-Origin", siteOf(req)); return r; });
+async function answer(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: HEAD });
   try {
     if (req.method === "GET") { const why = await ready(); return say(200, { ready: !why, why }); }
@@ -256,4 +297,4 @@ Deno.serve(async (req) => {
     if (e instanceof Stop) return say(e.status, { error: e.code });
     console.error("AI help failed", e instanceof Error ? e.message : ""); return say(500, { error: "busy" });
   }
-});
+}

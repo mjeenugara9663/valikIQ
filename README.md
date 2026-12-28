@@ -1,6 +1,6 @@
 # VakilIQ
 
-A law library and desk for advocates in India. Live at https://vakiliq.vrisama.in
+A law library and desk for advocates in India. The real site is https://vakiliq.com, served from the branch `production`. The test site is https://vakiliq.vrisama.in, served from `main`. Changes go to `main` first, then to `production`
 
 Visitors see a short landing page. Everything else needs a signed-in account.
 
@@ -13,6 +13,7 @@ Visitors see a short landing page. Everything else needs a signed-in account.
 | `settings.json` | Supabase address and public key, the site address, and `lockLibrary` |
 | `supabase/migrations/` | Database tables and access rules |
 | `tools/build.py` | Builds the website, or one offline file with `--offline` |
+| `tools/build_public.py` | Builds the pages open to Google: the section tables, `robots.txt` and `sitemap.xml`. Needs no key |
 | `tools/unpack.py` | Unlocks `data/*.bin` so the site can be rebuilt |
 | `tools/build_data.py` | Packs the Open Laws India dataset |
 | `tools/official/` | The scripts that read the Gazette PDFs and section tables. Kept as a record of how it was done |
@@ -20,6 +21,10 @@ Visitors see a short landing page. Everything else needs a signed-in account.
 ## The iPhone app
 
 `ios/` holds the app for iPhone, in Swift. It shows this website and adds hearings with reminders, saved copies and an app lock. A push to the branch `ios-app` tests it on GitHub's Mac. A tag such as `ios-v1.0.0` also sends it to App Store Connect, once the Apple keys named in `.github/workflows/ios.yml` are set.
+
+## Case files
+
+Files that lawyers add to a case are in the private storage bucket `casefiles`. The limits are in the table `private.case_settings`: MB for each person, and MB for everyone together. Raise `total_mb` only when the Supabase plan has the room. Supabase's database backups do not include these files.
 
 ## Build it again
 

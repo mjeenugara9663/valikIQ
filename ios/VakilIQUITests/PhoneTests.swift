@@ -55,8 +55,11 @@ final class PhoneTests: XCTestCase {
     func testQuestionBeforeAI() {
         start("http://localhost:8123/index.html"); wait(text("Often used"), "library")
         tab("More"); let c = app.buttons["Case study"].firstMatch; wait(c, "case study"); c.tap()
+        let send = app.webViews.buttons["Prepare the brief"]; wait(send, "the test page"); send.tap()
         wait(app.alerts["Send your words to an AI service?"], "AI question"); picture("8-ai-question")
-        app.alerts.buttons["Don’t allow"].tap(); wait(text("Often used"), "back on the library after saying no")
+        app.alerts.buttons["Don’t allow"].tap(); wait(text("Answer 403"), "nothing sent after a no")
+        send.tap(); wait(app.alerts["Send your words to an AI service?"], "asked again"); app.alerts.buttons["Allow"].tap(); wait(text("Answer 501"), "sent after a yes")
+        send.tap(); XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 4), "asked again after a yes")
     }
 
     func testNoInternet() {
@@ -66,6 +69,7 @@ final class PhoneTests: XCTestCase {
     func testLiveSite() {
         start(nil); wait(text("Sign in to open the law library"), "live sign-in", 120); picture("10-live-signin")
         tab("More"); let p = app.buttons["Privacy"].firstMatch; if !p.isHittable { app.swipeUp() }; p.tap(); wait(text("What we keep"), "live privacy page", 90); picture("11-live-privacy")
+        wait(text("The iPhone app"), "the iPhone part of Privacy", 20); XCTAssertFalse(app.webViews.links["Price"].exists, "prices must not show in the app")
         tab("More"); app.swipeDown(); app.buttons["Training"].firstMatch.tap(); wait(text("Sign in"), "training asks to sign in")
     }
 }

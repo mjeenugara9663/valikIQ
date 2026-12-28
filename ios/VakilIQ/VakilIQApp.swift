@@ -22,7 +22,7 @@ enum Brand {
     static let green = Color(red: 16 / 255, green: 63 / 255, blue: 54 / 255)
     static let paper = Color(red: 252 / 255, green: 250 / 255, blue: 243 / 255)
     static let orange = Color(red: 197 / 255, green: 101 / 255, blue: 48 / 255)
-    static let support = "support@vrisama.in"
+    static let support = "support@vakiliq.com"
 }
 
 enum Tab: Int, CaseIterable {
