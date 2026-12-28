@@ -1,6 +1,6 @@
 # VakilIQ
 
-A law library and desk for advocates in India. Live at https://vakiliq.vrisama.in
+A law library and desk for advocates in India. The real site is https://vakiliq.com, served from the branch `production`. The test site is https://vakiliq.vrisama.in, served from `main`. Changes go to `main` first, then to `production`
 
 Visitors see a short landing page. Everything else needs a signed-in account.
 

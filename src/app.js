@@ -464,6 +464,7 @@ $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d)
 $('#menu').onclick = () => $('#menu').setAttribute('aria-expanded', $('#links').classList.toggle('open'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#links').classList.contains('open')) { closeMenu(); $('#menu').focus(); } });
 const TITLE = document.title;
+if (WEB && SITE.url && location.origin !== SITE.url) document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">'); /* the test site stays out of Google */
 $('#side').innerHTML = PANELS.map(([a], i) => '<button data-panel="' + i + '">' + a + '</button>').join('');
 $('#tabs').innerHTML = GROUPS.map(g => '<button>' + g + '</button>').join(''); $$('#tabs button').forEach((b, i) => b.onclick = () => { $('#query').value = ''; tg = i; drawTopics(); });
 $('#query').oninput = drawTopics; drawTopics(); panel(0, 1);

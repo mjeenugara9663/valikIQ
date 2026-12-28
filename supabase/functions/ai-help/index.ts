@@ -2,11 +2,12 @@
 // This function checks who is asking, checks the daily limit, and passes the request to the AI service with the secret key.
 // What people type is not stored or logged here. Only the number of tokens and the cost are kept.
 const env = (k: string, d = "") => Deno.env.get(k) || d;
-const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", KEY = env("AICREDITS_API_KEY").trim(), API = env("AI_BASE_URL", "https://api.aicredits.in/v1"), SITE = env("SITE_ORIGIN", "https://vakiliq.vrisama.in");
+const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", KEY = env("AICREDITS_API_KEY").trim(), API = env("AI_BASE_URL", "https://api.aicredits.in/v1"), SITES = env("SITE_ORIGIN", "https://vakiliq.com,https://vakiliq.vrisama.in").split(",").map((s) => s.trim()).filter(Boolean);
 const FIND = env("AI_FIND_MODEL", "anthropic/claude-sonnet-5.6"), WRITE = env("AI_WRITE_MODEL", "anthropic/claude-sonnet-5.6"), PLAN = env("AI_PLAN_MODEL", WRITE);
 // Rupees for a million tokens in and out, as listed on aicredits.in in December 2026. They move with the dollar rate.
 const PRICE: Record<string, [number, number]> = { "anthropic/claude-haiku-5.5": [9.76, 48.8], "anthropic/claude-sonnet-5.6": [195.2, 976.02], "anthropic/claude-opus-5.5": [386.73, 1933.64], "anthropic/claude-opus-5.6": [390.41, 1952.05] };
-const HEAD = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
+const siteOf = (req: Request) => { const o = req.headers.get("Origin") || ""; return SITES.includes(o) ? o : SITES[0]; }; // the real site first, then the test site
+const HEAD = { "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
 const say = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: HEAD });
 class Stop extends Error { constructor(public code: string, public status = 400) { super(code); } }
 
@@ -282,7 +283,8 @@ async function ready() {
   if (Date.now() - seen.at > 300_000) { const r = await fetch(`${API}/credits`, { headers: { Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(8000) }).catch(() => null); if (r) await r.body?.cancel(); seen = { at: Date.now(), why: !r || r.status >= 500 ? "busy" : r.status === 402 ? "credit" : r.status === 401 || r.status === 403 ? "key" : "" }; }
   return seen.why;
 }
-Deno.serve(async (req) => {
+Deno.serve(async (req) => { const r = await answer(req); r.headers.set("Access-Control-Allow-Origin", siteOf(req)); return r; });
+async function answer(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: HEAD });
   try {
     if (req.method === "GET") { const why = await ready(); return say(200, { ready: !why, why }); }
@@ -295,4 +297,4 @@ Deno.serve(async (req) => {
     if (e instanceof Stop) return say(e.status, { error: e.code });
     console.error("AI help failed", e instanceof Error ? e.message : ""); return say(500, { error: "busy" });
   }
-});
+}
