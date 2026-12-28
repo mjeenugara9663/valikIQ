@@ -3,7 +3,7 @@
 const AIURL = SITE.supabaseUrl + '/functions/v1/ai-help', CUT = '2024-07-01';
 const AIWHY = {
   signin: 'Your sign-in has ended. Sign in again.', nobody: 'Confirm your email first, then try again.', short: 'Write a little more. Two or three facts are enough to start.', long: 'That is too long. Keep the facts under 8,000 characters.',
-  person_limit: 'You have used all your AI drafts for these 30 days. More open when you pay for the next 30 days.', trial_limit: 'You have used all your free AI drafts.', ended: 'Your free trial or paid days have ended.', tries_limit: 'Too many tries today. Try again tomorrow.', everyone_limit: 'Today’s limit for the whole site has been reached. More open at midnight.', off: 'AI is switched off at the moment.',
+  person_limit: 'You have used all your AI drafts for these 30 days. More open when you pay for the next 30 days.', trial_limit: 'You have used all your free AI drafts.', plan_limit: 'You have used your AI plans for this period. The standard plan is still open, and more AI plans open with your next 30 days.', ended: 'Your free trial or paid days have ended.', tries_limit: 'Too many tries today. Try again tomorrow.', everyone_limit: 'Today’s limit for the whole site has been reached. More open at midnight.', off: 'AI is switched off at the moment.',
   credit: 'The AI account has run out of credit.', key: 'The AI account refused the request.', nokey: 'AI is not connected yet.', busy: 'The AI service is busy. Try again in a minute.', slow: 'The AI took too long. Try again.', unread: 'The AI’s answer came back incomplete. Try again.', expired: 'This took too long and has expired. Start again.'
 };
 async function aiCall(body) {
