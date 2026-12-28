@@ -52,7 +52,7 @@ def day(*f): # the date of the last change, from git, so an unchanged page keeps
 def build():
     w=lambda f,t:(os.makedirs(os.path.dirname(f'{S}/{f}') or '.',exist_ok=True),open(f'{S}/{f}','w',encoding='utf8').write(t))
     for p in P: w(p['slug']+'/index.html',page(p))
-    U=[('/',['src/land.html','src/page.html'])]+[(f'/{p["slug"]}/',['src/section-tables.json','tools/build_public.py']) for p in P]+[(f'/{f}',[f]) for f in ('pay.html','support.html')]
+    U=[('/',['src/land.html','src/page.html'])]+[(f'/{p["slug"]}/',['src/section-tables.json','tools/build_public.py']) for p in P]+[(f'/{f}',[f]) for f in ('plans.html','pay.html','support.html')]
     w('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{day(*f)}</lastmod></url>\n' for u,f in U)+'</urlset>\n')
     w('robots.txt',f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
     print('public pages built for',SITE)
