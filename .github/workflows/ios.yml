@@ -11,8 +11,8 @@ permissions:
 jobs:
   test:
     if: github.ref_type == 'branch'
-    runs-on: macos-26
-    timeout-minutes: 45
+    runs-on: macos-26-intel # its own queue, often shorter than that of macos-26
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -44,8 +44,8 @@ jobs:
         if: always()
         with: { name: phone, path: shots }
   archive:
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: macos-26-intel # its own queue, often shorter than that of macos-26
+    timeout-minutes: 45
     env: { TEAM: "${{ vars.APPLE_TEAM_ID }}" }
     steps:
       - uses: actions/checkout@v4
