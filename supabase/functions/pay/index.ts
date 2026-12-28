@@ -3,7 +3,7 @@
 const env = (k: string, d = "") => Deno.env.get(k) || d;
 const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", SITES = env("SITE_ORIGIN", "https://vakiliq.com,https://vakiliq.vrisama.in").split(",").map((s) => s.trim()).filter(Boolean), API = "https://api.razorpay.com/v1";
 const ID = env("RAZORPAY_KEY_ID").trim(), SECRET = env("RAZORPAY_KEY_SECRET").trim();
-const PAISE = 79900, WHAT = "VakilIQ, 30 days"; // ₹799. The same price is written in src/account.js, pay.html, plans.html and tools/build.py
+const PAISE = 49900, WHAT = "VakilIQ, 30 days"; // ₹499. The same price is written in src/account.js, pay.html, plans.html and tools/build.py
 const siteOf = (req: Request) => { const o = req.headers.get("Origin") || ""; return SITES.includes(o) ? o : SITES[0]; }; // the real site first, then the test site
 const HEAD = { "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
 const say = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: HEAD });
