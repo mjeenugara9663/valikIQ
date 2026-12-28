@@ -13,6 +13,7 @@ struct MoreView: View {
             List {
                 Section {
                     page("My account", "person.crop.circle", "#/account")
+                    NavigationLink { PlanView() } label: { Label("Your plan", systemImage: "checkmark.rectangle") }
                     page("My cases", "folder", "#/my-cases")
                     page("My desk", "tray.full", "#demo")
                     NavigationLink { SavedView() } label: { HStack { Label("Saved copies", systemImage: "arrow.down.doc"); Spacer(); Text("\(saved.list.count)").foregroundStyle(.secondary) } }

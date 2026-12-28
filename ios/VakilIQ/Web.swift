@@ -215,6 +215,7 @@ extension Web: WKNavigationDelegate {
     func webView(_ w: WKWebView, navigationAction: WKNavigationAction, didBecome d: WKDownload) { d.delegate = self }
     func webView(_ w: WKWebView, navigationResponse: WKNavigationResponse, didBecome d: WKDownload) { d.delegate = self }
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { failed(e) }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { Task { await Plan.shared.deliverWaiting() } }
     func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { failed(e) }
     private func failed(_ e: Error) {
         let c = e as NSError
@@ -268,12 +269,18 @@ struct WebHost: UIViewRepresentable {
 struct WebScreen: View {
     @ObservedObject var web: Web
     @State private var reporting = false
+    @State private var buying = false
     var body: some View {
         NavigationStack {
             ZStack {
                 WebHost().opacity(web.offline ? 0 : 1)
                 if web.offline { OfflineView(retry: web.reload) } else if web.loading { ProgressView().controlSize(.large) }
             }
+            // the website shows no price inside the app. Here the plan is sold through Apple instead.
+            .safeAreaInset(edge: .bottom) {
+                if web.page == "plan" && !web.offline { Button { buying = true } label: { Text("See the 30-day plan").bold().frame(maxWidth: .infinity).padding(.vertical, 6) }.buttonStyle(.borderedProminent).padding().background(Brand.paper) }
+            }
+            .sheet(isPresented: $buying) { NavigationStack { PlanView().toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { buying = false } } } }.tint(Brand.green) }
             .navigationTitle(web.title).navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Brand.paper, for: .navigationBar)
             .toolbar {

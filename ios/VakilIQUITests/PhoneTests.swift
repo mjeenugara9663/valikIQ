@@ -1,3 +1,4 @@
+import StoreKitTest
 import XCTest
 
 /// Walks through the app and takes the App Store pictures. The library pages come from the copy of the site that test/site.sh makes,
@@ -60,6 +61,19 @@ final class PhoneTests: XCTestCase {
         app.alerts.buttons["Don’t allow"].tap(); wait(text("Answer 403"), "nothing sent after a no")
         send.tap(); wait(app.alerts["Send your words to an AI service?"], "asked again"); app.alerts.buttons["Allow"].tap(); wait(text("Answer 501"), "sent after a yes")
         send.tap(); XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 4), "asked again after a yes")
+    }
+
+    func testBuyingThePlan() throws {
+        // a pretend App Store with the plan in it, only for this test
+        let shop = #"{"identifier":"8F1D2A10","nonRenewingSubscriptions":[{"displayPrice":"499","familyShareable":false,"internalID":"6A0E1C22","localizations":[{"description":"VakilIQ for 30 days","displayName":"VakilIQ, 30 days","locale":"en_US"}],"productID":"in.vrisama.vakiliq.days30","referenceName":"30 days","type":"NonRenewingSubscription"}],"products":[],"settings":{"_locale":"en_US","_storefront":"IND"},"subscriptionGroups":[],"version":{"major":3,"minor":0}}"#
+        let f = FileManager.default.temporaryDirectory.appendingPathComponent("Shop.storekit"); try shop.write(to: f, atomically: true, encoding: .utf8)
+        let store = try SKTestSession(contentsOf: f); store.resetToDefaultState(); store.clearTransactions(); store.disableDialogs = true
+        start("http://localhost:8123/index.html?plan=1")
+        let see = app.buttons["See the 30-day plan"]; wait(see, "plan button"); picture("12-plan-page"); see.tap()
+        let buy = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Buy 30 days for'")).firstMatch; wait(buy, "price"); XCTAssertTrue(buy.label.contains("499"), buy.label); picture("13-plan"); buy.tap()
+        wait(app.alerts.firstMatch, "answer after paying"); XCTAssertEqual(app.alerts.firstMatch.label, "Payment received. 30 days were added to your account."); app.alerts.buttons["OK"].tap()
+        wait(app.staticTexts["Your paid days end in 30 days."].firstMatch, "days added"); picture("14-paid")
+        XCTAssertEqual(store.allTransactions().count, 1)
     }
 
     func testNoInternet() {

@@ -22,6 +22,8 @@ Visitors see a short landing page. Everything else needs a signed-in account.
 
 `ios/` holds the app for iPhone, in Swift. It shows this website and adds hearings with reminders, saved copies and an app lock. A push to the branch `ios-app` tests it on GitHub's Mac. A tag such as `ios-v1.0.0` also sends it to App Store Connect, once the Apple keys named in `.github/workflows/ios.yml` are set.
 
+The app sells the 30-day plan through Apple, as the non-renewing subscription `in.vrisama.vakiliq.days30`. `supabase/functions/apple/` checks Apple's signature and adds the days. It is not live yet. To switch it on: run the migration `20261228170000_vakiliq_apple.sql`, deploy the function with "Verify JWT" off, put the emails of the test accounts in its secret `APPLE_TEST_ACCOUNTS`, and give its address to App Store Connect for server notifications (version 2), so that a refund takes the days back. Then add Apple to the payment part of the Privacy page.
+
 ## Case files
 
 Files that lawyers add to a case are in the private storage bucket `casefiles`. The limits are in the table `private.case_settings`: MB for each person, and MB for everyone together. Raise `total_mb` only when the Supabase plan has the room. Supabase's database backups do not include these files.

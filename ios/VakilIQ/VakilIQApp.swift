@@ -64,7 +64,7 @@ struct RootView: View {
         }
         .background(Brand.paper.ignoresSafeArea())
         .tint(Brand.green)
-        .onAppear { Lock.shared.start() }
+        .onAppear { Lock.shared.start(); Plan.shared.start() }
         .onChange(of: phase) { _, p in Lock.shared.phase(p) }
     }
 }
