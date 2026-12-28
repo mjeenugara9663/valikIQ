@@ -11,7 +11,17 @@ permissions:
 jobs:
   test:
     if: github.ref_type == 'branch'
-    runs-on: macos-26-intel # its own queue, often shorter than that of macos-26
+    name: test ${{ matrix.part }} ${{ matrix.mac }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # GitHub often has no free macos-26. The Intel Macs have their own queue but are slow. The screens are fine if they pass on one of the two.
+          - { part: screens, mac: macos-26, ios: '26.5' }
+          - { part: screens, mac: macos-26-intel, ios: '26.5' }
+          # Apple's pretend shop does not work on the iOS 26.5 simulator (developer.apple.com/forums/thread/826971)
+          - { part: shop, mac: macos-26-intel, ios: '26.2' }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
@@ -26,9 +36,10 @@ jobs:
         run: |
           set -o pipefail
           T=$(xcrun simctl list devicetypes | grep -oE 'iPhone 1[67] Pro Max' | sort | tail -1); echo "Simulator: $T"
-          ID=$(xcrun simctl create Phone "$T"); xcrun simctl boot $ID; xcrun simctl bootstatus $ID
+          xcrun simctl list runtimes | grep iOS; ID=$(xcrun simctl create Phone "$T" "iOS${{ matrix.ios }}"); xcrun simctl boot $ID; xcrun simctl bootstatus $ID
           xcrun simctl status_bar $ID override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
-          xcodebuild test -project VakilIQ.xcodeproj -scheme VakilIQ -destination "id=$ID" -parallel-testing-enabled NO -resultBundlePath ../out/r.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out.log | grep -E "error:|warning:|Test Case|\*\* " || { tail -40 ../out.log; exit 1; }
+          P=(); B=VakilIQUITests/PhoneTests/testBuyingThePlan; U=VakilIQTests; [ "${{ matrix.part }}" = shop ] && P=(-only-testing:$B -only-testing:$U) || P=(-skip-testing:$B -skip-testing:$U)
+          xcodebuild test "${P[@]}" -project VakilIQ.xcodeproj -scheme VakilIQ -destination "id=$ID" -parallel-testing-enabled NO -resultBundlePath ../out/r.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out.log | grep -E "error:|warning:|Test Case|\*\* " || { tail -40 ../out.log; exit 1; }
       - if: always()
         run: |
           mkdir -p shots; cp out.log shots/ || true
@@ -42,7 +53,7 @@ jobs:
           P
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: phone, path: shots }
+        with: { name: 'phone-${{ matrix.part }}-${{ matrix.mac }}', path: shots }
   archive:
     runs-on: macos-26-intel # its own queue, often shorter than that of macos-26
     timeout-minutes: 45

@@ -41,8 +41,8 @@ import SafariServices
       // every request to the AI service waits here until the person has allowed it in the app, whichever page it comes from
       const send = window.fetch.bind(window);
       window.fetch = async (u, o) => {
-        const to = String(u && u.url || u), how = String(o && o.method || u && u.method || 'GET').toUpperCase();
-        if (how === 'POST' && to.includes('/functions/v1/ai-help') && !(await webkit.messageHandlers.mayUseAI.postMessage(''))) return new Response('{"error":"off"}', { status: 403, headers: { 'Content-Type': 'application/json' } });
+        const to = new URL(u && u.url || u, location.href).pathname, how = String(o && o.method || u && u.method || 'GET').toUpperCase();
+        if (how === 'POST' && to.endsWith('/functions/v1/ai-help') && !(await webkit.messageHandlers.mayUseAI.postMessage(''))) return new Response('{"error":"off"}', { status: 403, headers: { 'Content-Type': 'application/json' } });
         return send(u, o);
       };
       // speech is left to the keyboard's own microphone key
