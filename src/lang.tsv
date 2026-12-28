@@ -1637,7 +1637,7 @@ A second AI check read each point against your facts and the law, and removed wh
 Use one only after you have checked it yourself.	ನೀವೇ ಪರಿಶೀಲಿಸಿದ ನಂತರ ಮಾತ್ರ ಇವುಗಳನ್ನು ಬಳಸಿ.	इनका उपयोग स्वयं जाँचने के बाद ही करें।
 Case read, no plan yet	ಪ್ರಕರಣ ಓದಲಾಗಿದೆ, ಯೋಜನೆ ಇನ್ನೂ ಇಲ್ಲ	मामला पढ़ा गया, योजना अभी नहीं
 Want a plan for your own case? Use AI	ನಿಮ್ಮದೇ ಪ್ರಕರಣಕ್ಕೆ ಯೋಜನೆ ಬೇಕೇ? AI ಬಳಸಿ	अपने मामले की योजना चाहिए? AI का उपयोग करें
-Write what happened. The AI asks what is missing and plans the case from your facts. You can make # AI plans in # days. Each one also uses one of your AI drafts.	ಏನಾಯಿತು ಎಂದು ಬರೆಯಿರಿ. ಬಿಟ್ಟುಹೋದದ್ದನ್ನು AI ಕೇಳಿ, ನಿಮ್ಮ ಸಂಗತಿಗಳಿಂದ ಯೋಜನೆ ಮಾಡುತ್ತದೆ. #2 ದಿನಗಳಲ್ಲಿ #1 AI ಯೋಜನೆ ಮಾಡಬಹುದು. ಪ್ರತಿಯೊಂದೂ ನಿಮ್ಮ ಒಂದು AI ಕರಡನ್ನೂ ಬಳಸುತ್ತದೆ.	लिखें कि क्या हुआ। जो छूटा है वह AI पूछता है और आपके तथ्यों से योजना बनाता है। आप #2 दिनों में #1 AI योजनाएँ बना सकते हैं। हर योजना में आपका एक AI मसौदा भी लगता है।
+Write what happened. The AI asks what is missing and plans the case from your facts. You can make # AI plans in # days. They do not use up your other AI drafts.	ಏನಾಯಿತು ಎಂದು ಬರೆಯಿರಿ. ಬಿಟ್ಟುಹೋದದ್ದನ್ನು AI ಕೇಳಿ, ನಿಮ್ಮ ಸಂಗತಿಗಳಿಂದ ಯೋಜನೆ ಮಾಡುತ್ತದೆ. #2 ದಿನಗಳಲ್ಲಿ #1 AI ಯೋಜನೆ ಮಾಡಬಹುದು. ಇವು ನಿಮ್ಮ ಇತರ AI ಕರಡುಗಳನ್ನು ಬಳಸುವುದಿಲ್ಲ.	लिखें कि क्या हुआ। जो छूटा है वह AI पूछता है और आपके तथ्यों से योजना बनाता है। आप #2 दिनों में #1 AI योजनाएँ बना सकते हैं। इनसे आपके दूसरे AI मसौदे कम नहीं होते।
 Plan my case with AI	AI ನಿಂದ ನನ್ನ ಪ್ರಕರಣದ ಯೋಜನೆ ಮಾಡಿ	AI से मेरे मामले की योजना बनाएँ
 Open your AI plan	ನಿಮ್ಮ AI ಯೋಜನೆ ತೆರೆಯಿರಿ	अपनी AI योजना खोलें
 Go on with your case	ನಿಮ್ಮ ಪ್ರಕರಣವನ್ನು ಮುಂದುವರಿಸಿ	अपना मामला आगे बढ़ाएँ

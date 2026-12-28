@@ -1,7 +1,7 @@
 /* Built by tools/build.py. Edit the files in src/ instead. */
 const N = {"a": 861, "s": 36895, "w": 1643};
 const NCASES = 22140;
-const SITE = {"supabaseUrl": "https://sjuazxcytzeyhkmbwcjd.supabase.co", "supabaseKey": "sb_publishable_ANO5TXUu7rK2g4TT1crQNw_p98j_-d2", "lock": true, "v": "df4de5a92e", "lv": "4e42332974"};
+const SITE = {"supabaseUrl": "https://sjuazxcytzeyhkmbwcjd.supabase.co", "supabaseKey": "sb_publishable_ANO5TXUu7rK2g4TT1crQNw_p98j_-d2", "lock": true, "v": "df4de5a92e", "lv": "ed27bab8f5"};
 /* ===== SETTINGS YOU CAN CHANGE ===== */
 /* Put your email address between the quotes to switch on the early-access form, e.g. 'hello@yourdomain.in' */
 const CONTACT_EMAIL = '';
@@ -2242,7 +2242,7 @@ async function cpAsk(R, m, btn) {
 }
 const cpGo = () => { if (!/^#\/case-plan/.test(location.hash)) return; if (location.hash === '#/case-plan/ai') { route(); scrollTo(0, 0); } else location.hash = '#/case-plan/ai'; };
 /* the choice at the top of the Case plan page. The standard plan stands below it and needs no AI */
-const cpBox = () => '<section class="cpu cpai"><h2>Want a plan for your own case? Use AI</h2><p>Write what happened. The AI asks what is missing and plans the case from your facts. You can make 2 AI plans in 30 days. Each one also uses one of your AI drafts.</p><p class="actions"><a class="btn" href="#/case-plan/ai">' + (CP.out ? 'Open your AI plan' : CP.found ? 'Go on with your case' : 'Plan my case with AI') + '</a><span class="muted" id="cpl"></span></p></section>';
+const cpBox = () => '<section class="cpu cpai"><h2>Want a plan for your own case? Use AI</h2><p>Write what happened. The AI asks what is missing and plans the case from your facts. You can make 2 AI plans in 30 days. They do not use up your other AI drafts.</p><p class="actions"><a class="btn" href="#/case-plan/ai">' + (CP.out ? 'Open your AI plan' : CP.found ? 'Go on with your case' : 'Plan my case with AI') + '</a><span class="muted" id="cpl"></span></p></section>';
 const cpUsed = d => d.plan_limit == null ? '' : d.plans + ' of ' + d.plan_limit + ' AI plans used.';
 const cpLeft = () => SB.rpc('ai_mine').then(r => { if (!r.error && $('#cpl')) $('#cpl').textContent = r.data.on ? cpUsed(r.data) : AIWHY.off; });
 const cpSteps = n => '<ol class="cps">' + ['Your case', 'What is missing', 'The plan'].map((t, i) => '<li' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + t + '</li>').join('') + '</ol>';
@@ -2252,10 +2252,10 @@ async function cpPage(show) {
     '<form id="cpf" class="csf"><div class="two"><label>You act for<select name="side">' + AISIDES.map(s => '<option' + (s === R.side ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></label><label>When did it happen?<input type="date" name="date" value="' + esc(R.date) + '"><small>Decides between the old and new criminal laws. Leave empty if you are not sure.</small></label>' + stateField(R) + '</div><p><button type="button" class="lnk" id="cpd">Fill in a made-up case</button></p>' +
     '<label for="cp-t">What happened</label><textarea id="cp-t" name="text" rows="10" maxlength="9000" required aria-describedby="cph">' + esc(R.text) + '</textarea><small id="cph">Put each fact on its own line. Give dates, amounts, who said what, and which papers exist. Include what goes against your client.</small>' +
     '<label for="cp-w">What does your client want?</label><textarea id="cp-w" name="want" rows="3" maxlength="1500" aria-describedby="cpwh">' + esc(R.want) + '</textarea><small id="cpwh">The money, the land, bail, an end to it, a settlement? By when? The best route depends on this.</small>' +
-    plNames(R, '<label>Your client<input name="client" required value="' + esc(R.client) + '"></label><label>The other side<input name="sender" value="' + esc(R.sender) + '"></label>', '<label>Other names, such as witnesses<input name="others" value="' + esc(R.others) + '"><small>Separate them with commas.</small></label>') + plWarn + '<button class="btn">Read my case</button><p class="muted">You can make 2 AI plans in 30 days. A plan is counted when the AI has read your case.</p><p class="muted" id="cpl"></p><p class="muted" id="csu"></p><div class="fmsg" id="cpm" role="status" aria-live="polite"></div></form><p><a class="lnk" href="#/case-plan">Back to the standard plan, without AI</a></p>');
+    plNames(R, '<label>Your client<input name="client" required value="' + esc(R.client) + '"></label><label>The other side<input name="sender" value="' + esc(R.sender) + '"></label>', '<label>Other names, such as witnesses<input name="others" value="' + esc(R.others) + '"><small>Separate them with commas.</small></label>') + plWarn + '<button class="btn">Read my case</button><p class="muted">You can make 2 AI plans in 30 days. A plan is counted when the AI has read your case.</p><p class="muted" id="cpl"></p><div class="fmsg" id="cpm" role="status" aria-live="polite"></div></form><p><a class="lnk" href="#/case-plan">Back to the standard plan, without AI</a></p>');
   const f = $('#cpf'), m = $('#cpm'), keys = ['side', 'date', 'state', 'text', 'want', 'client', 'sender', 'others'], sync = () => { keys.forEach(k => R[k] = f[k].value); $('#rs').textContent = cpFacts(R).f.map((x, i) => (i + 1) + '. ' + x).join('\n') || 'Write the facts first.'; const all = R.text + '\n' + R.want, tip = indLetters(all) > 40 ? nameTip(all, R) : ''; if ($('#nt').innerHTML !== tip) $('#nt').innerHTML = tip; };
   f.oninput = sync; f.onchange = sync; sync(); $('#cpd').onclick = () => { Object.entries(CPDEMO).forEach(([k, v]) => { f[k].value = v; }); sync(); };
-  f.onsubmit = e => { e.preventDefault(); sync(); if (nameStop(R.text + '\n' + R.want, R, m)) return; cpAsk(R, m, $('button.btn', f)); }; plUsed(); cpLeft();
+  f.onsubmit = e => { e.preventDefault(); sync(); if (nameStop(R.text + '\n' + R.want, R, m)) return; cpAsk(R, m, $('button.btn', f)); }; cpLeft();
 };
 function cpQuestions(R) {
   planPage('case-plan', 'Case plan', 'Before the plan', 'Check that the problem is understood, and answer what you can.', cpSteps(2) +
