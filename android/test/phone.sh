@@ -2,7 +2,7 @@
 # Opens the app on an emulator, takes pictures, and fails if it does not start or if it crashes.
 # usage: phone.sh   (needs one running emulator, and out/app-test.apk)
 set -u
-mkdir -p shots; P=in.vrisama.vakiliq; SITE=https://vakiliq.vrisama.in; bad=0
+mkdir -p shots; P=in.vrisama.vakiliq; SITE=https://vakiliq.com; bad=0
 say() { echo "$*" | tee -a shots/result.txt; echo "::notice title=Phone test::$*"; } # shows on the run's summary page
 shot() { sleep "${2:-6}"; adb exec-out screencap -p > "shots/$1.png"; }
 top() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity' ; }

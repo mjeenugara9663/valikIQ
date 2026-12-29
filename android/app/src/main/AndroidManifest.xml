@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- VakilIQ for Android: a Trusted Web Activity. It opens https://vakiliq.vrisama.in full screen in the phone's own
+<!-- VakilIQ for Android: a Trusted Web Activity. It opens https://vakiliq.com full screen in the phone's own
      browser engine. Google's androidbrowserhelper library does the work. Based on the Bubblewrap template (Apache 2.0). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
