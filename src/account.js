@@ -12,7 +12,7 @@ let PLAN = null, CLOCK = 0;
 const AFTER = new Set(['plan', 'my-case', 'my-cases', 'account', 'password', 'admin', 'privacy', 'terms', 'signin', 'signup', 'forgot']);
 const loadPlan = async () => { PLAN = null; if (!USER) return; const r = await SB.rpc('my_access'); if (!r.error && r.data) { PLAN = r.data; CLOCK = Date.parse(PLAN.now) - Date.now(); } };
 const planLeft = () => PLAN && PLAN.until ? Math.ceil((Date.parse(PLAN.until) - Date.now() - CLOCK) / 864e5) : 0;
-const noLimit = () => !!PLAN && PLAN.state === 'admin'; // admins have no limit on AI drafts or AI plans
+const noLimit = () => !!PLAN && (PLAN.state === 'admin' || PLAN.no_limit === true); // admins, and people in private.ai_unlimited, have no limit on AI drafts or AI plans
 const planOver = () => !!USER && !!PLAN && PLAN.state !== 'admin' && (PLAN.state === 'ended' || Date.parse(PLAN.until) <= Date.now() + CLOCK);
 /* Inside the phone apps no price and no link to pay is shown: Google and Apple have their own rules for payments. When unsure, treat it as an app. */
 const INAPP = (() => { let a = false; try { a = sessionStorage.getItem('vakiliq-app') === '1'; if (document.referrer.startsWith('android-app://')) { a = true; sessionStorage.setItem('vakiliq-app', '1'); } } catch (e) { } const u = navigator.userAgent; return a || /; wv\)/.test(u) || (/AppleWebKit/.test(u) && !/Safari\/|Chrome/.test(u)) || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; })();
