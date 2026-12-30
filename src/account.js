@@ -3,13 +3,13 @@ const SB = SITE.supabaseUrl && SITE.supabaseKey ? supabase.createClient(SITE.sup
 let ADMIN = false, USER = null, SESSION = null, RECOVERY = false, LINKERR = '';
 const HOMEURL = () => location.origin + location.pathname;
 /* SITE.lock: every page except these needs a signed-in account. The law files are encrypted, and the database gives the key only to signed-in accounts that are not suspended. */
-const OPEN = new Set(['signin', 'signup', 'forgot', 'password', 'privacy', 'terms', 'join']);
+const OPEN = new Set(['signin', 'signup', 'forgot', 'password', 'privacy', 'terms', 'join', 'how-to']);
 const locked = v => SITE.lock && !USER && !OPEN.has(v);
 let LKEY = null;
 /* Free trial, then paid periods of 30 days. The database decides (my_access) and refuses the library key, the AI and new desk entries after the trial. These pages only explain it.
    After the trial a person can still sign in, download or delete their desk entries, and delete the account. */
 let PLAN = null, CLOCK = 0;
-const AFTER = new Set(['plan', 'my-case', 'my-cases', 'account', 'password', 'admin', 'privacy', 'terms', 'signin', 'signup', 'forgot']);
+const AFTER = new Set(['plan', 'my-case', 'my-cases', 'account', 'password', 'admin', 'privacy', 'terms', 'signin', 'signup', 'forgot', 'how-to']);
 const loadPlan = async () => { PLAN = null; if (!USER) return; const r = await SB.rpc('my_access'); if (!r.error && r.data) { PLAN = r.data; CLOCK = Date.parse(PLAN.now) - Date.now(); } };
 const planLeft = () => PLAN && PLAN.until ? Math.ceil((Date.parse(PLAN.until) - Date.now() - CLOCK) / 864e5) : 0;
 const noLimit = () => !!PLAN && (PLAN.state === 'admin' || PLAN.no_limit === true); // admins, and people in private.ai_unlimited, have no limit on AI drafts or AI plans
@@ -118,7 +118,7 @@ const AV = {
   account: async () => {
     if (!USER) return void (location.hash = '#/signin');
     const m = USER.user_metadata || {}, n = Object.keys(F).reduce((s, k) => s + own.list(k).length, 0);
-    authPage('My account', 'My account', '', '<dl class="facts"><dt>Email</dt><dd>' + esc(USER.email) + '</dd>' + (planLine() ? '<dt>Plan</dt><dd><span>' + planLine() + '</span> <a class="lnk" href="#/plan">Your plan</a></dd>' : '') + '<dt>Desk entries</dt><dd>' + n + '</dd></dl><p><a class="btn" href="#demo">Open my desk</a> <a class="btn outline" href="#/library">Open the law library</a> <a class="btn outline" href="#/ai-usage">AI usage</a>' + (ADMIN ? ' <a class="btn outline" href="#/admin">Open admin</a>' : '') + '</p><h2>Your details</h2><form id="fa" class="aform">' + fld('Name', 'name', 'text', 'name', ' required maxlength="100" value="' + esc(m.name) + '"') + fld('City and court', 'city', 'text', '', ' maxlength="120" value="' + esc(m.city) + '"') + '<button class="btn small">Save details</button>' + MSG + '</form><h2>Password</h2><p><a class="lnk" href="#/password">Change my password</a></p><h2>Sign out</h2><div class="actions"><button class="btn small outline" data-out="local">Sign out</button><button class="btn small outline" data-out="global">Sign out on every device</button></div><h2>Delete my account</h2><p>This permanently deletes your account and everything in your desk. It cannot be undone.</p><form id="fd" class="aform">' + fld('Type DELETE to confirm', 'sure', 'text', 'off', ' required pattern="DELETE"') + '<button class="btn small outline">Delete my account</button>' + MSG + '</form>');
+    authPage('My account', 'My account', '', '<dl class="facts"><dt>Email</dt><dd>' + esc(USER.email) + '</dd>' + (planLine() ? '<dt>Plan</dt><dd><span>' + planLine() + '</span> <a class="lnk" href="#/plan">Your plan</a></dd>' : '') + '<dt>Desk entries</dt><dd>' + n + '</dd></dl><p><a class="btn" href="#demo">Open my desk</a> <a class="btn outline" href="#/library">Open the law library</a> <a class="btn outline" href="#/ai-usage">AI usage</a> <a class="btn outline" href="#/how-to">How to use VakilIQ</a>' + (ADMIN ? ' <a class="btn outline" href="#/admin">Open admin</a>' : '') + '</p><h2>Your details</h2><form id="fa" class="aform">' + fld('Name', 'name', 'text', 'name', ' required maxlength="100" value="' + esc(m.name) + '"') + fld('City and court', 'city', 'text', '', ' maxlength="120" value="' + esc(m.city) + '"') + '<button class="btn small">Save details</button>' + MSG + '</form><h2>Password</h2><p><a class="lnk" href="#/password">Change my password</a></p><h2>Sign out</h2><div class="actions"><button class="btn small outline" data-out="local">Sign out</button><button class="btn small outline" data-out="global">Sign out on every device</button></div><h2>Delete my account</h2><p>This permanently deletes your account and everything in your desk. It cannot be undone.</p><form id="fd" class="aform">' + fld('Type DELETE to confirm', 'sure', 'text', 'off', ' required pattern="DELETE"') + '<button class="btn small outline">Delete my account</button>' + MSG + '</form>');
     wire('fa', async f => { ok(await SB.auth.updateUser({ data: { name: f.get('name').trim(), city: f.get('city').trim() } })); return 'Saved.'; });
     wire('fd', async f => { if (f.get('sure') !== 'DELETE') throw { say: 'Type DELETE in capitals to confirm.' }; await TRSTORE.supabase.del(await trRpc('training_files', { only_unused: false })); await CFS.wipe(); const lost = (await trRpc('case_room', { all_ages: true })).lost; if (lost.length) await SB.storage.from('casefiles').remove(lost); ok(await SB.rpc('delete_my_account')); await SB.auth.signOut({ scope: 'local' }); return ''; });
   }
@@ -167,6 +167,26 @@ const cloud = {
 };
 function showAccount() { const a = $('#acct'); if (!a) return; a.textContent = USER ? 'My account' : 'Sign in'; a.href = USER ? '#/account' : '#/signin'; $$('[data-early]').forEach(b => { if (!b.closest('#pricing')) b.hidden = !!USER; }); let n = $('#anav'); if (ADMIN && !n) { n = document.createElement('a'); n.id = 'anav'; n.href = '#/admin'; n.textContent = 'Admin'; $('#links').append(n); } if (n) n.hidden = !ADMIN; }
 async function setSession(s) { const id = s && s.user.id, was = USER && USER.id; SESSION = s; USER = s ? s.user : null; if (id === was) return false; ADMIN = false; PLAN = null; if (USER) { await loadPlan().catch(() => { }); try { const r = await SB.rpc('is_admin'); ADMIN = r.data === true; } catch (e) { } } showAccount(); showPlan(); document.body.classList.toggle('out', !!SITE.lock && !USER); if (!USER && SITE.lock) { LKEY = null; DB = null; OFC = null; LIB = null; SE = []; ACT = {}; MAP = null; VOC = null; cache.clear(); for (const k in CD) delete CD[k]; } try { await cloud.load(); } catch (e) { cloud.d = {}; cloud.ok = 0; } panel(pn, 1); return true; }
+/* The how-to video, in Kannada and English. It opens by itself once for each account, and stays on the page #/how-to. The account remembers it, so it does not open again on another device. */
+const HOWV = 1, HOWL = [['kn', 'ಕನ್ನಡ'], ['en', 'English']];
+const howBox = () => '<div class="howto"><div class="seg" role="group" aria-label="Language of the video">' + HOWL.map(([l, n]) => '<button type="button" data-how="' + l + '" lang="' + l + '" translate="no">' + n + '</button>').join('') + '</div><div class="adv"><video class="advert" playsinline preload="none" width="1280" height="720" aria-label="How to use VakilIQ"></video><button type="button" class="playbig" aria-label="Play the video"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M7 4l14 8-14 8z" fill="currentColor"/></svg></button></div></div>';
+function howOn(box) {
+  const v = $('video', box), b = $('.playbig', box), pick = (l, go) => { $$('[data-how]', box).forEach(x => x.setAttribute('aria-pressed', x.dataset.how === l)); v.poster = 'video/howto-' + l + '.webp?v=' + HOWV; v.src = 'video/howto-' + l + '.mp4?v=' + HOWV; b.hidden = false; if (go) play(); };
+  const play = () => { b.hidden = true; v.play().catch(() => { b.hidden = false; }); };
+  b.onclick = () => { play(); v.focus({ preventScroll: true }); }; v.onplay = () => { b.hidden = true; v.controls = true; };
+  $$('[data-how]', box).forEach(x => x.onclick = () => pick(x.dataset.how, !v.paused)); pick(TR.lang === 'kn' ? 'kn' : 'en');
+}
+AV['how-to'] = async () => { page('How to use VakilIQ', '<div class="wrap body"><h1 tabindex="-1">How to use VakilIQ</h1><p>This short video shows the main steps, one at a time.</p>' + howBox() + '</div>'); howOn($('.howto', view)); };
+document.getElementById('modal').addEventListener('close', () => $$('video', $('#modal')).forEach(v => v.pause()));
+const howSeen = { get: () => { try { return localStorage.getItem('vakiliq-howto') === USER.id; } catch (e) { return false; } }, set: () => { try { localStorage.setItem('vakiliq-howto', USER.id); } catch (e) { } } };
+async function howFirst() {
+  const quiet = () => !USER || RECOVERY || planOver() || /^#\/(join|password|plan|how-to)/.test(location.hash) || !!$('dialog[open]');
+  if (quiet() || howSeen.get()) return; const id = USER.id, r = await SB.auth.getUser().catch(() => null); if (!r || r.error || !r.data.user) return;
+  if ((r.data.user.user_metadata || {}).howto_seen) { if (USER && USER.id === id) howSeen.set(); return; }
+  await new Promise(z => setTimeout(z, 600)); if (quiet() || USER.id !== id) return;
+  modal('<h2 tabindex="-1">New to VakilIQ?</h2><p>This short video shows the main steps, one at a time.</p>' + howBox() + '<p class="muted">To watch it again, open “How to use VakilIQ” at the bottom of any page.</p><div class="actions"><button class="btn" data-close>Start using VakilIQ</button></div>'); howOn($('.howto', $('#detail')));
+  howSeen.set(); SB.auth.updateUser({ data: { howto_seen: new Date().toISOString().slice(0, 10) } }).catch(() => { });
+}
 async function initAuth() {
   const h = new URLSearchParams(location.hash.replace(/^#\/?/, '')), err = h.get('error_code') || h.get('error'); RECOVERY = h.get('type') === 'recovery';
   if (err) { LINKERR = WHY[err] || 'That link did not work. Ask for a new one.'; history.replaceState(null, '', '#/signin'); }
@@ -176,7 +196,7 @@ async function initAuth() {
   SB.auth.onAuthStateChange((ev, s) => { setTimeout(async () => {
     if (ev === 'PASSWORD_RECOVERY') { await setSession(s); location.hash = '#/password'; return; }
     const changed = await setSession(s); if (!changed) return;
-    if (ev === 'SIGNED_IN') { const n = NEXT() || (joinNote.get() ? '#/join/' + joinNote.get() : ''); setNext(''); if (n) location.hash = n; else { location.hash = ''; route(); } }
+    if (ev === 'SIGNED_IN') { const n = NEXT() || (joinNote.get() ? '#/join/' + joinNote.get() : ''); setNext(''); if (n) location.hash = n; else { location.hash = ''; route(); } howFirst().catch(() => { }); }
     if (ev === 'SIGNED_OUT') { setNext(''); if (SITE.lock) { location.hash = ''; route(); } else if (location.hash.startsWith('#/')) location.hash = '#/signin'; }
   }, 0); });
 }
