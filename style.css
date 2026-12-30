@@ -140,6 +140,8 @@ body.out #links a:not(.lo),body:not(.out) #links .lo,.out .prev a,.out footer a[
 /* case files */
 .entry strong{overflow-wrap:anywhere}.entry>.rowb{max-width:none;display:flex;flex-wrap:wrap;gap:4px 18px;align-content:start}.rowb .lnk{margin:0}.trw .entry small span+span{margin-left:10px}.cfb{position:relative;cursor:pointer;display:inline-flex}.cfb:focus-within{outline:3px solid var(--o);outline-offset:2px}.cfb.off{opacity:.5;pointer-events:none}#cfa{margin:18px 0 0}#cfm progress{width:160px;vertical-align:middle;margin-left:8px}.trw .aform textarea{width:100%;margin-top:5px}.cfd{margin-top:44px}
 .picks{margin:16px 0}.picks .entry{width:100%;background:none;border-width:1px 0 0;font:inherit;text-align:left;cursor:pointer;color:inherit}.picks .entry:hover strong{text-decoration:underline}
+/* the how-to video */
+.howto{max-width:900px}.howto .adv{margin-top:14px}.howto .seg button{min-height:44px;padding:0 20px}#modal:has(.howto){max-width:min(94vw,860px,105vh);padding:24px 32px}
 /* Kannada and Hindi letters. The files are fetched only when a page shows those letters. */
 @font-face{font-family:DM;font-weight:400;font-display:swap;src:url(fonts/noto-sans-kannada-kannada-400-normal.woff2) format("woff2");unicode-range:U+0C80-0CFF,U+200C-200D,U+25CC}
 @font-face{font-family:DM;font-weight:700;font-display:swap;src:url(fonts/noto-sans-kannada-kannada-700-normal.woff2) format("woff2");unicode-range:U+0C80-0CFF,U+200C-200D,U+25CC}

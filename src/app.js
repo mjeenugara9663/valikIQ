@@ -475,7 +475,7 @@ $$('[data-img]').forEach(i => i.src = IMG[i.dataset.img]);
 if ($('.adv')) { const v = $('.advert'), b = $('.playbig'); b.onclick = () => { b.hidden = true; v.play().catch(() => { b.hidden = false; }); v.focus({ preventScroll: true }); }; v.onplay = () => { b.hidden = true; }; }
 (async () => {
   const lang = WEB ? langBoot() : 0; if (ACC) { Object.assign(V, AV); try { await initAuth(); } catch (e) { console.error(e); showAccount(); } }
-  await lang; addEventListener('hashchange', route); route();
+  await lang; addEventListener('hashchange', route); route(); if (ACC) howFirst().catch(() => { });
   if (WEB && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); /* only shows offline.html when there is no internet. It keeps no copy of the site */
   setTimeout(() => { if (!WEB) loadLib().catch(() => { }); }, 300);
 })();

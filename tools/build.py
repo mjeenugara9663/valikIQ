@@ -44,6 +44,7 @@ b=b.replace('{{NK}}',str(sum(1 for x in IDX['W'] if x[0].startswith('ka/')))).re
 LD=js({'@context':'https://schema.org','@graph':[{'@type':'WebSite','name':'VakilIQ','alternateName':'VakilIQ by Vrisama','url':st['siteUrl']+'/'},{'@type':'Organization','name':'VakilIQ','url':st['siteUrl']+'/','logo':st['siteUrl']+'/icons/icon-512.png'}]})
 meta=f'''<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{TITLE}</title>
 <meta name="description" content="{desc}"><meta property="og:title" content="VakilIQ, your digital law office"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:site_name" content="VakilIQ"><meta property="og:url" content="{st['siteUrl']}/"><meta property="og:image" content="{st['siteUrl']}/icons/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#103f36"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="icon" href="{fav}"><script type="application/ld+json">{LD}</script>'''
+if OFF: b=b.replace('<a href="#/how-to">How to use VakilIQ</a>','') # the offline copy has no videos
 if not OFF:
     acc=bool(st['supabaseUrl'] and st['supabaseKey']); S=os.environ.get('OUT','.'); os.makedirs(S+'/data',exist_ok=True)
     def one(a,z):
