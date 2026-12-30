@@ -6,10 +6,10 @@ br=json.load(open('src/brand.json',encoding='utf8'))
 fonts,logo,court,icons=br['fonts'],br['logo'],br['court'],br['icons']
 ico=lambda i:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'
 st0=json.load(open('settings.json')); AION='--offline' not in sys.argv and bool(st0['supabaseUrl'] and st0['supabaseKey'])
-P=[('Pro','Keep matters, dates, fees and notes in one place.','Partly working here',0,'ok'),('AI',*(('Prepare a case, with the section behind every point.','On trial') if AION else ('Get answers that show their sources.','Sample answers only')),2,''),('Library','Read Acts and judgments with their sources.','Working here',7,'ok'),('Docs','Start notices and agreements from a template.','Planned',3,''),('Firms','Share work across a team.','Planned',4,'')]
+P=[('Pro','Keep matters, dates, fees and notes in one place.','Working here',0,'ok'),('AI',*(('Prepare a case, with the section behind every point.','On trial') if AION else ('Get answers that show their sources.','Sample answers only')),2,''),('Library','Read Acts and judgments with their sources.','Working here',7,'ok')]
 prod=''.join(f'<button class="card" data-prod="{n}">{ico(i)}<h3>VakilIQ {n}</h3><p>{d}</p><span class="tag {c}">{s}</span></button>' for n,d,s,i,c in P)
-later=''.join(f'<button data-prod="{n}">{t}</button>' for n,t in [('Connect','Case updates for clients'),('Learn','Study tools for students'),('Business','Contracts and compliance for businesses')])
-plans='<div class="card featured"><h3>Normal</h3><strong>₹499</strong><p>Law library, case diary, clients and fees, and 20 AI drafts in 30 days</p><button class="btn" data-early="Advocate">Ask for access</button></div>'
+later=''.join(f'<button data-prod="{n}">{t}</button>' for n,t in [('Docs','Document templates'),('Firms','Sharing work in a team'),('Connect','Case updates for clients'),('Learn','Study tools for students'),('Business','Contracts and compliance for businesses')])
+plans='<div class="card featured"><h3>Normal</h3><strong>₹499</strong><p>Law library, case diary, clients and fees, and 20 AI drafts in 30 days</p><a class="btn" href="plans.html">See plan and price</a></div>'
 steps=''.join(f'<div class="step"><b>{a}</b><h3>{t}</h3><p>{p}</p></div>' for a,t,p in [('Phase 1, started here','Law library and advocate desk','Acts, judgments and sources, with cases, calendar, clients and billing.'),('Phase 2','AI assistance','Research, summaries and drafting that quote the library and link to it.'),('Phase 3','Client portal','Consultation requests and case updates, subject to professional rules.'),('Phase 4','Teams and learning','Firm management, business tools and student resources.')])
 st=json.load(open('settings.json')); LOCK='--offline' not in sys.argv and bool(st['supabaseUrl'] and st['supabaseKey'] and st.get('lockLibrary'))
 b=open('src/page.html',encoding='utf8').read()
@@ -50,7 +50,7 @@ if not OFF:
         global b
         assert a in b,a; b=b.replace(a,z)
     if acc:
-        one('AI, sign-up, payments and court connections are off.','AI drafting is on trial. Court connections are off.')
+        one('Preview. The law text and court pages are real and sourced. AI, sign-up, payments and court connections are off.','The law text and court pages are real and sourced. AI drafting is on trial, so check every draft before you use it.')
         one('<a href="#demo">Desk</a>','<a href="#/case-plan">Case plan</a><a href="#/case-study">Case study</a><a href="#/drafts">Drafts</a><a href="#/training">Training</a><a href="#demo">Desk</a>')
         one('<a href="#/library">Law library</a><a href="#/old-new">Old to new law</a><a href="#/offences">Arrest and bail</a><a href="#/forms">Court forms</a>','<a href="#/library">Law library</a><a href="#/karnataka">Karnataka</a><a href="#/old-new">Old to new law</a>')
         one('<a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>','<a class="lnk" href="#/case-plan">Plan a case, step by step</a> <a class="lnk" href="#/case-study">Prepare a case study</a> <a class="lnk" href="#/drafts">Draft a reply, plaint or application</a> <a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>')
