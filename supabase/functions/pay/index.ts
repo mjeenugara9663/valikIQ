@@ -1,10 +1,11 @@
 // Payments by Razorpay. Makes a payment link for the signed-in person, and later asks Razorpay itself whether that link was paid.
 // Nothing the browser says about a payment is trusted. The Razorpay keys are read from the project's secrets and are never sent out or logged.
 const env = (k: string, d = "") => Deno.env.get(k) || d;
-const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", SITE = env("SITE_ORIGIN", "https://vakiliq.vrisama.in"), API = "https://api.razorpay.com/v1";
+const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", SITES = env("SITE_ORIGIN", "https://vakiliq.com,https://vakiliq.vrisama.in").split(",").map((s) => s.trim()).filter(Boolean), API = "https://api.razorpay.com/v1";
 const ID = env("RAZORPAY_KEY_ID").trim(), SECRET = env("RAZORPAY_KEY_SECRET").trim();
-const PAISE = 79900, WHAT = "VakilIQ, 30 days"; // ₹799. The same price is written in src/account.js, pay.html, plans.html and tools/build.py
-const HEAD = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
+const PAISE = 49900, WHAT = "VakilIQ, 30 days"; // ₹499. The same price is written in src/account.js, pay.html, plans.html and tools/build.py
+const siteOf = (req: Request) => { const o = req.headers.get("Origin") || ""; return SITES.includes(o) ? o : SITES[0]; }; // the real site first, then the test site
+const HEAD = { "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
 const say = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: HEAD });
 class Stop extends Error { constructor(public code: string, public status = 400) { super(code); } }
 
@@ -55,7 +56,8 @@ async function ready() {
   if (Date.now() - seen.at > 60_000) seen = { at: Date.now(), why: await razor("/payments?count=1").then(() => "", (e) => e instanceof Stop ? e.code : "razorpay") };
   return seen.why;
 }
-Deno.serve(async (req) => {
+Deno.serve(async (req) => { const r = await answer(req); r.headers.set("Access-Control-Allow-Origin", siteOf(req)); return r; });
+async function answer(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: HEAD });
   try {
     if (req.method === "GET") { const why = await ready(); return say(200, { ready: !why, why }); }
@@ -67,7 +69,7 @@ Deno.serve(async (req) => {
     if (b.step === "check" || paid) return say(200, { paid });
     const again = open.find((l) => l.fresh && l.paise === PAISE); if (again) return say(200, { url: again.url });
     if (me.today >= 10) throw new Stop("tries", 429);
-    const p = await razor("/payment_links/", { amount: PAISE, currency: "INR", accept_partial: false, description: WHAT, expire_by: Math.floor(Date.now() / 1000) + 86_400, reference_id: crypto.randomUUID(), customer: { name: me.name || "Advocate", email: me.email }, notify: { sms: false, email: false }, reminder_enable: false, notes: { user: who, plan: WHAT }, callback_url: SITE + "/", callback_method: "get" });
+    const p = await razor("/payment_links/", { amount: PAISE, currency: "INR", accept_partial: false, description: WHAT, expire_by: Math.floor(Date.now() / 1000) + 86_400, reference_id: crypto.randomUUID(), customer: { name: me.name || "Advocate", email: me.email }, notify: { sms: false, email: false }, reminder_enable: false, notes: { user: who, plan: WHAT }, callback_url: siteOf(req) + "/", callback_method: "get" });
     if (!/^plink_/.test(p.id) || !/^https:\/\//.test(p.short_url)) throw new Stop("razorpay", 502);
     await rpc("pay_new", { who, link: p.id, link_url: p.short_url, amount: PAISE });
     return say(200, { url: p.short_url });
@@ -75,4 +77,4 @@ Deno.serve(async (req) => {
     if (e instanceof Stop) return say(e.status, { error: e.code });
     console.error("Pay failed", e instanceof Error ? e.message : ""); return say(500, { error: "razorpay" });
   }
-});
+}

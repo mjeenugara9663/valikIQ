@@ -2,11 +2,12 @@
 // This function checks who is asking, checks the daily limit, and passes the request to the AI service with the secret key.
 // What people type is not stored or logged here. Only the number of tokens and the cost are kept.
 const env = (k: string, d = "") => Deno.env.get(k) || d;
-const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", KEY = env("AICREDITS_API_KEY").trim(), API = env("AI_BASE_URL", "https://api.aicredits.in/v1"), SITE = env("SITE_ORIGIN", "https://vakiliq.vrisama.in");
+const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", KEY = env("AICREDITS_API_KEY").trim(), API = env("AI_BASE_URL", "https://api.aicredits.in/v1"), SITES = env("SITE_ORIGIN", "https://vakiliq.com,https://vakiliq.vrisama.in").split(",").map((s) => s.trim()).filter(Boolean);
 const FIND = env("AI_FIND_MODEL", "anthropic/claude-sonnet-5.6"), WRITE = env("AI_WRITE_MODEL", "anthropic/claude-sonnet-5.6"), PLAN = env("AI_PLAN_MODEL", WRITE);
 // Rupees for a million tokens in and out, as listed on aicredits.in in December 2026. They move with the dollar rate.
 const PRICE: Record<string, [number, number]> = { "anthropic/claude-haiku-5.5": [9.76, 48.8], "anthropic/claude-sonnet-5.6": [195.2, 976.02], "anthropic/claude-opus-5.5": [386.73, 1933.64], "anthropic/claude-opus-5.6": [390.41, 1952.05] };
-const HEAD = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
+const siteOf = (req: Request) => { const o = req.headers.get("Origin") || ""; return SITES.includes(o) ? o : SITES[0]; }; // the real site first, then the test site
+const HEAD = { "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
 const say = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: HEAD });
 class Stop extends Error { constructor(public code: string, public status = 400) { super(code); } }
 
@@ -152,17 +153,16 @@ A plan that would fit another client with the same kind of case is a failure. Ev
 Rules:
 1. Facts come only from the lines. Do not add, assume or improve a fact, a date, a paper or a motive. What someone says is a claim, not a proved fact. If a question was not answered, plan for both answers or make finding out a step.
 2. Law comes only from the sources. Do not use anything you remember about the law or decided cases. Do not name a case, judgment, Act or section that is not in the sources. An item that states law gives one source, and in "quote" 5 to 40 words in a row copied exactly from it, with no dots or changes of your own. A program deletes the item if the quote is not there. Items that rest only on facts leave source and quote empty and state no law.
-3. "working": think here first, in at most 200 words, in short notes. What does the client really need? What decides the case? Which dates matter against today's date? What is the weakest point? What would the other side do next? This is not shown to anyone.
-4. "summary": your advice in two or three sentences: what to do, in what order, and why that suits this client.
-5. "core": the one to three points on which this case will be won or lost. "why" shows it from the lines.
-6. "routes": the ways open to this client. "fit" is "best" for the one you recommend, "also" for one that can run with it or be kept in reserve, "no" for one that looks tempting but is wrong here. Give exactly one "best", unless the lines are too thin to choose. "get" is what this client would get from it. "why" is the reason in this case. Each needs a source and quote. At most 5.
-7. "clock": time limits and conditions that must be met first. "point" says what must be done and the event it runs from, in the words of the source. "why" compares it with the dates in the lines. Each needs a source and quote. At most 5.
-8. "steps": what to do, in the order to do it. "when" is one of now, before, file, after, hearing: now is the first days, before is before going to court, file is on filing, after is once it is filed, hearing is at evidence and argument. "point" is one action that can be done, naming the paper, the person or the office from the lines. "why" is why it comes there in this case. "fallback" is what to do if it fails or is refused, or empty. "tool" is the draft it needs: notice_reply, plaint, application, written, cross, or none. At most 10.
-9. "proof": the things that must be shown. "state" is "shown", "disputed" or "missing" on the lines. "fix" is how to prove it or close the gap, from papers and people the lines name or point to. At most 7.
-10. "reply": the strongest moves and arguments the other side has in this case, put candidly, and in "answer" how to meet each from the lines or the source. Leave "answer" empty if there is none. At most 5.
-11. "avoid": mistakes that would hurt this client, because of a line or a source. At most 4.
-12. "open": what is still not known and would change the plan. "why" says how the plan would change. At most 5.
-13. Use no number, amount, date, month or period that is not in the lines or the source. Do not work out a deadline date. Use marks such as [Client], [Other side] and [Person 1] exactly as they appear. Do not say who will win and give no chance of success. Never suggest hiding a paper, changing a document, or telling a witness what to say. Plain English. Each text is at most 35 words. Do not mention F or S numbers in any text except "working". Give every field in the tool.
+3. "summary": your advice in two or three sentences: what to do, in what order, and why that suits this client.
+4. "core": the one to three points on which this case will be won or lost. "why" shows it from the lines.
+5. "routes": the ways open to this client. "fit" is "best" for the one you recommend, "also" for one that can run with it or be kept in reserve, "no" for one that looks tempting but is wrong here. Give exactly one "best", unless the lines are too thin to choose. "get" is what this client would get from it. "why" is the reason in this case. Each needs a source and quote. At most 5.
+6. "clock": time limits and conditions that must be met first. "point" says what must be done and the event it runs from, in the words of the source. "why" compares it with the dates in the lines. Each needs a source and quote. At most 5.
+7. "steps": what to do, in the order to do it. "when" is one of now, before, file, after, hearing: now is the first days, before is before going to court, file is on filing, after is once it is filed, hearing is at evidence and argument. "point" is one action that can be done, naming the paper, the person or the office from the lines. "why" is why it comes there in this case. "fallback" is what to do if it fails or is refused, or empty. "tool" is the draft it needs: notice_reply, plaint, application, written, cross, or none. At most 10.
+8. "proof": the things that must be shown. "state" is "shown", "disputed" or "missing" on the lines. "fix" is how to prove it or close the gap, from papers and people the lines name or point to. At most 7.
+9. "reply": the strongest moves and arguments the other side has in this case, put candidly, and in "answer" how to meet each from the lines or the source. Leave "answer" empty if there is none. At most 5.
+10. "avoid": mistakes that would hurt this client, because of a line or a source. At most 4.
+11. "open": what is still not known and would change the plan. "why" says how the plan would change. At most 5.
+12. Use no number, amount, date, month or period that is not in the lines or the source. Do not work out a deadline date. Use marks such as [Client], [Other side] and [Person 1] exactly as they appear. Do not say who will win and give no chance of success. Never suggest hiding a paper, changing a document, or telling a witness what to say. Plain English. Each text is at most 35 words. Do not mention F or S numbers in any text. Give every field in the tool.
 ${FACTS_RULE}`;
 const CHECK_SYS = `You are a strict checker of legal notes in India. Each item has a claim, the reasoning, the fact lines it relies on, and words quoted from a section, with the full section given as a source. Call verdicts with one entry for every item.
 
@@ -206,7 +206,7 @@ const TOOLS = {
     questions: arr(obj({ point: { type: "string", description: "The question" }, why: { type: "string", description: "What the answer would change" } })), guide: { type: "string", enum: ["police", "complaint", "cheque", "suit", "summary", "divorce", "mutual", "maintenance", "violence", "consumer", "accident", "none"] },
   }),
   plan_notes: obj({
-    working: { type: "string", description: "Short notes to think with. Not shown." }, summary: str, core: arr(obj({ point: str, ...LAW })),
+    summary: str, core: arr(obj({ point: str, ...LAW })),
     routes: arr(obj({ point: { type: "string", description: "The route" }, fit: { type: "string", enum: ["best", "also", "no"] }, get: { type: "string", description: "What this client gets from it" }, ...LAW })), clock: arr(obj({ point: str, ...LAW })),
     steps: arr(obj({ point: { type: "string", description: "One action" }, when: { type: "string", enum: ["now", "before", "file", "after", "hearing"] }, fallback: str, tool: { type: "string", enum: ["notice_reply", "plaint", "application", "written", "cross", "none"] }, ...LAW })),
     proof: arr(obj({ point: { type: "string", description: "One thing that must be shown" }, state: { type: "string", enum: ["shown", "disputed", "missing"] }, fix: { type: "string", description: "How to prove it or close the gap" }, ...LAW })),
@@ -214,11 +214,17 @@ const TOOLS = {
   }),
   verdicts: obj({ verdicts: arr(obj({ item: { type: "string" }, ok: { type: "boolean" }, reason: str })) }),
 };
+// Now and then the AI service sends back an answer with nothing in it, within seconds. Ask once more, and the second time let the AI choose how to answer.
 async function ask(model: string, system: string, user: string, tool: keyof typeof TOOLS, max: number) {
-  const stop = AbortSignal.timeout(140_000);
+  const stop = AbortSignal.timeout(140_000), t0 = Date.now(), one = await askOnce(model, system, user, tool, max, stop, false);
+  if (one.out || one.cost.t_out > 0 || Date.now() - t0 > 30_000) return one;
+  const two = await askOnce(model, system + `\n\nAnswer only by calling ${tool}.`, user, tool, max, stop, true);
+  return { out: two.out, cost: { t_in: one.cost.t_in + two.cost.t_in, t_out: one.cost.t_out + two.cost.t_out, cost: one.cost.cost + two.cost.cost } };
+}
+async function askOnce(model: string, system: string, user: string, tool: keyof typeof TOOLS, max: number, stop: AbortSignal, free: boolean) {
   let r: Response;
   try {
-    r = await fetch(`${API}/chat/completions`, { method: "POST", signal: stop, headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model, max_tokens: max, messages: [{ role: "system", content: system }, { role: "user", content: user }], tools: [{ type: "function", function: { name: tool, description: "Return the answer.", parameters: TOOLS[tool] } }], tool_choice: { type: "function", function: { name: tool } } }) });
+    r = await fetch(`${API}/chat/completions`, { method: "POST", signal: stop, headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model, max_tokens: max, messages: [{ role: "system", content: system }, { role: "user", content: user }], tools: [{ type: "function", function: { name: tool, description: "Return the answer.", parameters: TOOLS[tool] } }], tool_choice: free ? "auto" : { type: "function", function: { name: tool } } }) });
   } catch (_) { throw new Stop("slow", 504); }
   const j = await r.json().catch(() => null);
   if (!r.ok) { console.error("AI service answered", r.status, j?.error?.type || "", j?.error?.code || "", String(j?.error?.message || "").slice(0, 200)); throw new Stop(r.status === 401 || r.status === 403 ? "key" : r.status === 402 ? "credit" : "busy", 502); }
@@ -227,7 +233,7 @@ async function ask(model: string, system: string, user: string, tool: keyof type
   let out: any = null; const raw = m?.tool_calls?.[0]?.function?.arguments ?? (typeof m?.content === "string" ? (m.content.match(/\{[\s\S]*\}/) || [])[0] : null);
   try { out = typeof raw === "string" ? JSON.parse(raw) : raw; } catch (_) { /* cut short or not JSON */ }
   const end = j?.choices?.[0]?.finish_reason, missing = out && typeof out === "object" ? TOOLS[tool].required.filter((k: string) => !(k in (out as Record<string, unknown>))) : [];
-  if (!out || typeof out !== "object" || missing.length) { console.error("AI answer incomplete", end, missing.join(" "), tout); out = null; }
+  if (!out || typeof out !== "object" || missing.length) { console.error("AI answer incomplete", tool, free ? "second try" : "first try", end, String(j?.choices?.[0]?.native_finish_reason || "").slice(0, 40), m?.refusal ? "refusal" : "", missing.join(" "), tout); out = null; }
   return { out, cost };
 }
 const text = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, max) : "";
@@ -270,7 +276,6 @@ async function work(who: string, b: Record<string, unknown>) {
     try {
       const { out, cost } = check ? await ask(WRITE, CHECK_SYS, `${given}\n\nItems to check:\n\n${items.join("\n\n")}`, "verdicts", 10000) : answers ? await ask(WRITE, kind === "written" ? WRITTEN_SYS : REPLY_SYS, given, "reply_notice", 18000) : drafts ? await ask(WRITE, draftSys(kind), given, "court_draft", 18000) : kind === "cross" ? await ask(WRITE, CROSS_SYS, given, "cross_notes", 18000) : plan ? await ask(PLAN, PLAN_SYS, given, "plan_notes", 16000) : kind === "opinion" ? await ask(WRITE, OPINION_SYS, given, "opinion_notes", 18000) : await ask(WRITE, WRITE_SYS, given, "case_notes", 18000);
       await rpc("ai_log", { run: b.run, new_status: out ? (check ? "checked" : "done") : undo, t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
-      if (plan) delete out.working;
       return check ? { verdicts: out.verdicts || [] } : { notes: out, model: plan ? PLAN : WRITE };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run: b.run, new_status: undo, t_in: 0, t_out: 0, cost: 0 }); throw e; }
   }
@@ -282,7 +287,8 @@ async function ready() {
   if (Date.now() - seen.at > 300_000) { const r = await fetch(`${API}/credits`, { headers: { Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(8000) }).catch(() => null); if (r) await r.body?.cancel(); seen = { at: Date.now(), why: !r || r.status >= 500 ? "busy" : r.status === 402 ? "credit" : r.status === 401 || r.status === 403 ? "key" : "" }; }
   return seen.why;
 }
-Deno.serve(async (req) => {
+Deno.serve(async (req) => { const r = await answer(req); r.headers.set("Access-Control-Allow-Origin", siteOf(req)); return r; });
+async function answer(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: HEAD });
   try {
     if (req.method === "GET") { const why = await ready(); return say(200, { ready: !why, why }); }
@@ -295,4 +301,4 @@ Deno.serve(async (req) => {
     if (e instanceof Stop) return say(e.status, { error: e.code });
     console.error("AI help failed", e instanceof Error ? e.message : ""); return say(500, { error: "busy" });
   }
-});
+}
