@@ -167,7 +167,7 @@ Normal	ಸಾಮಾನ್ಯ	सामान्य
 Advocate	ವಕೀಲ	अधिवक्ता
 Case diary, clients and fees	ಪ್ರಕರಣ ದಿನಚರಿ, ಕಕ್ಷಿದಾರರು ಮತ್ತು ಶುಲ್ಕ	मामलों की डायरी, मुवक्किल और फ़ीस
 Advocate Pro	ವಕೀಲ, ಪ್ರೊ	अधिवक्ता, प्रो
-Law library, case diary, clients and fees, and # AI drafts in # days	ಕಾನೂನು ಗ್ರಂಥಾಲಯ, ಪ್ರಕರಣ ದಿನಚರಿ, ಕಕ್ಷಿದಾರರು, ಶುಲ್ಕ ಮತ್ತು #2 ದಿನಗಳಲ್ಲಿ #1 AI ಕರಡುಗಳು	विधि पुस्तकालय, मामलों की डायरी, मुवक्किल, फ़ीस और #2 दिनों में #1 AI मसौदे
+Law library, case diary, clients and fees, # AI drafts and # AI case plans in # days	ಕಾನೂನು ಗ್ರಂಥಾಲಯ, ಪ್ರಕರಣ ದಿನಚರಿ, ಕಕ್ಷಿದಾರರು, ಶುಲ್ಕ ಮತ್ತು #3 ದಿನಗಳಲ್ಲಿ #1 AI ಕರಡುಗಳು ಹಾಗೂ #2 AI ಪ್ರಕರಣ ಯೋಜನೆಗಳು	विधि पुस्तकालय, मामलों की डायरी, मुवक्किल, फ़ीस और #3 दिनों में #1 AI मसौदे तथा #2 AI केस योजनाएँ
 Law Firm	ಕಾನೂನು ಸಂಸ್ಥೆ	विधि फ़र्म
 Team assignments and reports	ತಂಡಕ್ಕೆ ಕೆಲಸ ಹಂಚಿಕೆ ಮತ್ತು ವರದಿಗಳು	टीम को काम सौंपना और रिपोर्ट
 Enterprise	ದೊಡ್ಡ ಸಂಸ್ಥೆ	बड़ी संस्था
@@ -1726,7 +1726,7 @@ Contact	ಸಂಪರ್ಕ	संपर्क
 Document templates	ದಾಖಲೆ ಮಾದರಿಗಳು	दस्तावेज़ के नमूने
 Sharing work in a team	ತಂಡದಲ್ಲಿ ಕೆಲಸ ಹಂಚಿಕೊಳ್ಳುವುದು	टीम में काम बाँटना
 See plan and price	ಯೋಜನೆ ಮತ್ತು ದರ ನೋಡಿ	प्लान और शुल्क देखें
-₹# for # days, for one advocate. It includes the law library, case diary, clients and fees, and # AI drafts.	ಒಬ್ಬ ವಕೀಲರಿಗೆ #2 ದಿನಕ್ಕೆ ₹#1. ಇದರಲ್ಲಿ ಕಾನೂನು ಗ್ರಂಥಾಲಯ, ಕೇಸ್ ಡೈರಿ, ಕಕ್ಷಿದಾರರು ಮತ್ತು ಶುಲ್ಕ, ಹಾಗೂ #3 AI ಕರಡುಗಳು ಸೇರಿವೆ.	एक अधिवक्ता के लिए #2 दिन के ₹#1। इसमें कानून पुस्तकालय, केस डायरी, मुवक्किल और फ़ीस, और #3 AI मसौदे शामिल हैं।
+₹# for # days, for one advocate. It includes the law library, case diary, clients and fees, # AI drafts and # AI case plans.	ಒಬ್ಬ ವಕೀಲರಿಗೆ #2 ದಿನಕ್ಕೆ ₹#1. ಇದರಲ್ಲಿ ಕಾನೂನು ಗ್ರಂಥಾಲಯ, ಕೇಸ್ ಡೈರಿ, ಕಕ್ಷಿದಾರರು ಮತ್ತು ಶುಲ್ಕ, #3 AI ಕರಡುಗಳು ಹಾಗೂ #4 AI ಪ್ರಕರಣ ಯೋಜನೆಗಳು ಸೇರಿವೆ.	एक अधिवक्ता के लिए #2 दिन के ₹#1। इसमें विधि पुस्तकालय, केस डायरी, मुवक्किल और फ़ीस, #3 AI मसौदे और #4 AI केस योजनाएँ शामिल हैं।
 Your first # days are free. It does not renew by itself.	ಮೊದಲ # ದಿನ ಉಚಿತ. ಇದು ತಾನಾಗಿ ನವೀಕರಣ ಆಗುವುದಿಲ್ಲ.	पहले # दिन मुफ़्त हैं। यह अपने आप नवीनीकृत नहीं होता।
 How to use VakilIQ	VakilIQ ಬಳಸುವುದು ಹೇಗೆ	VakilIQ का उपयोग कैसे करें
 New to VakilIQ?	VakilIQ ಗೆ ಹೊಸಬರೇ?	VakilIQ पर नए हैं?
@@ -1734,3 +1734,21 @@ This short video shows the main steps, one at a time.	ಈ ಚಿಕ್ಕ ವಿ
 To watch it again, open “How to use VakilIQ” at the bottom of any page.	ಮತ್ತೆ ನೋಡಲು, ಯಾವುದೇ ಪುಟದ ಕೆಳಗೆ “VakilIQ ಬಳಸುವುದು ಹೇಗೆ” ತೆರೆಯಿರಿ.	इसे फिर देखने के लिए, किसी भी पेज के नीचे “VakilIQ का उपयोग कैसे करें” खोलें।
 Start using VakilIQ	VakilIQ ಬಳಸಲು ಆರಂಭಿಸಿ	VakilIQ का उपयोग शुरू करें
 Language of the video	ವಿಡಿಯೊದ ಭಾಷೆ	वीडियो की भाषा
+Top-ups	ಟಾಪ್-ಅಪ್‌ಗಳು	टॉप-अप
+Buy extra when the AI drafts or case plans in your plan are used up. A top-up does not expire. You can use it whenever your plan is open. It does not add days.	ನಿಮ್ಮ ಪ್ಲಾನ್‌ನ AI ಕರಡುಗಳು ಅಥವಾ ಪ್ರಕರಣ ಯೋಜನೆಗಳು ಮುಗಿದಾಗ ಹೆಚ್ಚುವರಿ ಖರೀದಿಸಿ. ಟಾಪ್-ಅಪ್‌ನ ಅವಧಿ ಮುಗಿಯುವುದಿಲ್ಲ. ನಿಮ್ಮ ಪ್ಲಾನ್ ಚಾಲ್ತಿಯಲ್ಲಿರುವಾಗ ಬಳಸಬಹುದು. ಇದರಿಂದ ದಿನಗಳು ಹೆಚ್ಚಾಗುವುದಿಲ್ಲ.	जब आपके प्लान के AI मसौदे या केस योजनाएँ ख़त्म हो जाएँ, तब अतिरिक्त ख़रीदें। टॉप-अप की अवधि ख़त्म नहीं होती। जब भी आपका प्लान चालू हो, इसका उपयोग करें। इससे दिन नहीं बढ़ते।
+# extra AI drafts	# ಹೆಚ್ಚುವರಿ AI ಕರಡುಗಳು	# अतिरिक्त AI मसौदे
+# extra AI case plans	# ಹೆಚ್ಚುವರಿ AI ಪ್ರಕರಣ ಯೋಜನೆಗಳು	# अतिरिक्त AI केस योजनाएँ
+Buy for ₹#	₹# ಕ್ಕೆ ಖರೀದಿಸಿ	₹# में ख़रीदें
+Extra AI drafts left: #.	ಉಳಿದಿರುವ ಹೆಚ್ಚುವರಿ AI ಕರಡುಗಳು: #.	बचे हुए अतिरिक्त AI मसौदे: #।
+Extra AI case plans left: #.	ಉಳಿದಿರುವ ಹೆಚ್ಚುವರಿ AI ಪ್ರಕರಣ ಯೋಜನೆಗಳು: #.	बची हुई अतिरिक्त AI केस योजनाएँ: #।
+# more days	ಇನ್ನೂ # ದಿನಗಳು	# और दिन
+Buy a top-up	ಟಾಪ್-ಅಪ್ ಖರೀದಿಸಿ	टॉप-अप ख़रीदें
+See top-ups	ಟಾಪ್-ಅಪ್‌ಗಳನ್ನು ನೋಡಿ	टॉप-अप देखें
+Not now	ಈಗ ಬೇಡ	अभी नहीं
+You have used all your AI drafts	ನಿಮ್ಮ ಎಲ್ಲ AI ಕರಡುಗಳನ್ನು ಬಳಸಿದ್ದೀರಿ	आपने अपने सभी AI मसौदे उपयोग कर लिए हैं
+You have used all your AI case plans	ನಿಮ್ಮ ಎಲ್ಲ AI ಪ್ರಕರಣ ಯೋಜನೆಗಳನ್ನು ಬಳಸಿದ್ದೀರಿ	आपने अपनी सभी AI केस योजनाएँ उपयोग कर ली हैं
+You can buy a top-up and go on now. It opens in a new tab, so what you typed on this page stays here.	ಟಾಪ್-ಅಪ್ ಖರೀದಿಸಿ ಈಗಲೇ ಮುಂದುವರಿಯಬಹುದು. ಅದು ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ, ಆದ್ದರಿಂದ ಈ ಪುಟದಲ್ಲಿ ನೀವು ಬರೆದದ್ದು ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ.	आप टॉप-अप ख़रीदकर अभी आगे बढ़ सकते हैं। वह नए टैब में खुलता है, इसलिए इस पेज पर आपका लिखा हुआ बना रहता है।
+Payment received. Your extra AI drafts are ready.	ಪಾವತಿ ಬಂದಿದೆ. ನಿಮ್ಮ ಹೆಚ್ಚುವರಿ AI ಕರಡುಗಳು ಸಿದ್ಧವಾಗಿವೆ.	भुगतान मिल गया। आपके अतिरिक्त AI मसौदे तैयार हैं।
+Payment received. Your extra AI case plans are ready.	ಪಾವತಿ ಬಂದಿದೆ. ನಿಮ್ಮ ಹೆಚ್ಚುವರಿ AI ಪ್ರಕರಣ ಯೋಜನೆಗಳು ಸಿದ್ಧವಾಗಿವೆ.	भुगतान मिल गया। आपकी अतिरिक्त AI केस योजनाएँ तैयार हैं।
+A top-up needs a paid plan. Pay for the plan first.	ಟಾಪ್-ಅಪ್‌ಗೆ ಪಾವತಿಸಿದ ಪ್ಲಾನ್ ಬೇಕು. ಮೊದಲು ಪ್ಲಾನ್‌ಗೆ ಪಾವತಿಸಿ.	टॉप-अप के लिए भुगतान किया हुआ प्लान चाहिए। पहले प्लान का भुगतान करें।
+This account has no limit, so it does not need a top-up.	ಈ ಖಾತೆಗೆ ಮಿತಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಟಾಪ್-ಅಪ್ ಬೇಕಿಲ್ಲ.	इस खाते की कोई सीमा नहीं है, इसलिए टॉप-अप की ज़रूरत नहीं।

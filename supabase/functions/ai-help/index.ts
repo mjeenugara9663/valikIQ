@@ -248,7 +248,7 @@ async function work(who: string, b: Record<string, unknown>) {
   if (!KEY) throw new Stop("nokey", 503);
   if (b.step === "read") {
     const written = b.kind === "written", notice = text(b.notice, 60_000); if (notice.length < 80) throw new Stop("short"); if (notice.length > (written ? 40_000 : 24_000)) throw new Stop("long");
-    const run = await rpc("ai_open", { who, what: written ? "written" : "reply" });
+    const run = await rpc("ai_open2", { who, what: written ? "written" : "reply" });
     try {
       const { out, cost } = await ask(FIND, (written ? PLAINT_READ_SYS : READ_SYS) + STATE_RULE(b), `<${written ? "plaint" : "notice"}>\n${notice}\n</${written ? "plaint" : "notice"}>`, "notice_read", 16000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
@@ -258,7 +258,7 @@ async function work(who: string, b: Record<string, unknown>) {
   const kind = ["reply", "written", "plaint", "application", "cross", "opinion", "plan"].includes(String(b.kind)) ? String(b.kind) : "case", answers = kind === "reply" || kind === "written", drafts = kind === "plaint" || kind === "application", plan = kind === "plan", plans = kind === "cross" || kind === "opinion" || plan;
   const facts = (kind === "plaint" ? "Drafting: a plaint in a civil suit.\n" : kind === "application" ? "Drafting: an application or complaint to a criminal court.\n" : kind === "cross" ? "Preparing: cross-examination of witnesses and argument.\n" : kind === "opinion" ? "Preparing: a legal opinion for a client.\n" : plan ? "Preparing: a plan for this case.\n" : "") + brief(b, kind === "written" ? 30_000 : kind === "case" ? 8000 : 16_000);
   if (b.step === "find") {
-    const run = drafts || plans ? await rpc("ai_open", { who, what: kind }) : await rpc("ai_start", { who });
+    const run = await rpc("ai_open2", { who, what: drafts || plans ? kind : "case" });
     try {
       const { out, cost } = plan ? await ask(PLAN, PLAN_FIND_SYS + STATE_RULE(b), facts, "plan_start", 6000) : await ask(FIND, FIND_SYS + STATE_RULE(b), facts, "pick_sections", 5000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);

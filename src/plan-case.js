@@ -25,8 +25,8 @@ async function cpAsk(R, m, btn) {
 const cpGo = () => { if (!/^#\/case-plan/.test(location.hash)) return; if (location.hash === '#/case-plan/ai') { route(); scrollTo(0, 0); } else location.hash = '#/case-plan/ai'; };
 /* the choice at the top of the Case plan page. The standard plan stands below it and needs no AI */
 const cpBox = () => '<section class="cpu cpai"><h2>Want a plan for your own case? Use AI</h2><p>Write what happened. The AI asks what is missing and plans the case from your facts.' + (noLimit() ? '' : ' You can make 2 AI plans in 30 days. They do not use up your other AI drafts.') + '</p><p class="actions"><a class="btn" href="#/case-plan/ai">' + (CP.out ? 'Open your AI plan' : CP.found ? 'Go on with your case' : 'Plan my case with AI') + '</a><span class="muted" id="cpl"></span></p></section>';
-const cpUsed = d => d.plan_limit == null ? '' : d.plans + ' of ' + d.plan_limit + ' AI plans used.';
-const cpLeft = () => SB.rpc('ai_mine').then(r => { if (!r.error && $('#cpl')) $('#cpl').textContent = r.data.on ? cpUsed(r.data) : AIWHY.off; });
+const cpUsed = d => d.plan_limit == null ? '' : '<span>' + d.plans + ' of ' + d.plan_limit + ' AI plans used.</span>' + (d.plan_extra ? ' <span>Extra AI case plans left: ' + d.plan_extra + '.</span>' : d.plans >= d.plan_limit ? topLink(d) : '');
+const cpLeft = () => SB.rpc('ai_mine2').then(r => { if (!r.error && $('#cpl')) $('#cpl').innerHTML = r.data.on ? cpUsed(r.data) : AIWHY.off; });
 const cpSteps = n => '<ol class="cps">' + ['Your case', 'What is missing', 'The plan'].map((t, i) => '<li' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + t + '</li>').join('') + '</ol>';
 async function cpPage(show) {
   if (advGate('Plan my case with AI')) return; const R = CP; if (R.out && show !== 'facts') return cpResult(R); if (R.found && show !== 'facts') return cpQuestions(R);
