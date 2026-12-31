@@ -3,8 +3,7 @@
 // What people type is not stored or logged here. Only the number of tokens and the cost are kept.
 const env = (k: string, d = "") => Deno.env.get(k) || d;
 const DBURL = env("SUPABASE_URL"), SERVICE = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}")).default || "", KEY = env("AICREDITS_API_KEY").trim(), API = env("AI_BASE_URL", "https://api.aicredits.in/v1"), SITE = env("SITE_ORIGIN", "https://vakiliq.vrisama.in");
-// WRITE does the drafts and the law check, PLAN the case plan. The small jobs can go to a cheaper model: FIND lists sections, READ reads a notice or plaint, START asks the case questions.
-const WRITE = env("AI_WRITE_MODEL", "anthropic/claude-sonnet-5.6"), PLAN = env("AI_PLAN_MODEL", WRITE), FIND = env("AI_FIND_MODEL", WRITE), READ = env("AI_READ_MODEL", WRITE), START = env("AI_START_MODEL", PLAN);
+const FIND = env("AI_FIND_MODEL", "anthropic/claude-sonnet-5.6"), WRITE = env("AI_WRITE_MODEL", "anthropic/claude-sonnet-5.6"), PLAN = env("AI_PLAN_MODEL", WRITE);
 // Rupees for a million tokens in and out, as listed on aicredits.in in December 2026. They move with the dollar rate.
 const PRICE: Record<string, [number, number]> = { "anthropic/claude-haiku-5.5": [9.76, 48.8], "anthropic/claude-sonnet-5.6": [195.2, 976.02], "anthropic/claude-opus-5.5": [386.73, 1933.64], "anthropic/claude-opus-5.6": [390.41, 1952.05] };
 const HEAD = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
@@ -215,8 +214,8 @@ const TOOLS = {
   }),
   verdicts: obj({ verdicts: arr(obj({ item: { type: "string" }, ok: { type: "boolean" }, reason: str })) }),
 };
-async function ask(model: string, system: string, user: string, tool: keyof typeof TOOLS, max: number, wait = 140_000) {
-  const stop = AbortSignal.timeout(wait);
+async function ask(model: string, system: string, user: string, tool: keyof typeof TOOLS, max: number) {
+  const stop = AbortSignal.timeout(140_000);
   let r: Response;
   try {
     r = await fetch(`${API}/chat/completions`, { method: "POST", signal: stop, headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model, max_tokens: max, messages: [{ role: "system", content: system }, { role: "user", content: user }], tools: [{ type: "function", function: { name: tool, description: "Return the answer.", parameters: TOOLS[tool] } }], tool_choice: { type: "function", function: { name: tool } } }) });
@@ -230,15 +229,6 @@ async function ask(model: string, system: string, user: string, tool: keyof type
   const end = j?.choices?.[0]?.finish_reason, missing = out && typeof out === "object" ? TOOLS[tool].required.filter((k: string) => !(k in (out as Record<string, unknown>))) : [];
   if (!out || typeof out !== "object" || missing.length) { console.error("AI answer incomplete", end, missing.join(" "), tout); out = null; }
   return { out, cost };
-}
-// A small job. If the cheaper model is not allowed on the key, fails or answers badly, the main model does the job, so the advocate sees no error. Both costs are counted.
-async function small(model: string, main: string, system: string, user: string, tool: keyof typeof TOOLS, max: number) {
-  if (model === main) return ask(main, system, user, tool, max);
-  let spent = { t_in: 0, t_out: 0, cost: 0 };
-  try { const a = await ask(model, system, user, tool, max, 45_000); if (a.out) return a; spent = a.cost; } catch (e) { if (!(e instanceof Stop) || e.code === "credit") throw e; }
-  console.error("Small job given to the main model", tool);
-  const b = await ask(main, system, user, tool, max, 95_000);
-  return { out: b.out, cost: { t_in: spent.t_in + b.cost.t_in, t_out: spent.t_out + b.cost.t_out, cost: spent.cost + b.cost.cost } };
 }
 const text = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, max) : "";
 function brief(b: Record<string, unknown>, max = 8000) {
@@ -254,7 +244,7 @@ async function work(who: string, b: Record<string, unknown>) {
     const written = b.kind === "written", notice = text(b.notice, 60_000); if (notice.length < 80) throw new Stop("short"); if (notice.length > (written ? 40_000 : 24_000)) throw new Stop("long");
     const run = await rpc("ai_open", { who, what: written ? "written" : "reply" });
     try {
-      const { out, cost } = await small(READ, WRITE, (written ? PLAINT_READ_SYS : READ_SYS) + STATE_RULE(b), `<${written ? "plaint" : "notice"}>\n${notice}\n</${written ? "plaint" : "notice"}>`, "notice_read", 16000);
+      const { out, cost } = await ask(FIND, (written ? PLAINT_READ_SYS : READ_SYS) + STATE_RULE(b), `<${written ? "plaint" : "notice"}>\n${notice}\n</${written ? "plaint" : "notice"}>`, "notice_read", 16000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
       return { run, read: out };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run, new_status: "failed", t_in: 0, t_out: 0, cost: 0 }); throw e; }
@@ -264,7 +254,7 @@ async function work(who: string, b: Record<string, unknown>) {
   if (b.step === "find") {
     const run = drafts || plans ? await rpc("ai_open", { who, what: kind }) : await rpc("ai_start", { who });
     try {
-      const { out, cost } = plan ? await small(START, PLAN, PLAN_FIND_SYS + STATE_RULE(b), facts, "plan_start", 6000) : await small(FIND, WRITE, FIND_SYS + STATE_RULE(b), facts, "pick_sections", 5000);
+      const { out, cost } = plan ? await ask(PLAN, PLAN_FIND_SYS + STATE_RULE(b), facts, "plan_start", 6000) : await ask(FIND, FIND_SYS + STATE_RULE(b), facts, "pick_sections", 5000);
       await rpc("ai_log", { run, new_status: out ? "found" : "failed", t_in: cost.t_in, t_out: cost.t_out, cost: cost.cost }); if (!out) throw new Stop("unread", 502);
       return { run, sections: (out.sections || []).slice(0, 24).map((s: Record<string, unknown>) => ({ act: text(s?.act, 160), section: text(String(s?.section ?? ""), 20) })), words: (out.words || []).slice(0, 6).map((w: unknown) => text(w, 60)), ...(plan ? { problem: text(out.problem, 900), guide: text(out.guide, 20), questions: (out.questions || []).slice(0, 5).map((q: Record<string, unknown>) => ({ point: text(q?.point, 400), why: text(q?.why, 300) })).filter((q: { point: string }) => q.point) } : {}) };
     } catch (e) { if (!(e instanceof Stop && e.code === "unread")) await rpc("ai_log", { run, new_status: "failed", t_in: 0, t_out: 0, cost: 0 }); throw e; }
