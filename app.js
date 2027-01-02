@@ -488,6 +488,13 @@ function aiAct(name) {
 }
 const aiSec = (id, n) => { const x = String(n).replace(/^(section|article|sec|art|s)\.?\s*/i, '').replace(/\(.*$/, '').trim().toLowerCase(); return x && ACT[id].list.find(e => (e.n || '').toLowerCase().replace('-', '') === x.replace('-', '') || e.slug === x); };
 const aiClean = t => t.replace(/\d{1,3}\s?\[/g, '').replace(/[\[\]]/g, '').replace(/\*{3,}/g, ' ').replace(/[ \t]+/g, ' ').trim();
+/* a later Act has changed a section whose older words are in the library: the AI gets the amending words too, as a source of their own.
+   `has` is a piece of the real amending words, from `a` up to `z` is the part of the amending section that matters */
+const AMENDED = { 'A1988-59:166': { ref: 'act/2026/8:51', a: '(Q)', z: '(R)', has: 'but within a further period not exceeding twelve months, if it is satisfied that the applicant was prevented by sufficient cause', name: 'Jan Vishwas Act, 2026, schedule 51(Q): adds to section 166(3) of the Motor Vehicles Act from 15 August 2026. Not settled for an earlier accident' } };
+function amendWords(text, m) {
+  const t = aiClean(text).replace(/\s+/g, ' '), i = t.indexOf(m.has); if (i < 0) return m.has;
+  const a = t.lastIndexOf(m.a, i), z = t.indexOf(m.z, i); return t.slice(a < 0 || i - a > 1500 ? i : a, z < 0 || z - i > 1500 ? i + m.has.length : z).trim();
+}
 /* first: rules of the CPC (such as 7-1) and sections (such as A1963-47:38) that this kind of draft always needs. last: sections to add after those the AI asked for */
 async function aiSources(found, date, first = [], last = []) {
   const refs = [], add = r => { if (r && !refs.includes(r)) refs.push(r); }, crim = new Set(OLDS.concat(NEWS)); let old = 0;
@@ -503,7 +510,9 @@ async function aiSources(found, date, first = [], last = []) {
   const acts = new Set(refs.map(r => R(r)[0])), top = refs.length;
   found.words.forEach(w => { let n = 0; for (const e of search(w, 12).secs) { if (n >= 2 || refs.length >= top + 8) break; if (e.w || ACT[e.id].rep || !(acts.has(e.id) || (acts.size < 3 && KEY_ACTS.includes(e.id)))) continue; const r = e.id + ':' + e.slug; if (!refs.includes(r)) { refs.push(r); n++; } } });
   const out = []; let size = 0; first.filter(r => !r.includes(':')).forEach(k => { const r = cpcr(k); size += r.t.length; out.push({ id: 'S' + (out.length + 1), r: k, name: r.name, words: r.h + '\n' + r.t }); });
-  for (const r of refs.slice(0, 34)) { const s = await getSec(r); if (!s || !s.text.trim()) continue; const words = (s.auto ? '' : s.h + '\n') + aiClean(s.text).slice(0, 7000); if (size + words.length > 62000) continue; size += words.length; out.push({ id: 'S' + (out.length + 1), ref: r, name: (SHORT[s.id] || s.act.title) + ', ' + unit(s.id).toLowerCase() + ' ' + s.n, words }); }
+  const amends = new Set(refs.slice(0, 34).filter(r => AMENDED[r]).map(r => AMENDED[r].ref));
+  for (const r of refs.slice(0, 34)) { if (amends.has(r)) continue; const s = await getSec(r); if (!s || !s.text.trim()) continue; const words = (s.auto ? '' : s.h + '\n') + aiClean(s.text).slice(0, 7000); if (size + words.length > 62000) continue; size += words.length; out.push({ id: 'S' + (out.length + 1), ref: r, name: (SHORT[s.id] || s.act.title) + ', ' + unit(s.id).toLowerCase() + ' ' + s.n, words });
+    const m = AMENDED[r]; if (m) { const x = await getSec(m.ref), w = amendWords(x ? x.text : '', m); size += w.length; out.push({ id: 'S' + (out.length + 1), ref: m.ref, name: m.name, words: w }); } }
   const used = new Set(out.map(x => x.ref)); JUDGMENTS.filter(j => j.points.length > 1 && j.laws.some(l => used.has(l))).slice(0, 2).forEach(j => out.push({ id: 'S' + (out.length + 1), j: j.id, name: 'VakilIQ’s note on ' + j.name + ', ' + j.court + ', ' + j.cite, words: j.points.map(p => p[0]).join('\n') }));
   return out;
 }
