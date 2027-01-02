@@ -56,6 +56,7 @@ const WHY = {
   email_address_invalid: 'That email address is not accepted. Check the spelling.',
   weak_password: 'Choose a stronger password. Use at least 10 characters that are hard to guess.',
   same_password: 'Choose a password you have not used here before.',
+  access_denied: 'The Google sign-in was not finished. Try again, or use your email and password below.',
   signup_disabled: 'New accounts are closed at the moment.',
   user_banned: 'This account is suspended.',
   otp_expired: 'That link has expired or was already used. Ask for a new one.'
@@ -69,18 +70,29 @@ function wire(id, run) {
   const f = $('#' + id); if (!f) return;
   f.onsubmit = async e => { e.preventDefault(); const b = $('button.btn', f), o = $('.fmsg', f); if (b.disabled) return; b.disabled = true; o.className = 'fmsg'; o.textContent = 'Please wait…'; try { const m = await run(new FormData(f), f); o.innerHTML = m || ''; if (m) o.className = 'fmsg note'; } catch (x) { o.className = 'fmsg note warn'; o.textContent = x.say || why(x); const c = x.code === 'email_not_confirmed' && $('#resend'); if (c) c.hidden = false; } b.disabled = false; };
 }
+/* Continue with Google. The button shows only when Google is switched on in Supabase. Google refuses to sign people in inside an app's own web view (the iPhone app), so it is not shown there. The Android app opens the site in Chrome, where it works.
+   Supabase joins it to an account that already has the same email, so nobody gets a second desk. */
+const WEBVIEW = /; wv\)/.test(navigator.userAgent) || (/AppleWebKit/.test(navigator.userAgent) && !/Safari\/|Chrome/.test(navigator.userAgent));
+let GON = null;
+const googleOn = () => GON = GON || fetch(SITE.supabaseUrl + '/auth/v1/settings', { headers: { apikey: SITE.supabaseKey } }).then(r => r.json()).then(j => j.external.google === true).catch(() => { GON = null; return false; });
+const GOOGLE = '<div id="gg" class="goog" hidden><button type="button" class="btn outline"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button><p class="muted">By continuing with Google you agree to the <a class="lnk" href="#/terms" target="_blank">terms</a> and the <a class="lnk" href="#/privacy" target="_blank">privacy notice</a>.</p><div class="fmsg" role="status" aria-live="polite"></div><p class="orline"><span>or use your email</span></p></div>';
+async function wireGoogle() {
+  const g = $('#gg'); if (!g || WEBVIEW || !await googleOn() || !g.isConnected) return; const b = $('button', g), m = $('.fmsg', g); g.hidden = false;
+  b.onclick = async () => { b.disabled = true; m.className = 'fmsg'; m.textContent = 'Opening Google…'; if (!NEXT()) setNext('#'); const r = await SB.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: HOMEURL(), queryParams: { prompt: 'select_account' } } }); if (r.error) { b.disabled = false; m.className = 'fmsg note warn'; m.textContent = why(r.error); } };
+}
+addEventListener('pageshow', e => { const g = e.persisted && $('#gg'); if (g) { $('button', g).disabled = false; $('.fmsg', g).textContent = ''; } }); // the person came back from Google with the Back button
 const MSG = '<div class="fmsg" role="status" aria-live="polite"></div>';
 const ok = r => { if (r.error) throw r.error; return r.data; };
 const AV = {
   signin: async () => {
     if (USER) return void (location.hash = '#/account'); const asked = NEXT();
-    authPage('Sign in', 'Sign in', SITE.lock ? 'Sign in to open the law library and your desk.' : 'Open your desk on any device.', '<form id="fi" class="aform">' + fld('Email', 'email', 'email', 'username', ' required') + fld('Password', 'password', 'password', 'current-password', ' required') + '<button class="btn">Sign in</button>' + MSG + '<button type="button" class="lnk" id="resend" hidden>Send a new confirmation email</button></form><p><a class="lnk" href="#/forgot">Forgot your password?</a> <a class="lnk" href="#/signup">Create an account</a></p>');
+    authPage('Sign in', 'Sign in', SITE.lock ? 'Sign in to open the law library and your desk.' : 'Open your desk on any device.', GOOGLE + '<form id="fi" class="aform">' + fld('Email', 'email', 'email', 'username', ' required') + fld('Password', 'password', 'password', 'current-password', ' required') + '<button class="btn">Sign in</button>' + MSG + '<button type="button" class="lnk" id="resend" hidden>Send a new confirmation email</button></form><p><a class="lnk" href="#/forgot">Forgot your password?</a></p><div class="newhere"><h2>New to VakilIQ?</h2><a class="btn outline" href="#/signup">Create an account</a></div>'); wireGoogle();
     wire('fi', async f => { ok(await SB.auth.signInWithPassword({ email: f.get('email').trim(), password: f.get('password') })); LINKERR = ''; });
     if ($('#resend')) $('#resend').onclick = async e => { const m = $('#fi [name=email]').value.trim(), r = await SB.auth.resend({ type: 'signup', email: m, options: { emailRedirectTo: HOMEURL() } }); $('#fi .fmsg').textContent = r.error ? why(r.error) : 'If that address has an unconfirmed account, a new email is on its way.'; e.target.hidden = true; };
   },
   signup: async plan => {
     if (USER) return void (location.hash = '#/account');
-    authPage('Create an account', 'Create an account', SITE.lock ? 'An account opens the law library and your own desk. It is free for 30 days.' : 'Keep your matters, dates, fees and notes in your own desk, on any device. It is free for 30 days.', '<form id="fu" class="aform">' + fld('Name', 'name', 'text', 'name', ' required maxlength="100"') + fld('Email', 'email', 'email', 'username', ' required') + fld('Password <small>At least 10 characters</small>', 'password', 'password', 'new-password', ' required minlength="10" maxlength="72"') + fld('City and court <small>Optional</small>', 'city', 'text', '', ' maxlength="120"') + '<label class="tick"><input type="checkbox" name="agree" required> <span>I have read the <a class="lnk" href="#/privacy" target="_blank">privacy notice</a> and agree to the <a class="lnk" href="#/terms" target="_blank">terms</a>.</span></label><button class="btn">Create account</button>' + MSG + '</form><p>Already have an account? <a class="lnk" href="#/signin">Sign in</a></p>');
+    authPage('Create an account', 'Create an account', SITE.lock ? 'An account opens the law library and your own desk. It is free for 30 days.' : 'Keep your matters, dates, fees and notes in your own desk, on any device. It is free for 30 days.', GOOGLE + '<form id="fu" class="aform">' + fld('Name', 'name', 'text', 'name', ' required maxlength="100"') + fld('Email', 'email', 'email', 'username', ' required') + fld('Password <small>At least 10 characters</small>', 'password', 'password', 'new-password', ' required minlength="10" maxlength="72"') + fld('City and court <small>Optional</small>', 'city', 'text', '', ' maxlength="120"') + '<label class="tick"><input type="checkbox" name="agree" required> <span>I have read the <a class="lnk" href="#/privacy" target="_blank">privacy notice</a> and agree to the <a class="lnk" href="#/terms" target="_blank">terms</a>.</span></label><button class="btn">Create account</button>' + MSG + '</form><p>Already have an account? <a class="lnk" href="#/signin">Sign in</a></p>'); wireGoogle();
     wire('fu', async (f, el) => {
       const email = f.get('email').trim(), d = ok(await SB.auth.signUp({ email, password: f.get('password'), options: { emailRedirectTo: HOMEURL(), data: { name: f.get('name').trim(), city: f.get('city').trim(), interest: plan || '' } } }));
       if (d.session) return ''; $$('label,button.btn', el).forEach(x => x.hidden = true);
@@ -189,10 +201,10 @@ async function howFirst() {
 }
 async function initAuth() {
   const h = new URLSearchParams(location.hash.replace(/^#\/?/, '')), err = h.get('error_code') || h.get('error'); RECOVERY = h.get('type') === 'recovery';
-  if (err) { LINKERR = WHY[err] || 'That link did not work. Ask for a new one.'; history.replaceState(null, '', '#/signin'); }
+  if (err) { LINKERR = WHY[err] || 'That link did not work. Ask for a new one.'; history.replaceState(null, '', location.pathname + '#/signin'); }
   if (!SB) { showAccount(); return; }
   const { data } = await SB.auth.getSession(); await setSession(data.session); showAccount();
-  if (h.get('access_token')) history.replaceState(null, '', RECOVERY ? '#/password' : joinNote.get() ? '#/join/' + joinNote.get() : '#/account');
+  if (h.get('access_token')) { history.replaceState(null, '', RECOVERY ? '#/password' : joinNote.get() ? '#/join/' + joinNote.get() : USER && NEXT() || '#/account'); if (USER) setNext(''); }
   SB.auth.onAuthStateChange((ev, s) => { setTimeout(async () => {
     if (ev === 'PASSWORD_RECOVERY') { await setSession(s); location.hash = '#/password'; return; }
     const changed = await setSession(s); if (!changed) return;
