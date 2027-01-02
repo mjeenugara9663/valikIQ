@@ -273,9 +273,10 @@ function draft() {
   wire([[L, t.ready + '. ' + t.blanks], ...f.map(x => [L, x])], text, [[L, t.ready + '. ' + t.blanks]]);
 }
 /* ---------- language, back button, start ---------- */
-/* The day the BNS, BNSS and BSA text in this file was last compared with the Gazette. Change it only after a real check. */
-const CHECKED = '2027-01-02';
-function lang(l) { L = l; t = W[l]; document.documentElement.lang = l; $('#ck').textContent = t.ck.replace('{}', new Date(CHECKED + 'T00:00').toLocaleDateString(l + '-IN', { day: 'numeric', month: 'long', year: 'numeric' })); $('#ft').textContent = t.ft; $('#full').textContent = t.full; head(); try { localStorage.setItem('vakiliq-easy-lang', l); } catch (e) { } hush(); const live = !!rec; unhear(); here(); if (live) hear(); }
+/* The day the BNS, BNSS and BSA text in this file was last compared with the Gazette. Change it only after a real check. Empty: the line is hidden.
+   Emptied on 2 January 2027, because BNSS 33, 53, 58, 215 and 219 were found to be wrong. */
+const CHECKED = '';
+function lang(l) { L = l; t = W[l]; document.documentElement.lang = l; $('#ck').hidden = !CHECKED; if (CHECKED) $('#ck').textContent = t.ck.replace('{}', new Date(CHECKED + 'T00:00').toLocaleDateString(l + '-IN', { day: 'numeric', month: 'long', year: 'numeric' })); $('#ft').textContent = t.ft; $('#full').textContent = t.full; head(); try { localStorage.setItem('vakiliq-easy-lang', l); } catch (e) { } hush(); const live = !!rec; unhear(); here(); if (live) hear(); }
 const LN = { kn: 'ಕನ್ನಡ', hi: 'हिन्दी', en: 'English' }, ZS = [1, 1.18, 1.36]; let Z = 0;
 function head() { $('#lg').innerHTML = Object.keys(LN).filter(k => k !== L).map(k => '<button data-l="' + k + '" lang="' + k + '" translate="no">' + LN[k] + '</button>').join('') + '<button id="az" aria-label="' + t.bigger + '" translate="no">' + (Z < 2 ? 'A+' : 'A') + '</button>'; document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => lang(b.dataset.l)); $('#az').onclick = () => { zoom((Z + 1) % 3); head(); $('#az').focus(); }; }
 function zoom(z) { Z = z; M.style.zoom = ZS[z]; try { localStorage.setItem('vakiliq-easy-size', z); } catch (e) { } }
