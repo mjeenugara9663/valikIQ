@@ -4,6 +4,8 @@ const CONTACT_EMAIL = '';
 /* =================================== */
 
 const GOT = '25 December 2026';
+/* The day the BNS, BNSS and BSA text in this library was last compared with a copy of the Acts. It is shown at the top of every page. Change it only after a real check. */
+const LAWCHECKED = '25 December 2026';
 const COMMIT = '64244b2670b5dd860bfb3b05779e3c355f918fe8';
 const GH = 'https://github.com/kanoonhq/open-laws/tree/' + COMMIT + '/data';
 const PRIMER = 'https://calcuttahighcourt.gov.in/Notice-Files/general-notice/11707';

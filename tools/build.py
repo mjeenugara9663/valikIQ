@@ -16,7 +16,8 @@ b=open('src/page.html',encoding='utf8').read()
 court2=re.sub(r'url\(#([\w-]+)\)',r'url(#l-\1)',re.sub(r'\bid="([\w-]+)"',r'id="l-\1"',court)).replace('href="#','href="#l-') # the drawing appears twice, so its ids must differ
 b=b.replace('{{LAND}}',open('src/land.html',encoding='utf8').read().replace('{{COURT}}',court2) if LOCK else '').replace('{{HOMEHID}}',' hidden' if LOCK else '').replace('{{OUTNAV}}','<a class="lo" href="#get">What you get</a><a class="lo" href="#start">How to start</a><a class="lo" href="#from">Sources</a>' if LOCK else '')
 LANG='' if '--offline' in sys.argv else '<label class="langb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.6 6 3.6 9s-.6 6-3.6 9c-3-3-3.6-6-3.6-9s.6-6 3.6-9z"/></svg><span class="vh">Language, ಭಾಷೆ, भाषा</span><select class="langsel" translate="no"><option value="en">English</option><option value="kn" lang="kn">ಕನ್ನಡ</option><option value="hi" lang="hi">हिन्दी</option></select></label>'
-for k,v in {'LANG':LANG,'LOGO':logo,'COURT':court,'PRODUCTS':prod,'LATER':later,'PLANS':plans,'STEPS':steps,**{f'I{i}':ico(i) for i in range(8)}}.items(): b=b.replace('{{'+k+'}}',v)
+CHECKED=re.search(r"const LAWCHECKED = '([^']+)'",open('src/content.js',encoding='utf8').read())[1] # shown at the top of every page
+for k,v in {'CHECKED':CHECKED,'LANG':LANG,'LOGO':logo,'COURT':court,'PRODUCTS':prod,'LATER':later,'PLANS':plans,'STEPS':steps,**{f'I{i}':ico(i) for i in range(8)}}.items(): b=b.replace('{{'+k+'}}',v)
 order=['arnesh','antil','pooja','ebc','vineeta','arjun','dhc7887','fao37','bns','bnss','bsa','so850','so848','so849','so2790']
 ks=sorted([f[:-5] for f in os.listdir('proof') if f.endswith('.webp')],key=lambda k:(order.index(k.rsplit('-',1)[0]),int(k.rsplit('-',1)[1])))
 img={k:'data:image/webp;base64,'+base64.b64encode(open(f'proof/{k}.webp','rb').read()).decode() for k in ks}
@@ -51,7 +52,7 @@ if not OFF:
         global b
         assert a in b,a; b=b.replace(a,z)
     if acc:
-        one('Preview. The law text and court pages are real and sourced. AI, sign-up, payments and court connections are off.','The law text and court pages are real and sourced. AI drafting is on trial, so check every draft before you use it.')
+        one('Preview. <strong>','<strong>'); one(' AI, sign-up, payments and court connections are off.',' AI drafting is on trial, so check every draft before you use it.')
         one('<a href="#demo">Desk</a>','<a href="#/case-plan">Case plan</a><a href="#/case-study">Case study</a><a href="#/drafts">Drafts</a><a href="#/training">Training</a><a href="#demo">Desk</a>')
         one('<a href="#/library">Law library</a><a href="#/old-new">Old to new law</a><a href="#/offences">Arrest and bail</a><a href="#/forms">Court forms</a>','<a href="#/library">Law library</a><a href="#/karnataka">Karnataka</a><a href="#/old-new">Old to new law</a>')
         one('<a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>','<a class="lnk" href="#/case-plan">Plan a case, step by step</a> <a class="lnk" href="#/case-study">Prepare a case study</a> <a class="lnk" href="#/drafts">Draft a reply, plaint or application</a> <a class="lnk" href="#/library">Open the law library</a> <a class="lnk" href="#/example">See a worked example</a>')

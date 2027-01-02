@@ -1,7 +1,7 @@
 // English, Kannada, Hindi, with a tab between. # is a number (#2 is the second one), {} is filled in by the site, <a>…</a> is the first link or bold part.
 // The Kannada and Hindi were written by AI and read line by line by an AI reviewer for each language (tools/language-review.md). They still need a reading by lawyers who practise in those languages.
 Skip to content	ಮುಖ್ಯ ಭಾಗಕ್ಕೆ ಹೋಗಿ	मुख्य भाग पर जाएँ
-The law text and court pages are real and sourced. AI drafting is on trial, so check every draft before you use it. <a>Sources and limits</a>	ಕಾನೂನಿನ ಪಠ್ಯ ಮತ್ತು ನ್ಯಾಯಾಲಯದ ಪುಟಗಳು ನೈಜವಾಗಿದ್ದು, ಮೂಲಸಹಿತ ಇವೆ. AI ಕರಡು ರಚನೆ ಪ್ರಾಯೋಗಿಕ ಹಂತದಲ್ಲಿದೆ, ಆದ್ದರಿಂದ ಪ್ರತಿ ಕರಡನ್ನು ಬಳಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ. <a>ಮೂಲಗಳು ಮತ್ತು ಮಿತಿಗಳು</a>	कानून का पाठ और न्यायालय के पृष्ठ असली हैं और स्रोत सहित हैं। AI से मसौदा बनाना अभी परीक्षण पर है, इसलिए हर मसौदे को इस्तेमाल से पहले जाँचें। <a>स्रोत और सीमाएँ</a>
+<a>BNS, BNSS and BSA text last checked: {}.</a> Other Acts and judgments can be out of date. AI drafting is on trial, so check every draft before you use it. <b>Sources and limits</b>	<a>BNS, BNSS ಮತ್ತು BSA ಪಠ್ಯವನ್ನು ಕೊನೆಯದಾಗಿ ಪರಿಶೀಲಿಸಿದ ದಿನ: {}.</a> ಇತರ ಕಾಯ್ದೆಗಳು ಮತ್ತು ತೀರ್ಪುಗಳು ಹಳೆಯದಾಗಿರಬಹುದು. AI ಕರಡು ರಚನೆ ಪ್ರಾಯೋಗಿಕ ಹಂತದಲ್ಲಿದೆ, ಆದ್ದರಿಂದ ಪ್ರತಿ ಕರಡನ್ನು ಬಳಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ. <b>ಮೂಲಗಳು ಮತ್ತು ಮಿತಿಗಳು</b>	<a>BNS, BNSS और BSA का पाठ आख़िरी बार जाँचा गया: {}।</a> दूसरे अधिनियम और निर्णय पुराने हो सकते हैं। AI से मसौदा बनाना अभी परीक्षण पर है, इसलिए हर मसौदे को इस्तेमाल से पहले जाँचें। <b>स्रोत और सीमाएँ</b>
 VakilIQ home	VakilIQ ಮುಖಪುಟ	VakilIQ मुखपृष्ठ
 Main	ಮುಖ್ಯ ಪಟ್ಟಿ	मुख्य सूची
 Karnataka	ಕರ್ನಾಟಕ	कर्नाटक
@@ -56,7 +56,7 @@ Every item inside names its source and links to it.	ಒಳಗಿರುವ ಪ್
 Acts	ಕಾಯ್ದೆಗಳು	अधिनियम
 India Code text from the <a>Open Laws India dataset ↗</a>	India Code ಪಠ್ಯ, <a>Open Laws India ದತ್ತಾಂಶದಿಂದ ↗</a>	India Code का पाठ, <a>Open Laws India डेटासेट से ↗</a>
 New criminal laws	ಹೊಸ ಕ್ರಿಮಿನಲ್ ಕಾನೂನುಗಳು	नए आपराधिक कानून
-Compared with reference copies and corrected from the <a>Gazette of India ↗</a>	ಉಲ್ಲೇಖ ಪ್ರತಿಗಳೊಂದಿಗೆ ಹೋಲಿಸಿ, <a>ಭಾರತದ ರಾಜ್ಯಪತ್ರದ ಪ್ರಕಾರ ↗</a> ತಿದ್ದಲಾಗಿದೆ	संदर्भ प्रतियों से मिलाकर <a>भारत के राजपत्र से ↗</a> सुधारा गया
+Compared with reference copies on {} and corrected from the <a>Gazette of India ↗</a>	{} ರಂದು ಉಲ್ಲೇಖ ಪ್ರತಿಗಳೊಂದಿಗೆ ಹೋಲಿಸಿ, <a>ಭಾರತದ ರಾಜ್ಯಪತ್ರದ ಪ್ರಕಾರ ↗</a> ತಿದ್ದಲಾಗಿದೆ	{} को संदर्भ प्रतियों से मिलाकर <a>भारत के राजपत्र से ↗</a> सुधारा गया
 Supreme Court Reports, from the <a>open collection by Dattam Labs ↗</a> (CC BY #)	Supreme Court Reports, <a>Dattam Labs ಅವರ ಮುಕ್ತ ಸಂಗ್ರಹದಿಂದ ↗</a> (CC BY #)	Supreme Court Reports, <a>Dattam Labs के खुले संग्रह से ↗</a> (CC BY #)
 VakilIQ is a research aid, not legal advice. Check the official copy before you rely on any text.	VakilIQ ಸಂಶೋಧನೆಗೆ ನೆರವಾಗುವ ಸಾಧನ, ಕಾನೂನು ಸಲಹೆಯಲ್ಲ. ಯಾವುದೇ ಪಠ್ಯವನ್ನು ಅವಲಂಬಿಸುವ ಮೊದಲು ಅಧಿಕೃತ ಪ್ರತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.	VakilIQ शोध में सहायता का साधन है, कानूनी सलाह नहीं। किसी भी पाठ पर भरोसा करने से पहले आधिकारिक प्रति देख लें।
 Read the law, check the official page, and keep your matters in one place. Made for advocates in India.	ಕಾನೂನು ಓದಿ, ಅಧಿಕೃತ ಪುಟ ಪರಿಶೀಲಿಸಿ, ನಿಮ್ಮ ಪ್ರಕರಣಗಳನ್ನು ಒಂದೇ ಕಡೆ ಇರಿಸಿಕೊಳ್ಳಿ. ಭಾರತದ ವಕೀಲರಿಗಾಗಿ ರೂಪಿಸಲಾಗಿದೆ.	कानून पढ़ें, आधिकारिक पृष्ठ देखें और अपने मामले एक ही जगह रखें। भारत के अधिवक्ताओं के लिए बनाया गया।
