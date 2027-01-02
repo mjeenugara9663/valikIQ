@@ -142,6 +142,7 @@ body.out #links a:not(.lo),body:not(.out) #links .lo,.out .prev a,.out footer a[
 .picks{margin:16px 0}.picks .entry{width:100%;background:none;border-width:1px 0 0;font:inherit;text-align:left;cursor:pointer;color:inherit}.picks .entry:hover strong{text-decoration:underline}
 /* the how-to video */
 .howto{max-width:900px}.howto .adv{margin-top:14px}.howto .seg button{min-height:44px;padding:0 20px}#modal:has(.howto){max-width:min(94vw,860px,105vh);padding:24px 32px}
+.goog{max-width:420px;margin:22px 0 0}.goog[hidden]{display:none}.goog .btn{width:100%;background:#fff;color:#1f1f1f;border:1px solid #747775}.goog .btn:hover{background:#f4f5ea;color:#1f1f1f}.goog .muted{font-size:14px;margin:10px 0 0}.goog .muted .lnk{margin:0}.orline{display:flex;align-items:center;gap:14px;color:var(--mut);margin:22px 0 0}.orline:before,.orline:after{content:'';flex:1;border-top:1px solid #cfd3c2}.newhere{max-width:420px;border-top:1px solid #cfd3c2;padding-top:20px;margin-top:26px}.newhere h2{font-size:22px;margin:0 0 12px}.newhere .btn{display:flex}
 /* Kannada and Hindi letters. The files are fetched only when a page shows those letters. */
 @font-face{font-family:DM;font-weight:400;font-display:swap;src:url(fonts/noto-sans-kannada-kannada-400-normal.woff2) format("woff2");unicode-range:U+0C80-0CFF,U+200C-200D,U+25CC}
 @font-face{font-family:DM;font-weight:700;font-display:swap;src:url(fonts/noto-sans-kannada-kannada-700-normal.woff2) format("woff2");unicode-range:U+0C80-0CFF,U+200C-200D,U+25CC}
