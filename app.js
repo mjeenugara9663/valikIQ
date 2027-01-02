@@ -1,7 +1,7 @@
 /* Built by tools/build.py. Edit the files in src/ instead. */
 const N = {"a": 861, "s": 36895, "w": 1643};
 const NCASES = 22140;
-const SITE = {"supabaseUrl": "https://sjuazxcytzeyhkmbwcjd.supabase.co", "supabaseKey": "sb_publishable_ANO5TXUu7rK2g4TT1crQNw_p98j_-d2", "lock": true, "url": "https://vakiliq.com", "v": "df4de5a92e", "lv": "62bad0e854"};
+const SITE = {"supabaseUrl": "https://sjuazxcytzeyhkmbwcjd.supabase.co", "supabaseKey": "sb_publishable_ANO5TXUu7rK2g4TT1crQNw_p98j_-d2", "lock": true, "url": "https://vakiliq.com", "v": "df4de5a92e", "lv": "1a5e242ef7"};
 /* ===== SETTINGS YOU CAN CHANGE ===== */
 /* Put your email address between the quotes to switch on the early-access form, e.g. 'hello@yourdomain.in' */
 const CONTACT_EMAIL = '';
@@ -290,12 +290,14 @@ const WHY = {
   email_address_invalid: 'That email address is not accepted. Check the spelling.',
   weak_password: 'Choose a stronger password. Use at least 10 characters that are hard to guess.',
   same_password: 'Choose a password you have not used here before.',
+  user_already_exists: 'You already have an account with this email. Sign in, or reset your password.',
+  email_exists: 'You already have an account with this email. Sign in, or reset your password.',
   access_denied: 'The Google sign-in was not finished. Try again, or use your email and password below.',
   signup_disabled: 'New accounts are closed at the moment.',
   user_banned: 'This account is suspended.',
   otp_expired: 'That link has expired or was already used. Ask for a new one.'
 };
-const why = e => WHY[e && e.code] || (e && (e.name === 'AuthRetryableFetchError' || /fetch/i.test(e.message || '')) ? 'We could not reach the sign-in service. Check your connection and try again.' : 'That did not work. Try again in a moment.');
+const why = e => WHY[e && e.code] || (e && e.status >= 500 ? 'Something went wrong on our side, not on your phone or connection. Try again in a few minutes.' : '') || (e && (e.name === 'AuthRetryableFetchError' || /fetch/i.test(e.message || '')) ? 'We could not reach the sign-in service. Check your connection and try again.' : 'That did not work. Try again in a moment.');
 const authPage = (title, h, p, body) => page(title, '<div class="wrap body authw"><h1 tabindex="-1">' + h + '</h1>' + (p ? '<p>' + p + '</p>' : '') + (LINKERR ? '<div class="note warn" role="alert">' + LINKERR + '</div>' : '') + (SB ? body : '<div class="note warn"><strong>Accounts are not connected yet.</strong> The site owner still has to add the Supabase project.</div>') + '</div>');
 const fld = (l, n, t, a, x) => '<label>' + l + '<input name="' + n + '" type="' + t + '"' + (a ? ' autocomplete="' + a + '"' : '') + (x || '') + '></label>';
 const NEXT = () => { try { return sessionStorage.getItem('vakiliq-next') || ''; } catch (e) { return ''; } };
